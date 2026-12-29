@@ -13,9 +13,10 @@ if (-not $RepoRoot) {
 }
 
 $failedGates = New-Object System.Collections.Generic.List[string]
-$reviewBuildDir = Join-Path $RepoRoot '.git/review-build'
+$gitDir = (& git -C $RepoRoot rev-parse --absolute-git-dir).Trim()
+$reviewBuildDir = Join-Path $gitDir 'review-build'
 
-Write-Host "=== [Gate 1/4] Build Gate: Backend (.NET 10) ===" -ForegroundColor Cyan
+Write-Host "=== [Gate 1/4] Build & Test Gate: Backend (.NET 10) ===" -ForegroundColor Cyan
 Push-Location (Join-Path $RepoRoot 'backend')
 try {
     $buildOut = & dotnet build --nologo -v:minimal --artifacts-path $reviewBuildDir 2>&1
@@ -30,6 +31,13 @@ try {
         } else {
             Write-Host "OK: Backend build succeeded with 0 warnings and 0 errors." -ForegroundColor Green
         }
+        $testOut = & dotnet test EnterpriseProjectManagement.Tests/EnterpriseProjectManagement.Tests.csproj --nologo --no-build --artifacts-path $reviewBuildDir 2>&1
+        if ($LASTEXITCODE -ne 0 -or ($testOut -join "`n") -notmatch 'Passed:\s*[1-9]') {
+            $testOut | ForEach-Object { Write-Host $_ }
+            $failedGates.Add('backend-test-gate')
+        } else {
+            Write-Host "OK: $("$($testOut | Select-Object -Last 1)".Trim())" -ForegroundColor Green
+        }
     }
 } finally {
     Pop-Location
@@ -39,8 +47,8 @@ try {
 Write-Host "`n=== [Gate 2/4] Lint & Build Gate: Frontend (React + Vite + Oxlint) ===" -ForegroundColor Cyan
 Push-Location (Join-Path $RepoRoot 'frontend')
 try {
-    $lintOut = & npm run lint 2>&1
-    if ($LASTEXITCODE -ne 0 -or ($lintOut -join "`n") -notmatch 'Found 0 warnings and 0 errors') {
+    $lintOut = & npm run lint -- --deny-warnings 2>&1
+    if ($LASTEXITCODE -ne 0) {
         $lintOut | ForEach-Object { Write-Host $_ }
         $failedGates.Add('frontend-lint-gate')
     } else {
