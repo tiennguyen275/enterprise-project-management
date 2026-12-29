@@ -14,6 +14,19 @@
     height: 86vh;
   }
 
+  &:not(.is-split) {
+    max-width: 760px !important;
+    overflow-y: auto;
+
+    .detail-desc {
+      padding: 1.15rem 1.75rem 0;
+    }
+
+    .comments-section {
+      padding: 1.15rem 1.75rem 1.5rem;
+    }
+  }
+
   &:not(.is-split) .detail-modal-header {
     padding: 1.15rem 1.75rem;
 

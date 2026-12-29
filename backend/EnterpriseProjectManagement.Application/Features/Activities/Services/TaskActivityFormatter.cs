@@ -45,11 +45,11 @@ public static class TaskActivityFormatter
         }
         if (previous.EstimatedHours != current.EstimatedHours)
         {
-            changes.Add($"Đổi giờ ước lượng: {previous.EstimatedHours ?? 0}h → {current.EstimatedHours ?? 0}h");
+            changes.Add($"Đổi giờ ước lượng: {previous.EstimatedHours ?? 0:0.##}h → {current.EstimatedHours ?? 0:0.##}h");
         }
         if (previous.ActualHours != current.ActualHours)
         {
-            changes.Add($"Cập nhật giờ thực tế: {previous.ActualHours ?? 0}h → {current.ActualHours ?? 0}h");
+            changes.Add($"Cập nhật giờ thực tế: {previous.ActualHours ?? 0:0.##}h → {current.ActualHours ?? 0:0.##}h");
         }
         if (!string.Equals(previous.Description ?? string.Empty, current.Description ?? string.Empty, StringComparison.Ordinal))
         {

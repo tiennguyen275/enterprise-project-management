@@ -13,7 +13,7 @@ public class TaskActivityAndAiDescriptionTests
 {
     private static readonly TaskResponseDto BaseTask = new(
         Guid.NewGuid(), Guid.NewGuid(), "PRJ-2", "Viết API", "Mô tả", ProjectTaskStatus.Todo, TaskPriority.Medium,
-        new DateTime(2026, 1, 15), 4, 1, null, null, null, DateTime.UtcNow,
+        new DateTime(2026, 1, 15), 4.00m, 1, null, null, null, DateTime.UtcNow,
         new List<SubTaskSummaryDto>(), new List<TaskCommentDto>(), null);
 
     [Fact]
