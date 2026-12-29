@@ -172,7 +172,7 @@ public class ApplicationDbContext : DbContext
             entity.HasOne(e => e.SuccessorTask)
                   .WithMany()
                   .HasForeignKey(e => e.SuccessorTaskId)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasIndex(e => new { e.PredecessorTaskId, e.SuccessorTaskId })
                   .IsUnique()
