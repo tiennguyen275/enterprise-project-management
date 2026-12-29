@@ -257,6 +257,14 @@ public class AiAssistantService : IAiAssistantService
         string? draft,
         IEnumerable<ProjectTask> subTasks)
     {
+        if (draft != null
+            && draft.TrimStart().StartsWith("1. Mục tiêu", StringComparison.Ordinal)
+            && draft.Contains("2. Phạm vi thực hiện", StringComparison.Ordinal)
+            && draft.Contains("3. Tiêu chí nghiệm thu", StringComparison.Ordinal))
+        {
+            return draft.Trim();
+        }
+
         var sb = new StringBuilder();
         sb.AppendLine("1. Mục tiêu:");
         if (!string.IsNullOrWhiteSpace(draft))

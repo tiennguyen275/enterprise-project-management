@@ -86,7 +86,6 @@ public class TasksController : ControllerBase
         {
             var userId = GetCurrentUserId();
             var task = await _taskService.CreateTaskAsync(userId, request, cancellationToken);
-            await BroadcastTaskEventAsync(task, "created", cancellationToken);
             if (task.ParentTaskId.HasValue)
             {
                 var parent = await _taskService.GetTaskByIdAsync(task.ParentTaskId.Value, cancellationToken);
@@ -95,7 +94,7 @@ public class TasksController : ControllerBase
                     userId,
                     "subtask_created",
                     parent?.TaskCode ?? task.TaskCode,
-                    $"Thêm việc con [{task.TaskCode}] \"{task.Title}\"",
+                    $"Thêm việc con {TaskActivityFormatter.SubTaskMarker(task.TaskCode)} \"{task.Title}\"",
                     cancellationToken);
             }
             else
@@ -108,6 +107,7 @@ public class TasksController : ControllerBase
                     $"Khởi tạo công việc \"{task.Title}\"",
                     cancellationToken);
             }
+            await BroadcastTaskEventAsync(task, "created", cancellationToken);
             if (task.AssigneeId.HasValue && task.AssigneeId.Value != userId)
             {
                 await _notificationService.CreateNotificationAsync(
@@ -139,23 +139,28 @@ public class TasksController : ControllerBase
             var userId = GetCurrentUserId();
             var previous = await _taskService.GetTaskByIdAsync(id, cancellationToken);
             var task = await _taskService.UpdateTaskAsync(id, request, cancellationToken);
-            await BroadcastTaskEventAsync(task, "updated", cancellationToken);
-
-            var targetCode = task.TaskCode;
             if (task.ParentTaskId.HasValue)
             {
                 var parent = await _taskService.GetTaskByIdAsync(task.ParentTaskId.Value, cancellationToken);
-                if (parent != null) targetCode = parent.TaskCode;
-                var subtaskSummary = task.Status == ProjectTaskStatus.Done
-                    ? $"Đánh dấu hoàn thành việc con [{task.TaskCode}] \"{task.Title}\""
-                    : $"Mở lại việc con [{task.TaskCode}] \"{task.Title}\"";
-                await _activityLogService.LogAsync(task.ProjectId, userId, "subtask_updated", targetCode, subtaskSummary, cancellationToken);
+                await _activityLogService.LogAsync(
+                    task.ProjectId,
+                    userId,
+                    "subtask_updated",
+                    parent?.TaskCode ?? task.TaskCode,
+                    TaskActivityFormatter.DescribeSubTaskUpdate(previous, task),
+                    cancellationToken);
             }
             else
             {
-                var changeDesc = BuildTaskUpdateSummary(previous, task);
-                await _activityLogService.LogAsync(task.ProjectId, userId, "task_updated", targetCode, changeDesc, cancellationToken);
+                await _activityLogService.LogAsync(
+                    task.ProjectId,
+                    userId,
+                    "task_updated",
+                    task.TaskCode,
+                    TaskActivityFormatter.DescribeTaskUpdate(previous, task),
+                    cancellationToken);
             }
+            await BroadcastTaskEventAsync(task, "updated", cancellationToken);
 
             if (task.AssigneeId.HasValue && task.AssigneeId.Value != userId && previous?.AssigneeId != task.AssigneeId)
             {
@@ -187,7 +192,6 @@ public class TasksController : ControllerBase
         {
             var userId = GetCurrentUserId();
             var task = await _taskService.AssignTaskAsync(id, request.AssigneeId, cancellationToken);
-            await BroadcastTaskEventAsync(task, "assigned", cancellationToken);
             await _activityLogService.LogAsync(
                 task.ProjectId,
                 userId,
@@ -195,6 +199,7 @@ public class TasksController : ControllerBase
                 task.TaskCode,
                 $"Phân công người thực hiện: {task.AssigneeName ?? "Chưa chỉ định"}",
                 cancellationToken);
+            await BroadcastTaskEventAsync(task, "assigned", cancellationToken);
             return Ok(task);
         }
         catch (KeyNotFoundException ex)
@@ -211,7 +216,6 @@ public class TasksController : ControllerBase
         await _taskService.DeleteTaskAsync(id, cancellationToken);
         if (existing != null)
         {
-            await BroadcastTaskEventAsync(existing, "deleted", cancellationToken);
             if (existing.ParentTaskId.HasValue)
             {
                 var parent = await _taskService.GetTaskByIdAsync(existing.ParentTaskId.Value, cancellationToken);
@@ -220,9 +224,10 @@ public class TasksController : ControllerBase
                     userId,
                     "subtask_deleted",
                     parent?.TaskCode ?? existing.TaskCode,
-                    $"Xóa công việc con \"{existing.Title}\"",
+                    $"Xóa việc con {TaskActivityFormatter.SubTaskMarker(existing.TaskCode)} \"{existing.Title}\"",
                     cancellationToken);
             }
+            await BroadcastTaskEventAsync(existing, "deleted", cancellationToken);
         }
         return NoContent();
     }
@@ -286,65 +291,6 @@ public class TasksController : ControllerBase
         {
             return NotFound(new { message = ex.Message });
         }
-    }
-
-    private static string FormatStatusLabel(ProjectTaskStatus status) => status switch
-    {
-        ProjectTaskStatus.Todo => "Cần làm (Todo)",
-        ProjectTaskStatus.InProgress => "Đang làm (In Progress)",
-        ProjectTaskStatus.InReview => "Chờ duyệt (In Review)",
-        ProjectTaskStatus.Done => "Hoàn thành (Done)",
-        _ => status.ToString()
-    };
-
-    private static string FormatPriorityLabel(TaskPriority priority) => priority switch
-    {
-        TaskPriority.Low => "Thấp",
-        TaskPriority.Medium => "Trung bình",
-        TaskPriority.High => "Cao",
-        TaskPriority.Urgent => "Khẩn cấp",
-        _ => priority.ToString()
-    };
-
-    private static string BuildTaskUpdateSummary(TaskResponseDto? previous, TaskResponseDto current)
-    {
-        if (previous == null) return $"Cập nhật công việc \"{current.Title}\"";
-
-        var changes = new List<string>();
-        if (previous.Status != current.Status)
-        {
-            changes.Add($"Đổi trạng thái: {FormatStatusLabel(previous.Status)} → {FormatStatusLabel(current.Status)}");
-        }
-        if (previous.Priority != current.Priority)
-        {
-            changes.Add($"Đổi độ ưu tiên: {FormatPriorityLabel(previous.Priority)} → {FormatPriorityLabel(current.Priority)}");
-        }
-        if (previous.AssigneeId != current.AssigneeId)
-        {
-            changes.Add($"Đổi người thực hiện: {previous.AssigneeName ?? "Chưa chỉ định"} → {current.AssigneeName ?? "Chưa chỉ định"}");
-        }
-        if (previous.DueDate?.Date != current.DueDate?.Date)
-        {
-            var oldDate = previous.DueDate.HasValue ? previous.DueDate.Value.ToString("dd/MM/yyyy") : "Chưa đặt";
-            var newDate = current.DueDate.HasValue ? current.DueDate.Value.ToString("dd/MM/yyyy") : "Chưa đặt";
-            changes.Add($"Đổi hạn hoàn thành: {oldDate} → {newDate}");
-        }
-        if (previous.EstimatedHours != current.EstimatedHours)
-        {
-            changes.Add($"Đổi giờ ước lượng: {previous.EstimatedHours ?? 0}h → {current.EstimatedHours ?? 0}h");
-        }
-        if (previous.ActualHours != current.ActualHours)
-        {
-            changes.Add($"Cập nhật giờ thực tế: {previous.ActualHours ?? 0}h → {current.ActualHours ?? 0}h");
-        }
-        if (!string.Equals(previous.Description ?? string.Empty, current.Description ?? string.Empty, StringComparison.Ordinal))
-        {
-            changes.Add("Cập nhật mô tả công việc");
-        }
-
-        return changes.Count > 0
-            ? string.Join("; ", changes)
-            : $"Lưu cập nhật công việc \"{current.Title}\"";
     }
 
     private static string GetAttachmentsRootPath()

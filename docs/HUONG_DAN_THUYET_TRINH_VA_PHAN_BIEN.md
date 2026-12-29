@@ -67,7 +67,8 @@ Tuyệt đối **không click chuột lung tung**. Hãy dẫn dắt người ngh
 ### Bước 6: Trợ lý AI gợi ý (1 phút)
 - Trong Tab **Báo cáo sức khỏe**, bấm **Phân tích dự án**: AI đọc số liệu thật (tiến độ, việc quá hạn, điểm R/A/G) rồi nhận xét ngắn gồm đánh giá chung, rủi ro chính và việc nên làm ngay.
 - Mở chi tiết một công việc, bấm **Gợi ý việc con bằng AI** rồi bấm **Thêm** ở những việc con phù hợp.
-- Bấm **Gợi ý người nhận việc**: hệ thống xếp hạng thành viên theo khối lượng việc đang mở. Phần này là thuật toán cân bằng tải, không phụ thuộc AI.
+- Bấm **Dùng AI** ở ô Mô tả để soạn mô tả gồm mục tiêu, phạm vi và tiêu chí nghiệm thu, rồi bấm **Lưu mô tả**. Khi chưa có khóa API, hệ thống dùng mẫu có sẵn.
+- Bấm **Gợi ý** cạnh ô Người thực hiện: hệ thống xếp hạng thành viên theo khối lượng việc đang mở. Phần này là thuật toán cân bằng tải, không phụ thuộc AI.
 - Lời thoại gợi ý: *"AI chỉ là lớp hỗ trợ ra quyết định, số liệu nền vẫn do hệ thống tính toán."*
 
 ### Bước 7: Không gian cá nhân (My Tasks) (0.5 phút)

@@ -61,8 +61,16 @@ public class ActivityLogService : IActivityLogService
         await EnsureCanAccessProjectAsync(task.ProjectId, requesterUserId, cancellationToken);
 
         var safeLimit = Math.Clamp(limit, 1, 100);
+        var parent = task.ParentTaskId.HasValue
+            ? await _taskRepository.GetByIdAsync(task.ParentTaskId.Value, cancellationToken)
+            : null;
+        var parentCode = parent?.TaskCode;
+        var marker = TaskActivityFormatter.SubTaskMarker(task.TaskCode);
         var items = await _activityRepository.FindAsync(
-            a => a.ProjectId == task.ProjectId && a.TargetCode == task.TaskCode,
+            a => a.ProjectId == task.ProjectId
+                && a.CreatedAt >= task.CreatedAt
+                && (a.TargetCode == task.TaskCode
+                    || (parentCode != null && a.TargetCode == parentCode && a.Action.StartsWith("subtask_") && a.Description.Contains(marker))),
             cancellationToken);
 
         return items

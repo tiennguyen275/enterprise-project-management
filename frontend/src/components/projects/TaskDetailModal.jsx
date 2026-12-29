@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import api from '../../services/api';
 import UserAvatar from '../common/UserAvatar';
 import AssigneeSelect from '../common/AssigneeSelect';
+import { toTaskForm } from '../../utils/taskForm';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
@@ -21,7 +22,8 @@ function formatFileSize(bytes) {
 
 function formatDateTime(value) {
   if (!value) return '';
-  const d = new Date(value);
+  const hasZone = /(Z|[+-]\d{2}:\d{2})$/.test(value);
+  const d = new Date(hasZone ? value : `${value}Z`);
   const datePart = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const timePart = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
   return `${datePart} ${timePart}`;
@@ -89,6 +91,9 @@ export default function TaskDetailModal({
   const toastTimerRef = useRef(null);
   const isMountedRef = useRef(true);
   const pendingPreviewUrlRef = useRef(null);
+  const savedTaskRef = useRef(selectedTask);
+  const inFlightRef = useRef({});
+  const editedFieldsRef = useRef({});
   const [attachments, setAttachments] = useState([]);
   const [uploadingFile, setUploadingFile] = useState(false);
   const [savingDesc, setSavingDesc] = useState(false);
@@ -116,6 +121,10 @@ export default function TaskDetailModal({
       }
     };
   }, []);
+
+  useEffect(() => {
+    savedTaskRef.current = selectedTask;
+  }, [selectedTask]);
 
   useEffect(() => {
     if (!taskId) return undefined;
@@ -163,7 +172,10 @@ export default function TaskDetailModal({
   if (!selectedTask) return null;
 
   const showToast = (type, text, durationMs = 2600) => {
-    if (!isMountedRef.current) return;
+    if (!isMountedRef.current) {
+      if (type === 'error') window.alert(`${selectedTask.taskCode}: ${text}`);
+      return;
+    }
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setApiToast({ type, text });
     if (durationMs > 0) {
@@ -173,51 +185,53 @@ export default function TaskDetailModal({
     }
   };
 
-  const runRealtimePatch = async (patch, successText, rollbackFn) => {
+  const getRequestedValue = (field) => (
+    field in inFlightRef.current ? inFlightRef.current[field] : toTaskForm(savedTaskRef.current)[field]
+  );
+
+  const runRealtimePatch = async (patch, successText, { rollback = true } = {}) => {
+    const fields = Object.keys(patch);
+    Object.assign(inFlightRef.current, patch);
     showToast('loading', 'Đang lưu thay đổi...', 0);
     try {
       const updated = await onPatchTask(patch);
-      if (!isMountedRef.current || !updated) return;
-      showToast('success', successText, 2500);
+      if (updated) showToast('success', successText, 2500);
     } catch (err) {
-      if (!isMountedRef.current) return;
-      if (rollbackFn) rollbackFn();
+      if (rollback && isMountedRef.current) {
+        const saved = toTaskForm(savedTaskRef.current);
+        setTaskEditForm((prev) => {
+          const next = { ...prev };
+          fields.forEach((field) => {
+            if (prev[field] === patch[field]) next[field] = saved[field];
+          });
+          return next;
+        });
+      }
       const msg = err.response?.data?.message || err.message || 'Không thể lưu thay đổi.';
       showToast('error', `Lỗi lưu: ${msg}`, 4000);
+    } finally {
+      fields.forEach((field) => {
+        if (inFlightRef.current[field] === patch[field]) delete inFlightRef.current[field];
+      });
     }
   };
 
+  const saveField = (field, value, successText) => {
+    setTaskEditForm((prev) => ({ ...prev, [field]: value }));
+    if (value === getRequestedValue(field)) return;
+    runRealtimePatch({ [field]: value }, successText);
+  };
+
   const handleStatusChange = (e) => {
-    const nextStatus = parseInt(e.target.value, 10);
-    const prevStatus = taskEditForm.status;
-    setTaskEditForm((prev) => ({ ...prev, status: nextStatus }));
-    runRealtimePatch(
-      { status: nextStatus },
-      'Đã cập nhật trạng thái công việc',
-      () => setTaskEditForm((prev) => ({ ...prev, status: prevStatus })),
-    );
+    saveField('status', parseInt(e.target.value, 10), 'Đã cập nhật trạng thái công việc');
   };
 
   const handlePriorityChange = (e) => {
-    const nextPriority = parseInt(e.target.value, 10);
-    const prevPriority = taskEditForm.priority;
-    setTaskEditForm((prev) => ({ ...prev, priority: nextPriority }));
-    runRealtimePatch(
-      { priority: nextPriority },
-      'Đã cập nhật độ ưu tiên',
-      () => setTaskEditForm((prev) => ({ ...prev, priority: prevPriority })),
-    );
+    saveField('priority', parseInt(e.target.value, 10), 'Đã cập nhật độ ưu tiên');
   };
 
   const handleAssigneeChange = (nextAssigneeId) => {
-    if ((nextAssigneeId || '') === (selectedTask.assigneeId || '')) return;
-    const prevAssigneeId = taskEditForm.assigneeId;
-    setTaskEditForm((prev) => ({ ...prev, assigneeId: nextAssigneeId }));
-    runRealtimePatch(
-      { assigneeId: nextAssigneeId },
-      'Đã cập nhật người thực hiện',
-      () => setTaskEditForm((prev) => ({ ...prev, assigneeId: prevAssigneeId })),
-    );
+    saveField('assigneeId', nextAssigneeId || '', 'Đã cập nhật người thực hiện');
   };
 
   const isCompleteValidDate = (dateStr) => {
@@ -228,33 +242,35 @@ export default function TaskDetailModal({
     return year >= 1900 && year <= 2100;
   };
 
-  const handleDueDateChange = (e) => {
-    const nextDueDate = e.target.value;
-    const prevDueDate = taskEditForm.dueDate;
-    setTaskEditForm((prev) => ({ ...prev, dueDate: nextDueDate }));
-    if (!isCompleteValidDate(nextDueDate)) return;
-    const savedDueDate = selectedTask.dueDate ? selectedTask.dueDate.substring(0, 10) : '';
-    if (nextDueDate === savedDueDate) return;
-    runRealtimePatch(
-      { dueDate: nextDueDate },
-      'Đã cập nhật hạn hoàn thành',
-      () => setTaskEditForm((prev) => ({ ...prev, dueDate: prevDueDate })),
-    );
+  const handleFieldInput = (field) => (e) => {
+    const { value } = e.target;
+    editedFieldsRef.current[field] = true;
+    setTaskEditForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleDueDateBlur = (e) => {
+    const input = e.target;
+    if (input.validity.badInput || !isCompleteValidDate(input.value)) {
+      editedFieldsRef.current.dueDate = false;
+      const restored = getRequestedValue('dueDate');
+      input.value = restored;
+      setTaskEditForm((prev) => ({ ...prev, dueDate: restored }));
+      return;
+    }
+    if (!editedFieldsRef.current.dueDate) return;
+    editedFieldsRef.current.dueDate = false;
+    saveField('dueDate', input.value, 'Đã cập nhật hạn hoàn thành');
   };
 
   const handleHoursBlur = (field, label) => {
-    const currentVal = normalizeHours(taskEditForm[field]);
-    const savedVal = normalizeHours(selectedTask[field]);
-    if (currentVal === savedVal) return;
-    const fallback = selectedTask[field] ?? '';
-    runRealtimePatch(
-      { [field]: taskEditForm[field] },
-      `Đã cập nhật ${label}`,
-      () => setTaskEditForm((prev) => ({ ...prev, [field]: fallback })),
-    );
+    if (!editedFieldsRef.current[field]) return;
+    editedFieldsRef.current[field] = false;
+    const nextValue = taskEditForm[field];
+    if (normalizeHours(nextValue) === normalizeHours(getRequestedValue(field))) return;
+    runRealtimePatch({ [field]: nextValue }, `Đã cập nhật ${label}`);
   };
 
-  const handleHoursKeyDown = (e) => {
+  const handleCommitKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       e.currentTarget.blur();
@@ -268,6 +284,7 @@ export default function TaskDetailModal({
       await runRealtimePatch(
         { description: taskEditForm.description },
         'Đã lưu mô tả công việc',
+        { rollback: false },
       );
     } finally {
       if (isMountedRef.current) setSavingDesc(false);
@@ -384,15 +401,15 @@ export default function TaskDetailModal({
     setSendingComment(true);
     showToast('loading', pendingCommentFile ? 'Đang tải tệp & gửi bình luận...' : 'Đang gửi bình luận...', 0);
     try {
-      let uploadedAtt = null;
-      if (pendingCommentFile) {
+      let uploadedAtt = pendingCommentFile?.uploaded || null;
+      if (pendingCommentFile && !uploadedAtt) {
         const formData = new FormData();
         formData.append('file', pendingCommentFile.file);
         const uploadRes = await api.post(`/tasks/${selectedTask.id}/attachments`, formData, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
-        if (!isMountedRef.current) return;
         uploadedAtt = uploadRes.data;
+        setPendingCommentFile((prev) => (prev === pendingCommentFile ? { ...prev, uploaded: uploadedAtt } : prev));
         setAttachments((prev) => [uploadedAtt, ...prev]);
         setHistoryRefreshTick((t) => t + 1);
       }
@@ -401,12 +418,11 @@ export default function TaskDetailModal({
         ? (trimmed ? `${trimmed}\n[Đính kèm: ${uploadedAtt.fileName}]` : `[Đính kèm: ${uploadedAtt.fileName}]`)
         : trimmed;
 
-      await onAddComment(null, finalContent);
+      await onAddComment(finalContent, selectedTask.id);
       if (!isMountedRef.current) return;
       clearPendingCommentFile();
       showToast('success', uploadedAtt ? 'Đã gửi bình luận kèm tệp đính kèm' : 'Đã gửi bình luận', 2500);
     } catch (err) {
-      if (!isMountedRef.current) return;
       showToast('error', err.response?.data?.message || 'Không thể gửi bình luận.', 4000);
     } finally {
       if (isMountedRef.current) setSendingComment(false);
@@ -418,7 +434,7 @@ export default function TaskDetailModal({
 
   return (
     <div className="modal-backdrop">
-      <div className="modal-card task-detail-modal">
+      <div className="modal-card task-detail-modal is-split">
         <div className="detail-modal-header clickup-header">
           <div className="clickup-breadcrumb">
             <span className="breadcrumb-project">
@@ -477,9 +493,15 @@ export default function TaskDetailModal({
                       onChange={handleAssigneeChange}
                       placeholder="-- Chưa chỉ định --"
                     />
-                    <button type="button" className="btn-ai-magic" onClick={onSuggestAssignees}>
+                    <button
+                      type="button"
+                      className="btn-ai-magic"
+                      title="Gợi ý người nhận việc theo khối lượng đang mở"
+                      aria-label="Gợi ý người nhận việc"
+                      onClick={onSuggestAssignees}
+                    >
                       <AutoAwesomeOutlinedIcon style={{ fontSize: 15 }} />
-                      <span>Gợi ý AI</span>
+                      <span>Gợi ý</span>
                     </button>
                   </div>
                 </div>
@@ -505,7 +527,9 @@ export default function TaskDetailModal({
                     <input
                       type="date"
                       value={taskEditForm.dueDate}
-                      onChange={handleDueDateChange}
+                      onChange={handleFieldInput('dueDate')}
+                      onBlur={handleDueDateBlur}
+                      onKeyDown={handleCommitKeyDown}
                     />
                   </div>
                 </div>
@@ -519,9 +543,9 @@ export default function TaskDetailModal({
                       step="0.5"
                       placeholder="0"
                       value={taskEditForm.estimatedHours}
-                      onChange={(e) => setTaskEditForm((prev) => ({ ...prev, estimatedHours: e.target.value }))}
+                      onChange={handleFieldInput('estimatedHours')}
                       onBlur={() => handleHoursBlur('estimatedHours', 'giờ ước lượng')}
-                      onKeyDown={handleHoursKeyDown}
+                      onKeyDown={handleCommitKeyDown}
                     />
                   </div>
                 </div>
@@ -535,9 +559,9 @@ export default function TaskDetailModal({
                       step="0.5"
                       placeholder="0"
                       value={taskEditForm.actualHours}
-                      onChange={(e) => setTaskEditForm((prev) => ({ ...prev, actualHours: e.target.value }))}
+                      onChange={handleFieldInput('actualHours')}
                       onBlur={() => handleHoursBlur('actualHours', 'giờ thực tế')}
-                      onKeyDown={handleHoursKeyDown}
+                      onKeyDown={handleCommitKeyDown}
                     />
                   </div>
                 </div>
@@ -616,6 +640,7 @@ export default function TaskDetailModal({
                   rows={4}
                   placeholder="Nhập mô tả chi tiết yêu cầu công việc..."
                   value={taskEditForm.description}
+                  readOnly={aiDescLoading}
                   onChange={(e) => setTaskEditForm((prev) => ({ ...prev, description: e.target.value }))}
                 />
                 <div className="clickup-save-bar">

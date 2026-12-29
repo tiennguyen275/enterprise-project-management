@@ -15,6 +15,7 @@ import HealthReportsTab from '../../components/projects/HealthReportsTab';
 import MeetingNotesTab from '../../components/projects/MeetingNotesTab';
 import AnalyticsAuditTab from '../../components/projects/AnalyticsAuditTab';
 import TaskDetailModal from '../../components/projects/TaskDetailModal';
+import { mergeTaskForm, toTaskForm } from '../../utils/taskForm';
 import ProjectSettingsModal from '../../components/projects/ProjectSettingsModal';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AddIcon from '@mui/icons-material/Add';
@@ -109,6 +110,8 @@ export default function ProjectDetail() {
 
   const [selectedTask, setSelectedTask] = useState(null);
   const selectedTaskRef = useRef(null);
+  const formBaseRef = useRef(null);
+  const latestTasksRef = useRef(new Map());
   const patchQueueRef = useRef(Promise.resolve());
   const [taskEditForm, setTaskEditForm] = useState({
     title: '',
@@ -250,6 +253,7 @@ export default function ProjectDetail() {
       onTaskUpdate: ({ task, action }) => {
         if (!task || task.parentTaskId) return;
         if (action === 'deleted') {
+          latestTasksRef.current.delete(task.id);
           setTasks((prev) => prev.filter((t) => t.id !== task.id));
           setSelectedTask((prev) => (prev && prev.id === task.id ? null : prev));
           return;
@@ -266,6 +270,7 @@ export default function ProjectDetail() {
             return prev.map((t) => (t.id === task.id ? { ...t, ...task } : t));
           });
         }
+        if (latestTasksRef.current.has(task.id)) latestTasksRef.current.set(task.id, task);
         setSelectedTask((prev) => (prev && prev.id === task.id ? { ...prev, ...task } : prev));
       },
       onProjectDataChanged: () => {
@@ -582,18 +587,7 @@ export default function ProjectDetail() {
     }
   };
 
-  const syncTaskEditForm = (taskData) => {
-    setTaskEditForm({
-      title: taskData.title || '',
-      description: taskData.description || '',
-      status: taskData.status || 1,
-      priority: taskData.priority || 2,
-      dueDate: taskData.dueDate ? taskData.dueDate.substring(0, 10) : '',
-      estimatedHours: taskData.estimatedHours ?? '',
-      actualHours: taskData.actualHours ?? '',
-      assigneeId: taskData.assigneeId || ''
-    });
-  };
+  const syncTaskEditForm = (taskData) => setTaskEditForm(toTaskForm(taskData));
 
   useEffect(() => {
     if (!requestedTaskId) return undefined;
@@ -632,7 +626,14 @@ export default function ProjectDetail() {
   };
 
   useEffect(() => {
+    const previous = formBaseRef.current;
     selectedTaskRef.current = selectedTask;
+    formBaseRef.current = selectedTask;
+    if (!selectedTask) return;
+    latestTasksRef.current.set(selectedTask.id, selectedTask);
+    if (previous?.id === selectedTask.id) {
+      setTaskEditForm((form) => mergeTaskForm(form, previous, selectedTask));
+    }
   }, [selectedTask]);
 
   const handlePatchTask = (patch) => {
@@ -640,8 +641,8 @@ export default function ProjectDetail() {
     if (!targetTaskId) return Promise.resolve(null);
 
     const runPatch = async () => {
-      const base = selectedTaskRef.current;
-      if (!base || base.id !== targetTaskId) return null;
+      const base = latestTasksRef.current.get(targetTaskId);
+      if (!base) return null;
       const payload = {
         title: patch.title !== undefined ? patch.title : base.title,
         description: patch.description !== undefined ? patch.description : (base.description || ''),
@@ -661,21 +662,11 @@ export default function ProjectDetail() {
           : (base.assigneeId || null),
       };
       const res = await api.put(`/tasks/${targetTaskId}`, payload);
+      latestTasksRef.current.set(targetTaskId, res.data);
       setTasks((prev) => prev.map((t) => (t.id === targetTaskId ? { ...t, ...res.data } : t)));
       if (selectedTaskRef.current?.id === targetTaskId) {
         selectedTaskRef.current = res.data;
         setSelectedTask(res.data);
-        setTaskEditForm((prev) => ({
-          ...prev,
-          ...(patch.title !== undefined ? { title: res.data.title || '' } : {}),
-          ...(patch.description !== undefined ? { description: res.data.description || '' } : {}),
-          ...(patch.status !== undefined ? { status: res.data.status || 1 } : {}),
-          ...(patch.priority !== undefined ? { priority: res.data.priority || 2 } : {}),
-          ...(patch.dueDate !== undefined ? { dueDate: res.data.dueDate ? res.data.dueDate.substring(0, 10) : '' } : {}),
-          ...(patch.estimatedHours !== undefined ? { estimatedHours: res.data.estimatedHours ?? '' } : {}),
-          ...(patch.actualHours !== undefined ? { actualHours: res.data.actualHours ?? '' } : {}),
-          ...(patch.assigneeId !== undefined ? { assigneeId: res.data.assigneeId || '' } : {}),
-        }));
       }
       fetchProjectData({ silent: true });
       return res.data;
@@ -691,6 +682,7 @@ export default function ProjectDetail() {
     if (!window.confirm(`Bạn có chắc chắn muốn xóa công việc "${selectedTask.taskCode}: ${selectedTask.title}"?`)) return;
     try {
       await api.delete(`/tasks/${selectedTask.id}`);
+      latestTasksRef.current.delete(selectedTask.id);
       setSelectedTask(null);
       fetchProjectData();
     } catch (err) {
@@ -778,15 +770,16 @@ export default function ProjectDetail() {
     if (!selectedTask) return;
     try {
       const nextStatus = subTask.status === 4 ? 1 : 4;
+      const { data: current } = await api.get(`/tasks/${subTask.id}`);
       await api.put(`/tasks/${subTask.id}`, {
-        title: subTask.title,
-        description: null,
+        title: current.title,
+        description: current.description,
         status: nextStatus,
-        priority: 2,
-        dueDate: null,
-        estimatedHours: null,
-        actualHours: null,
-        assigneeId: null
+        priority: current.priority,
+        dueDate: current.dueDate,
+        estimatedHours: current.estimatedHours,
+        actualHours: current.actualHours,
+        assigneeId: current.assigneeId
       });
       const refreshed = await api.get(`/tasks/${selectedTask.id}`);
       setSelectedTask(refreshed.data);
@@ -808,20 +801,17 @@ export default function ProjectDetail() {
     }
   };
 
-  const handleAddComment = async (e, overrideContent = null) => {
-    if (e && e.preventDefault) e.preventDefault();
-    const content = (overrideContent !== null ? overrideContent : commentText).trim();
-    const targetTask = selectedTaskRef.current;
-    if (!content || !targetTask) return false;
-    const res = await api.post(`/tasks/${targetTask.id}/comments`, { content });
-    if (selectedTaskRef.current?.id === targetTask.id) {
-      const updatedComments = [...(selectedTaskRef.current.comments || []), res.data];
-      selectedTaskRef.current = { ...selectedTaskRef.current, comments: updatedComments };
-      setSelectedTask((prev) => (prev && prev.id === targetTask.id ? { ...prev, comments: updatedComments } : prev));
-      setTasks((prev) => prev.map((t) => (t.id === targetTask.id ? { ...t, comments: updatedComments } : t)));
-      setCommentText('');
-    }
-    return true;
+  const handleAddComment = async (content, taskId) => {
+    const typedText = commentText;
+    const res = await api.post(`/tasks/${taskId}/comments`, { content });
+    const appendComment = (task) => {
+      const comments = task.comments || [];
+      if (comments.some((c) => c.id === res.data.id)) return task;
+      return { ...task, comments: [...comments, res.data] };
+    };
+    setTasks((prev) => prev.map((t) => (t.id === taskId ? appendComment(t) : t)));
+    setSelectedTask((prev) => (prev && prev.id === taskId ? appendComment(prev) : prev));
+    setCommentText((prev) => (prev === typedText ? '' : prev));
   };
 
   if (loading) {

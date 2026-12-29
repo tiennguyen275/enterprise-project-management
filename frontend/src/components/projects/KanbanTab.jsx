@@ -30,7 +30,7 @@ function getTaskProgressPercent(task) {
   }
   const est = task.estimatedHours ?? 0;
   const act = task.actualHours ?? 0;
-  if (est > 0) return Math.min(Math.round((act / est) * 100), 100);
+  if (est > 0) return Math.min(Math.round((act / est) * 100), 95);
   if (task.status === 3) return 75;
   if (task.status === 2) return 40;
   return 0;
@@ -178,7 +178,7 @@ export default function KanbanTab({
                     <h3>{col.title}</h3>
                     <span className="count-badge">{colTasks.length}</span>
                   </div>
-                  {onOpenCreateTask && (
+                  {onOpenCreateTask && col.id === 1 && (
                     <button
                       type="button"
                       className="btn-col-quick-add"
@@ -426,7 +426,7 @@ export default function KanbanTab({
                               <div className="lv-progress-wrap" title={`${pct}%`}>
                                 <div className="lv-progress-track">
                                   <div
-                                    className={`lv-progress-fill ${pct === 100 ? 'is-done' : ''}`}
+                                    className={`lv-progress-fill ${task.status === 4 ? 'is-done' : ''}`}
                                     style={{ width: `${pct}%` }}
                                   />
                                 </div>
@@ -437,7 +437,7 @@ export default function KanbanTab({
                         );
                       })}
 
-                      {onOpenCreateTask && (
+                      {onOpenCreateTask && col.id === 1 && (
                         <button
                           type="button"
                           className="list-quick-add-row"
