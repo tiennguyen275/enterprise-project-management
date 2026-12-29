@@ -15,10 +15,9 @@ if (-not $RepoRoot) {
 $RepoRoot = (Resolve-Path -LiteralPath $RepoRoot).Path
 
 $extensions = @('cs', 'cshtml', 'js', 'ts', 'tsx', 'jsx', 'scss', 'css', 'sql', 'ps1', 'sh', 'kt', 'java', 'swift', 'py')
-$pathspecs = @($extensions | ForEach-Object { "*.$_" })
+$pathspecs = @($extensions | ForEach-Object { ":(top)*.$_" })
 $skipPath = [regex]::new('(?i)(^|/)(node_modules|vendors?|bin|obj|dist|packages)/|\.min\.(js|css)$|\.(designer|g|g\.i|generated)\.cs$|(^|/)Migrations/[^/]*Snapshot\.cs$|\.d\.ts$')
 $generatedMarker = [regex]::new('(?i)<auto-?generated|@generated|code generated')
-$xmlDocPath = [regex]::new('^Talgent\.Webhook/.*\.cs$')
 $quickScan = [regex]::new('//|/\*|#|--|<!--|@\*|"""|''''''|`|@"|@''|<<')
 $headerLine = [regex]::new('(?i)^(spdx-license-identifier|copyright|licensed under|permission is hereby|@license)')
 $directive = [regex]::new('(?i)^(eslint-(disable|enable)|stylelint-(disable|enable)|prettier-ignore|@ts-expect-error\s+\S.{2,}|noqa|type:\s*ignore|pylint:|nosec|nolint|noinspection|resharper |swiftlint:|swift-tools-version|shellcheck |istanbul |c8 |webpack(ChunkName|Mode|Prefetch|Preload)|<auto-?generated|@generated|code generated|<reference |requires\s+-|[#@]\s*sourceMappingURL=|-\*-|coding[:=]|vim:)')
@@ -32,12 +31,12 @@ function Get-LexerConfig([string] $Extension) {
     $cfg = @{
         Slash = $false; Dash = $false; Hash = $false; Block = $false; Razor = $false; Html = $false
         PsBlock = $false; Sq = $true; Dq = $true; Bt = $false; SqEsc = 'backslash'; DqEsc = 'backslash'
-        Verbatim = $false; Raw = $false; PsHere = $false; PyTriple = $false; Heredoc = $false
+        Regex = $false; Verbatim = $false; Raw = $false; PsHere = $false; PyTriple = $false; Heredoc = $false
     }
     switch ($Extension) {
         'cs' { $cfg.Slash = $true; $cfg.Block = $true; $cfg.Verbatim = $true; $cfg.Raw = $true }
         'cshtml' { $cfg.Slash = $true; $cfg.Block = $true; $cfg.Razor = $true; $cfg.Html = $true; $cfg.Sq = $false }
-        { $_ -in 'js', 'ts', 'tsx', 'jsx' } { $cfg.Slash = $true; $cfg.Block = $true; $cfg.Bt = $true }
+        { $_ -in 'js', 'ts', 'tsx', 'jsx' } { $cfg.Slash = $true; $cfg.Block = $true; $cfg.Bt = $true; $cfg.Regex = $true }
         { $_ -in 'kt', 'java' } { $cfg.Slash = $true; $cfg.Block = $true; $cfg.Raw = $true }
         'swift' { $cfg.Slash = $true; $cfg.Block = $true; $cfg.Raw = $true; $cfg.Sq = $false }
         'scss' { $cfg.Slash = $true; $cfg.Block = $true }
@@ -160,6 +159,11 @@ function Find-HunkComments([string[]] $Lines, [int] $FirstLine, [hashtable] $Cfg
                 continue
             }
 
+            if ($Cfg.Regex -and $c -eq '/' -and [regex]::Match($text.Substring(0, $i), '\\*$').Length % 2) {
+                $i++
+                continue
+            }
+
             if (($Cfg.Slash -and $c -eq '/' -and $next -eq '/' -and ($prev -ne ':' -or -not $urlScheme.IsMatch($text.Substring(0, $i)))) -or
                 ($Cfg.Dash -and $c -eq '-' -and $next -eq '-') -or
                 ($Cfg.Hash -and $c -eq '#' -and ($i -eq 0 -or $prev -match '[\s;(|&]') -and -not ($Cfg.PsBlock -and $next -eq '>'))) {
@@ -200,7 +204,6 @@ function Find-HunkComments([string[]] $Lines, [int] $FirstLine, [hashtable] $Cfg
 function Test-AllowedComment($Finding, [string] $Path) {
     $text = $Finding.Text
     if ($Finding.Line -eq 1 -and $text.StartsWith('#!')) { return $true }
-    if ($text.StartsWith('///') -and -not $text.StartsWith('////') -and $xmlDocPath.IsMatch($Path)) { return $true }
     $body = $markerEnd.Replace($markerStart.Replace($text, ''), '')
     if ($directive.IsMatch($body)) { return $true }
     if ($Finding.Line -le 15 -and $headerLine.IsMatch($body)) { return $true }
@@ -334,7 +337,6 @@ if ($findings.Count -gt 0) {
     Write-Host ''
     Write-Host 'Code is the source of truth. Delete the comment. Rename the symbol, extract a method, or add a test instead.'
     Write-Host 'Allowed: tool directives, file headers and licenses, auto-generated markers, and one line "Workaround: <url or Repo#n>".'
-    Write-Host 'Rules: KB/code_style/no-code-comments.md'
     exit 1
 }
 
