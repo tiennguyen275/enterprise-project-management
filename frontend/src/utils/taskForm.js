@@ -11,12 +11,24 @@ export function toTaskForm(task) {
   };
 }
 
+export function normalizeHours(val) {
+  if (val === '' || val === null || val === undefined) return null;
+  const parsed = parseFloat(val);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
+const HOUR_FIELDS = ['estimatedHours', 'actualHours'];
+
+function isSameValue(field, a, b) {
+  return HOUR_FIELDS.includes(field) ? normalizeHours(a) === normalizeHours(b) : a === b;
+}
+
 export function mergeTaskForm(form, previousTask, nextTask) {
   const before = toTaskForm(previousTask);
   const after = toTaskForm(nextTask);
   const merged = { ...form };
   Object.keys(after).forEach((key) => {
-    if (form[key] === before[key]) merged[key] = after[key];
+    if (isSameValue(key, form[key], before[key])) merged[key] = after[key];
   });
   return merged;
 }

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import api from '../../services/api';
 import UserAvatar from '../common/UserAvatar';
 import AssigneeSelect from '../common/AssigneeSelect';
-import { toTaskForm } from '../../utils/taskForm';
+import { normalizeHours, toTaskForm } from '../../utils/taskForm';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
@@ -52,12 +52,6 @@ function getActionMeta(action) {
     default:
       return { label: 'Hoạt động', tone: 'slate' };
   }
-}
-
-function normalizeHours(val) {
-  if (val === '' || val === null || val === undefined) return null;
-  const parsed = parseFloat(val);
-  return Number.isNaN(parsed) ? null : parsed;
 }
 
 export default function TaskDetailModal({
@@ -248,13 +242,17 @@ export default function TaskDetailModal({
     setTaskEditForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  const restoreField = (input, field) => {
+    editedFieldsRef.current[field] = false;
+    const restored = getRequestedValue(field);
+    input.value = restored;
+    setTaskEditForm((prev) => ({ ...prev, [field]: restored }));
+  };
+
   const handleDueDateBlur = (e) => {
     const input = e.target;
     if (input.validity.badInput || !isCompleteValidDate(input.value)) {
-      editedFieldsRef.current.dueDate = false;
-      const restored = getRequestedValue('dueDate');
-      input.value = restored;
-      setTaskEditForm((prev) => ({ ...prev, dueDate: restored }));
+      restoreField(input, 'dueDate');
       return;
     }
     if (!editedFieldsRef.current.dueDate) return;
@@ -262,7 +260,11 @@ export default function TaskDetailModal({
     saveField('dueDate', input.value, 'Đã cập nhật hạn hoàn thành');
   };
 
-  const handleHoursBlur = (field, label) => {
+  const handleHoursBlur = (e, field, label) => {
+    if (e.target.validity.badInput) {
+      restoreField(e.target, field);
+      return;
+    }
     if (!editedFieldsRef.current[field]) return;
     editedFieldsRef.current[field] = false;
     const nextValue = taskEditForm[field];
@@ -544,7 +546,7 @@ export default function TaskDetailModal({
                       placeholder="0"
                       value={taskEditForm.estimatedHours}
                       onChange={handleFieldInput('estimatedHours')}
-                      onBlur={() => handleHoursBlur('estimatedHours', 'giờ ước lượng')}
+                      onBlur={(e) => handleHoursBlur(e, 'estimatedHours', 'giờ ước lượng')}
                       onKeyDown={handleCommitKeyDown}
                     />
                   </div>
@@ -560,7 +562,7 @@ export default function TaskDetailModal({
                       placeholder="0"
                       value={taskEditForm.actualHours}
                       onChange={handleFieldInput('actualHours')}
-                      onBlur={() => handleHoursBlur('actualHours', 'giờ thực tế')}
+                      onBlur={(e) => handleHoursBlur(e, 'actualHours', 'giờ thực tế')}
                       onKeyDown={handleCommitKeyDown}
                     />
                   </div>
