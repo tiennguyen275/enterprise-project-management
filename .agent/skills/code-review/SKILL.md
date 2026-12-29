@@ -1,48 +1,53 @@
 ---
 name: code-review
-description: Quy trình tự động chạy 4 cổng kiểm định (Build, Lint, No-Code-Comments, Hygiene), tiếp theo là 2 vòng Review độc lập (R1, R2) và vòng code-review cuối cùng kèm đóng dấu SHA (stamp) trước khi merge/push.
+description: Review thay đổi trước khi push theo mức rủi ro (Docs, Standard, Risk), gồm cổng tự động, các vòng review độc lập, sửa lỗi và đóng dấu cho HEAD.
 ---
 
-# Quy Trình Code Review Đa Vòng Tự Động (`R1 + R2 -> code-review -> Stamp`)
+# Quy trình review
 
-Quy trình này được kích hoạt **tự động** trước mỗi lần gộp nhánh (`git merge`) hoặc đẩy code (`git push`), đồng thời được bảo vệ cứng bởi Git Hook `.githooks/pre-commit` và `.githooks/pre-push`.
+Chạy sau khi đã commit, trước `git push`. Chạy lệnh từ thư mục gốc của checkout hoặc worktree đang làm.
 
-## 1. Kiến trúc 3 tầng bảo vệ tự động (Không cần gõ lệnh thủ công)
+## 1. Mức rủi ro
 
-1. **Git Hook `.githooks/pre-commit`:**
-   - Tự động chạy `tools/Test-NoCodeComments.ps1` mỗi khi thực hiện `git commit`. Nếu phát hiện bất kỳ dòng comment thừa nào (`//`, `/* */`, `///`), lệnh commit bị chặn ngay lập tức.
-2. **Git Hook `.githooks/pre-push`:**
-   - Tự động gọi `tools/Invoke-PrePushReview.ps1 -Action verify` mỗi khi thực hiện `git push`.
-   - Kiểm tra file `.git/review-stamp.json` xem mã băm `HEAD` hiện tại đã chạy đủ 2 vòng `R1`, `R2` và vòng `code-review` chưa. Nếu thiếu bất kỳ vòng nào hoặc commit mới chưa được review lại, `git push` sẽ bị từ chối.
-3. **Rule tự động cho AI Agent (`.agent/rules/pre-push-review.md`):**
-   - Ràng buộc AI Agent luôn chạy quy trình `prepare -> R1 & R2 -> code-review -> stamp` trước khi hoàn tất công việc.
+`tools/ReviewTier.ps1` quyết định theo tên file:
 
-## 2. Trình tự thực thi chi tiết
+| Mức | Khi nào | Vòng bắt buộc |
+| :--- | :--- | :--- |
+| Docs | Chỉ có file `.md` | R1, R2 |
+| Standard | Còn lại | R1, R2 |
+| Risk | Đăng nhập, phân quyền, người dùng, xóa, file đính kèm, entity và database, cấu hình, Docker, script kiểm tra | R1, R2, Confirm, code-review |
 
-### Bước 1: Prepare & Automated Gates
+Tên file không lộ rủi ro thì thêm `-Risk "<lý do>"` khi `prepare`. Khai báo này giữ nguyên cho cả nhánh ở các lần `prepare` sau.
+
+## 2. Chuẩn bị
+
 ```powershell
-pwsh -NoProfile -File E:\EnterpriseProjectManagement\tools\Invoke-PrePushReview.ps1 -Action prepare
+pwsh -NoProfile -File tools/Invoke-PrePushReview.ps1 -Action prepare -PrText <file mô tả PR>
 ```
-- Chạy 4 cổng tự động (`Invoke-CodeReview.ps1`).
-- Trích xuất bản diff vào `.git/review-scratch/diff.patch` và sinh 3 file điều phối:
-  - `.git/review-scratch/dispatch-R1.md`
-  - `.git/review-scratch/dispatch-R2.md`
-  - `.git/review-scratch/dispatch-code-review.md`
 
-### Bước 2: Khởi chạy song song Round 1 (`R1`) và Round 2 (`R2`)
-Sử dụng công cụ `invoke_subagent` (`TypeName: "research"`) gọi song song 2 subagent:
-- **Subagent R1 (Correctness & Security):** Đọc `dispatch-R1.md` và kiểm tra lỗi logic, chia cho 0, null reference, bảo mật JWT `[Authorize]`, React hooks purity.
-- **Subagent R2 (Architecture & UI Scope):** Đọc `dispatch-R2.md` và kiểm tra ranh giới Clean Architecture, cấm trả Entity trực tiếp, không có comment thừa, chuẩn SCSS & Impeccable UI.
+Lệnh chạy cổng tự động (build, test, lint, comment, vệ sinh repo), kiểm tra danh tính commit và sinh một file dispatch cho mỗi vòng. `-PrText` là tùy chọn; có nó thì R2 đối chiếu mô tả PR với code.
 
-### Bước 3: Khởi chạy vòng `code-review` (Sau khi R1 và R2 hoàn tất)
-Sau khi cả `R1` và `R2` trả kết quả:
-- Gọi `invoke_subagent` (`TypeName: "research"`) đọc `dispatch-code-review.md`.
-- Vòng này kiểm tra độc lập toàn bộ diff để tìm lỗi logic còn sót và cơ hội tối ưu/rút gọn code, bắt buộc mở đầu bằng dòng `Reviewed files: <danh sách file>`.
+## 3. Các vòng review
 
-### Bước 4: Xử lý lỗi (Fix Loop) & Đóng dấu (`Stamp`)
-- Nếu có bất kỳ finding nào từ `R1`, `R2` hoặc `code-review`, tiến hành sửa lỗi, commit lại và lặp lại từ Bước 1.
-- Khi cả 3 vòng đều sạch (`Clean / No findings`), đóng dấu xác nhận cho `HEAD` hiện tại:
+1. Chạy R1 và R2 song song, mỗi vòng là một reviewer độc lập chỉ nhận file dispatch của mình.
+2. Ở mức Risk, chạy tiếp Confirm và code-review sau khi R1, R2 xong; không đưa kết quả của R1, R2 cho hai vòng này.
+3. Vòng trả kết quả rỗng hoặc thiếu file trong `Coverage` thì chạy lại một lần. Vẫn lỗi thì dừng và báo. Không ghi một vòng chưa chạy.
+
+## 4. Sửa lỗi
+
+1. **Kiểm chứng trước.** Code chứng minh lỗi không đúng thì không sửa, ghi lại lý do kèm `file:dòng`.
+2. **Sửa nguyên nhân gốc** ở mọi vị trí được nêu, không sửa thêm việc khác.
+3. **Kiểm tra ảnh hưởng:** tìm mọi nơi gọi khi đổi chữ ký hàm, giá trị trả về, giá trị mặc định.
+4. Build và test lại, commit, rồi chạy lại `prepare` (kèm `-PrText`), R1 và R2 cho HEAD mới. Confirm và code-review chạy một lần cho mỗi nhánh ở lượt đầu và được tính cho các lượt sửa sau; chạy lại chúng khi bản sửa thêm phần Risk mới.
+5. Tối đa 5 lượt. Còn lỗi thì dừng và báo người dùng.
+
+## 5. Đóng dấu
+
+Ghi các lỗi còn mở vào file `openFindings` mà `prepare` in ra (`[]` khi không còn), dạng `[{"severity":"Medium","title":"...","file":"..."}]`, rồi chạy:
+
 ```powershell
-pwsh -NoProfile -File E:\EnterpriseProjectManagement\tools\Invoke-PrePushReview.ps1 -Action stamp -Rounds "R1,R2,code-review"
+pwsh -NoProfile -File tools/Invoke-PrePushReview.ps1 -Action stamp -Rounds "R1,R2"
+pwsh -NoProfile -File tools/Invoke-PrePushReview.ps1 -Action stamp -Rounds "R1,R2,Confirm,code-review"
 ```
-Lúc này `.git/review-stamp.json` được ghi nhận hợp lệ (nằm trong `.git/` nên không làm lộ dấu vết bot lên GitHub) và mở khóa cho phép `git push`.
+
+Dùng lệnh thứ hai cho mức Risk. Chỉ ghi vòng đã chạy theo mục 4. Script từ chối khi thiếu vòng, còn lỗi `Critical` hoặc `High`, `prepare` chưa chạy cho HEAD hiện tại, còn thay đổi chưa commit, còn file mới chưa `git add` trong `backend/`, `frontend/`, `tools/`, `.githooks/`, hoặc cổng tự động hỏng. Lỗi `Medium` còn mở phải nêu trong mô tả PR.
