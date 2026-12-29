@@ -23,7 +23,7 @@ if ($MessageFile) {
 } else {
     $owner = "$(& git -C $RepoRoot config user.email)".Trim()
     if (-not $owner) { throw 'git config user.email is empty.' }
-    $commits = @(& git -C $RepoRoot rev-list --no-merges "$Base..HEAD")
+    $commits = @(& git -C $RepoRoot rev-list "$Base..HEAD")
     if ($LASTEXITCODE -ne 0) { throw "Cannot list commits of $Base..HEAD." }
     foreach ($commit in $commits) {
         $short = $commit.Substring(0, 8)

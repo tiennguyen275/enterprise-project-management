@@ -15,9 +15,9 @@ Chạy sau khi đã commit, trước `git push`. Chạy lệnh từ thư mục g
 | :--- | :--- | :--- |
 | Docs | Chỉ có file `.md` | R1, R2 |
 | Standard | Còn lại | R1, R2 |
-| Risk | Đăng nhập, phân quyền, xóa, file đính kèm, database, cấu hình, Docker, script kiểm tra | R1, R2, Confirm, code-review |
+| Risk | Đăng nhập, phân quyền, người dùng, xóa, file đính kèm, entity và database, cấu hình, Docker, script kiểm tra | R1, R2, Confirm, code-review |
 
-Tên file không lộ rủi ro thì thêm `-Risk "<lý do>"` khi `prepare`.
+Tên file không lộ rủi ro thì thêm `-Risk "<lý do>"` khi `prepare`. Khai báo này giữ nguyên cho cả nhánh ở các lần `prepare` sau.
 
 ## 2. Chuẩn bị
 
@@ -38,7 +38,7 @@ Lệnh chạy cổng tự động (build, test, lint, comment, vệ sinh repo), 
 1. **Kiểm chứng trước.** Code chứng minh lỗi không đúng thì không sửa, ghi lại lý do kèm `file:dòng`.
 2. **Sửa nguyên nhân gốc** ở mọi vị trí được nêu, không sửa thêm việc khác.
 3. **Kiểm tra ảnh hưởng:** tìm mọi nơi gọi khi đổi chữ ký hàm, giá trị trả về, giá trị mặc định.
-4. Build và test lại, commit, rồi chạy lại `prepare`, R1 và R2. Confirm và code-review chỉ chạy ở lượt đầu; chạy lại khi bản sửa đụng tới phần Risk mới.
+4. Build và test lại, commit, rồi chạy lại `prepare` (kèm `-PrText`), R1 và R2 cho HEAD mới. Confirm và code-review chạy một lần cho mỗi nhánh ở lượt đầu và được tính cho các lượt sửa sau; chạy lại chúng khi bản sửa thêm phần Risk mới.
 5. Tối đa 5 lượt. Còn lỗi thì dừng và báo người dùng.
 
 ## 5. Đóng dấu
@@ -47,6 +47,7 @@ Ghi các lỗi còn mở vào file `openFindings` mà `prepare` in ra (`[]` khi 
 
 ```powershell
 pwsh -NoProfile -File tools/Invoke-PrePushReview.ps1 -Action stamp -Rounds "R1,R2"
+pwsh -NoProfile -File tools/Invoke-PrePushReview.ps1 -Action stamp -Rounds "R1,R2,Confirm,code-review"
 ```
 
-Ghi đúng các vòng đã chạy. Script từ chối khi thiếu vòng, còn lỗi `Critical` hoặc `High`, còn file chưa commit, hoặc cổng tự động hỏng. Lỗi `Medium` còn mở phải nêu trong mô tả PR.
+Dùng lệnh thứ hai cho mức Risk. Chỉ ghi vòng đã chạy theo mục 4. Script từ chối khi thiếu vòng, còn lỗi `Critical` hoặc `High`, `prepare` chưa chạy cho HEAD hiện tại, còn thay đổi chưa commit, còn file mới chưa `git add` trong `backend/`, `frontend/`, `tools/`, `.githooks/`, hoặc cổng tự động hỏng. Lỗi `Medium` còn mở phải nêu trong mô tả PR.

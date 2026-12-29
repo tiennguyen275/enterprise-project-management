@@ -9,7 +9,7 @@ description: Commit, review, push và mở hoặc cập nhật Pull Request cho 
 
 - Tác giả và người commit là tài khoản git của chủ repo (`git config user.name`, `user.email`). Không đổi cấu hình này, không dùng `--author`.
 - Commit và Pull Request không có dòng chữ ký, đồng tác giả hay "Generated with/by".
-- `.githooks/commit-msg` và bước kiểm tra trước khi push chặn các dòng này. Không dùng `--no-verify`.
+- `.githooks/commit-msg` và bước kiểm tra trước khi push chặn các dòng này trong commit; `prepare -PrText` chặn trong mô tả PR. Không dùng `--no-verify`.
 
 ## Các bước
 

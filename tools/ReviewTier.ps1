@@ -1,10 +1,14 @@
-$RiskWords = 'auth(?!or)|jwt|otp|password|token|secret|role|rbac|permission|security|member|delete|remove|attachment|upload|migration|dbcontext|unitofwork|repository|hub|middleware'
+$RiskWords = 'auth(?!or(?!i[sz]))|jwt|otp|password|token|secret|role|rbac|permission|security|member|delete|remove|attachment|upload|migration|dbcontext|unitofwork|repository|hub|middleware'
 $RiskPaths = @(
     '(^|/)Program\.cs$',
     '(^|/)DependencyInjection\.cs$',
     '(^|/)appsettings[^/]*\.json$',
     '(^|/)(Dockerfile|docker-compose[^/]*\.yml)$',
     '\.sql$',
+    '/Domain/|\.Domain/',
+    '/Features/Users/',
+    '(^|/)UsersController\.cs$',
+    'Settings\.cs$',
     '^(tools|\.githooks|\.github)/'
 )
 $TestPaths = '(^|/)[^/]*Tests/|\.(test|spec)\.[jt]sx?$'

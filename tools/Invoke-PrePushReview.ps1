@@ -22,7 +22,8 @@ if ($PrText) { $PrText = (Resolve-Path -LiteralPath $PrText).Path }
 $gitDir = (& git -C $RepoRoot rev-parse --absolute-git-dir).Trim()
 $scratchDir = Join-Path $gitDir 'review-scratch'
 $stampFile = Join-Path $gitDir 'review-stamp.json'
-$riskFile = Join-Path $scratchDir 'risk.txt'
+$riskFile = Join-Path $gitDir 'review-risk.json'
+$reviewedHeadFile = Join-Path $scratchDir 'head.txt'
 $openFindingsFile = Join-Path $scratchDir 'open-findings.json'
 $headSha = (& git -C $RepoRoot rev-parse HEAD).Trim()
 
@@ -43,6 +44,12 @@ function Get-ChangedFiles([string] $BaseRef) {
     }
 }
 
+function Test-DeclaredRisk {
+    if (-not (Test-Path $riskFile)) { return $false }
+    $declared = Get-Content -Raw -Path $riskFile | ConvertFrom-Json
+    return $declared.branch -eq "$(& git -C $RepoRoot branch --show-current)".Trim()
+}
+
 function Assert-CleanIdentity {
     & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'Test-CommitIdentity.ps1') -RepoRoot $RepoRoot -Base $Base
     if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -50,9 +57,10 @@ function Assert-CleanIdentity {
 
 function Assert-CleanTree {
     $dirty = @(& git -C $RepoRoot status --porcelain --untracked-files=no)
+    $dirty += @(& git -C $RepoRoot ls-files --others --exclude-standard -- backend frontend tools .githooks | ForEach-Object { "?? $_" })
     if ($dirty.Count -gt 0) {
         $dirty | ForEach-Object { Write-Host $_ }
-        Write-Host 'Commit the tracked changes first: the review covers HEAD only.' -ForegroundColor Red
+        Write-Host 'Commit or move these files first: the review covers HEAD only.' -ForegroundColor Red
         exit 1
     }
 }
@@ -60,6 +68,14 @@ function Assert-CleanTree {
 if ($Action -eq 'prepare') {
     Assert-CleanTree
     Assert-CleanIdentity
+    if ($PrText) {
+        & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'Test-CommitIdentity.ps1') -MessageFile $PrText
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+    }
+    if ($Risk) {
+        $declared = @{ branch = "$(& git -C $RepoRoot branch --show-current)".Trim(); reason = $Risk }
+        [System.IO.File]::WriteAllText($riskFile, ($declared | ConvertTo-Json))
+    }
     Write-Host ">>> [Step 1] Running 4 Automated Gates before dispatching the review rounds..." -ForegroundColor Cyan
     & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'Invoke-CodeReview.ps1') -RepoRoot $RepoRoot
     if ($LASTEXITCODE -ne 0) {
@@ -70,8 +86,8 @@ if ($Action -eq 'prepare') {
     New-Item -ItemType Directory -Force -Path $scratchDir | Out-Null
 
     $diffInfo = Get-ChangedFiles $Base
-    $tier = if ($Risk) { 'Risk' } else { $diffInfo.Tier }
-    if ($Risk) { [System.IO.File]::WriteAllText($riskFile, $Risk) }
+    $tier = if (Test-DeclaredRisk) { 'Risk' } else { $diffInfo.Tier }
+    [System.IO.File]::WriteAllText($reviewedHeadFile, $headSha)
     $diffPath = Join-Path $scratchDir 'diff.patch'
     $filesPath = Join-Path $scratchDir 'files.txt'
 
@@ -114,8 +130,12 @@ if ($Action -eq 'prepare') {
 if ($Action -eq 'stamp') {
     Assert-CleanTree
     Assert-CleanIdentity
+    if (-not (Test-Path $reviewedHeadFile) -or (Get-Content -Raw -Path $reviewedHeadFile).Trim() -ne $headSha) {
+        Write-Host "STAMP REJECTED: prepare did not run for HEAD $headSha." -ForegroundColor Red
+        exit 1
+    }
     $diffInfo = Get-ChangedFiles $Base
-    $tier = if (Test-Path $riskFile) { 'Risk' } else { $diffInfo.Tier }
+    $tier = if (Test-DeclaredRisk) { 'Risk' } else { $diffInfo.Tier }
     $requiredRounds = Get-RequiredRounds $tier
     $providedRounds = @($Rounds.Split(',') | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })
 
