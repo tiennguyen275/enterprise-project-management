@@ -22,7 +22,8 @@ if ($PrText) { $PrText = (Resolve-Path -LiteralPath $PrText).Path }
 $gitDir = (& git -C $RepoRoot rev-parse --absolute-git-dir).Trim()
 $scratchDir = Join-Path $gitDir 'review-scratch'
 $stampFile = Join-Path $gitDir 'review-stamp.json'
-$riskFile = Join-Path $gitDir 'review-risk.json'
+$branch = "$(& git -C $RepoRoot branch --show-current)".Trim()
+$riskKey = "branch.$branch.reviewrisk"
 $reviewedHeadFile = Join-Path $scratchDir 'head.txt'
 $openFindingsFile = Join-Path $scratchDir 'open-findings.json'
 $headSha = (& git -C $RepoRoot rev-parse HEAD).Trim()
@@ -45,9 +46,7 @@ function Get-ChangedFiles([string] $BaseRef) {
 }
 
 function Test-DeclaredRisk {
-    if (-not (Test-Path $riskFile)) { return $false }
-    $declared = Get-Content -Raw -Path $riskFile | ConvertFrom-Json
-    return $declared.branch -eq "$(& git -C $RepoRoot branch --show-current)".Trim()
+    return $branch -and [bool](& git -C $RepoRoot config --get $riskKey)
 }
 
 function Assert-CleanIdentity {
@@ -73,8 +72,9 @@ if ($Action -eq 'prepare') {
         if ($LASTEXITCODE -ne 0) { exit 1 }
     }
     if ($Risk) {
-        $declared = @{ branch = "$(& git -C $RepoRoot branch --show-current)".Trim(); reason = $Risk }
-        [System.IO.File]::WriteAllText($riskFile, ($declared | ConvertTo-Json))
+        if (-not $branch) { throw '-Risk needs a branch, HEAD is detached.' }
+        & git -C $RepoRoot config $riskKey $Risk
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot save the declared risk.' }
     }
     Write-Host ">>> [Step 1] Running 4 Automated Gates before dispatching the review rounds..." -ForegroundColor Cyan
     & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'Invoke-CodeReview.ps1') -RepoRoot $RepoRoot
