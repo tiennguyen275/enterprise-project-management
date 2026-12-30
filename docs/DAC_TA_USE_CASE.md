@@ -82,9 +82,9 @@ Tài liệu mô tả 9 use case trong [hình tổng quan](so-do/09-use-case-tong
 | Mục | Nội dung |
 | :--- | :--- |
 | Mục đích | Nhờ Gemini tóm tắt tiến độ, phân tích rủi ro của dự án |
-| Tiền điều kiện | Là thành viên dự án hoặc quản trị viên; hệ thống đã có khóa Gemini |
+| Tiền điều kiện | Là thành viên dự án hoặc quản trị viên |
 | Luồng chính | 1. Người dùng gửi tin nhắn có `@ai` ở tab Trao đổi.<br>2. Hệ thống lưu câu hỏi và đếm số công việc: tổng, đã xong, đang làm, quá hạn.<br>3. Hệ thống gửi câu hỏi kèm số liệu cho Gemini.<br>4. Hệ thống lưu câu trả lời và hiện cho cả nhóm. |
-| Ngoại lệ | 3a. Thiếu khóa, hết hạn mức hoặc mất kết nối: trợ lý trả lời bằng một thông báo soạn sẵn, câu hỏi vẫn được lưu. |
+| Ngoại lệ | 3a. Thiếu khóa, hết hạn mức hoặc mất kết nối: trợ lý trả lời bằng nội dung mẫu, mở đầu bằng "(Chế độ AI Heuristic Nội bộ)" và không dựa trên số liệu dự án. Câu hỏi vẫn được lưu. |
 | Hậu điều kiện | Phòng trao đổi có thêm câu hỏi và câu trả lời |
 | API chính | `POST /api/projects/{projectId}/messages`, `POST /api/ai/projects/{projectId}/insight` |
 
@@ -99,7 +99,7 @@ Gợi ý việc con và mô tả công việc cũng dùng Gemini nhưng cần qu
 | Luồng chính | 1. Thành viên nhập tiêu đề, độ ưu tiên, hạn, số giờ ước lượng và người thực hiện.<br>2. Hệ thống kiểm tra quyền và dữ liệu.<br>3. Hệ thống sinh mã công việc, lưu ở trạng thái Cần làm và ghi nhật ký.<br>4. Hệ thống gửi thông báo cho người được giao.<br>5. Người thực hiện kéo thẻ qua các cột Đang làm, Chờ duyệt, Hoàn thành.<br>6. Hệ thống lưu trạng thái, ghi nhật ký và cập nhật các màn hình đang mở. |
 | Luồng thay thế | 1a. Tạo việc con trong một công việc. Việc con không chứa thêm việc con.<br>5a. Đính kèm tệp tối đa 10 MB, thuộc các định dạng được phép.<br>5b. Thêm ràng buộc "việc trước, việc sau" để tính đường găng. |
 | Ngoại lệ | 2a. Tiêu đề trống hoặc số giờ âm: báo lỗi.<br>2b. Người được giao không thuộc dự án, hoặc là người xem: từ chối.<br>4a. Tự giao cho mình: không gửi thông báo.<br>5c. Ràng buộc tạo thành vòng lặp: từ chối.<br>6a. Lưu thất bại: thẻ trở về cột cũ và báo lỗi. |
-| Hậu điều kiện | Công việc và nhật ký được cập nhật |
+| Hậu điều kiện | Công việc được cập nhật. Tạo, sửa, đổi trạng thái công việc và xóa việc con có ghi nhật ký; xóa công việc chính và thay đổi ràng buộc thì không |
 | API chính | `POST /api/tasks`, `PUT /api/tasks/{id}`, `PATCH /api/tasks/{id}/status`, `POST /api/projects/{projectId}/dependencies` |
 | Hình liên quan | [BPMN giao việc](so-do/10-bpmn-giao-viec.png), [Tuần tự kéo thẻ](so-do/08-tuan-tu-keo-the.png) |
 

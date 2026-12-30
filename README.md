@@ -58,7 +58,13 @@ Mở <http://localhost:3000>. Cơ sở dữ liệu lúc đầu trống, bạn đ
 
 ### Cách 2: chạy trực tiếp
 
-Cần .NET 10 SDK, Node.js và SQL Server trên máy. API tự tạo cơ sở dữ liệu `EnterpriseProjectDb` ở lần chạy đầu.
+Cần có:
+
+- .NET 10 SDK
+- Node.js 22.12 trở lên (hoặc bản 20 từ 20.19)
+- SQL Server ở địa chỉ `localhost`, đăng nhập bằng tài khoản Windows. Nếu dùng bản Express hoặc địa chỉ khác, xem phần cấu hình thêm bên dưới.
+
+API tự tạo cơ sở dữ liệu `EnterpriseProjectDb` ở lần chạy đầu.
 
 Cửa sổ thứ nhất chạy API tại <http://localhost:5164>:
 
@@ -77,7 +83,13 @@ npm run dev
 Docker và cách chạy trực tiếp cùng dùng cổng 5164, nên chỉ chạy một cách mỗi lúc.
 
 <details>
-<summary><b>Cấu hình thêm: khóa JWT, trợ lý AI, tài khoản quản trị</b></summary>
+<summary><b>Cấu hình thêm: SQL Server, khóa JWT, trợ lý AI, tài khoản quản trị</b></summary>
+
+**SQL Server Express hoặc địa chỉ khác.** Thay phần `Server` cho đúng máy của bạn:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost\SQLEXPRESS;Database=EnterpriseProjectDb;Trusted_Connection=True;TrustServerCertificate=True;" --project backend/EnterpriseProjectManagement.Api
+```
 
 **Khóa JWT.** Ở môi trường Development, API tự tạo khóa tạm nếu chưa có, và người dùng phải đăng nhập lại mỗi khi API khởi động lại. Để giữ phiên đăng nhập, đặt khóa riêng dài ít nhất 32 byte:
 
@@ -87,16 +99,16 @@ dotnet user-secrets set "JwtSettings:Secret" "<chuỗi ngẫu nhiên từ 32 ký
 
 Với Docker, chép `.env.example` thành `.env` rồi điền `JWT_SECRET`. Ở môi trường khác Development, API không khởi động nếu thiếu biến `JwtSettings__Secret`.
 
-**Trợ lý AI.** Đặt khóa Gemini theo cách tương tự. Không có khóa, các chức năng khác vẫn chạy bình thường.
+**Trợ lý AI.** Lệnh dưới đây chỉ dùng cho cách 2; bản Docker hiện chưa nhận khóa Gemini. Khi không có khóa, trợ lý trả lời bằng nội dung mẫu, các chức năng khác vẫn chạy bình thường.
 
 ```bash
 dotnet user-secrets set "Gemini:ApiKey" "<khóa Gemini>" --project backend/EnterpriseProjectManagement.Api
 ```
 
-**Tài khoản quản trị.** Tài khoản mới đăng ký là người dùng thường. Để có quản trị viên đầu tiên, chạy câu lệnh này trong SQL Server rồi đăng nhập lại:
+**Tài khoản quản trị.** Tài khoản mới đăng ký là người dùng thường. Để có quản trị viên đầu tiên, chạy câu lệnh này trong SQL Server rồi đăng nhập lại. Với Docker, kết nối tới `localhost,14333` bằng tài khoản `sa`, mật khẩu xem trong `docker-compose.yml`.
 
 ```sql
-UPDATE Users SET SystemRole = 1 WHERE Email = '<email đã đăng ký>';
+UPDATE EnterpriseProjectDb.dbo.Users SET SystemRole = 1 WHERE Email = '<email đã đăng ký>';
 ```
 
 **Phần mô phỏng.** Đăng nhập Google và quên mật khẩu bằng OTP chỉ mô phỏng cho demo, và bị tắt ngoài môi trường Development.
