@@ -1,110 +1,134 @@
-# Enterprise Project Management System (EPMS Enterprise v2026)
+# EPMS – Hệ thống quản lý dự án doanh nghiệp
 
-Hệ thống Quản lý, Điều phối Dự án & Cộng tác Doanh nghiệp theo mô hình **Clean Architecture (.NET 10)** kết hợp **React + Vite + Modular SCSS** và **SignalR Realtime**.
+EPMS giúp một nhóm lập kế hoạch, giao việc, theo dõi tiến độ và trao đổi trên cùng một nơi. Đây là đồ án tốt nghiệp ngành Hệ thống thông tin, xây dựng bằng ASP.NET Core (.NET 10), React 19 và SQL Server.
 
----
+![Bảng Kanban của một dự án](docs/anh/bang-kanban.png)
 
-## Tính năng cốt lõi
+## Chức năng chính
 
-- **Xác thực & Phân quyền 2 tầng (Two-Tier RBAC)**:
-  - Đăng nhập / Đăng ký, Google OAuth, Quên mật khẩu qua OTP, Ghi nhớ email.
-  - **Tầng hệ thống (`SystemRole`: `Admin` / `User`)**: Ban Giám đốc / Admin có tầm nhìn toàn cảnh mọi dự án doanh nghiệp và quản trị nhân sự; nhân viên thường chỉ truy cập các dự án tham gia.
-  - **Tầng dự án (`ProjectRole`)**: `Owner`, `ProjectManager`, `Member`, `Viewer` (chỉ đọc và bình luận).
-- **Danh bạ Nhân sự (`/users`), Hồ sơ Cá nhân (`/profile`) & Avatar đồng bộ**:
-  - Quản lý danh sách nhân sự, cấp/hạ quyền Admin, khóa/mở tài khoản.
-  - Tự cập nhật họ tên, tải ảnh đại diện (tự nén 200×200px), chọn bộ avatar doanh nghiệp hoặc dán URL; hiển thị đồng bộ trên Navbar, cụm Avatar xếp chồng ở Dashboard, thẻ Kanban, dropdown chọn người thực hiện (`AssigneeSelect`), bình luận và Audit Log.
-- **Tìm kiếm Toàn cục (`Ctrl + K`) & Tiếng Việt không dấu**:
-  - Header 3 cột với thanh Spotlight Search trung tâm, hỗ trợ tìm không dấu (`dien may lanh`, `gia bao`), lọc theo 3 nhóm (**Dự án, Công việc, Nhân sự**), điều hướng bàn phím (`↑ ↓ Enter Esc`) và mở thẳng chi tiết công việc.
-- **Không gian Dự án 6 phân hệ**:
-  1. **Bảng Kanban kéo thả** & **Modal Chi tiết Công việc 2 cột ngang** (Subtasks/WBS, Time Tracking, Bình luận, AI gợi ý người nhận việc & việc con).
-  2. **Tiến độ & Đường găng (CPM Gantt)**: Thuật toán 2 lượt Forward/Backward Pass, phát hiện chu trình (DFS Cycle Detection) và biểu đồ Gantt trực quan.
-  3. **Phòng Trao đổi Realtime & Trợ lý AI Gemini**: SignalR chat trực tuyến kèm lệnh `@ai` phân tích tiến độ/rủi ro.
-  4. **Báo cáo Sức khỏe Dự án (R/A/G Health Check)**: Chẩn đoán sức khỏe tự động và lưu snapshot định kỳ.
-  5. **Biên bản Cuộc họp (Meeting Notes)**: Ghi nhận quyết định và hạng mục hành động.
-  6. **Phân tích Phân bổ (Analytics), Xuất Báo cáo Excel/PDF & Nhật ký Hoạt động (Audit Log)**: Xuất `.csv` UTF-8 BOM (chống CSV Formula Injection), in báo cáo tổng hợp PDF và dòng thời gian lịch sử thao tác.
-- **Chuông Thông báo Realtime (SignalR)**: Nhận thông báo tức thì khi được giao việc, có bình luận mới hoặc được mời vào dự án.
+| Nhóm | Người dùng làm được gì |
+| :--- | :--- |
+| **Công việc** | Kéo thả thẻ Kanban, chia việc con, bình luận, đính kèm tệp, xem nhật ký thay đổi |
+| **Tiến độ** | Đặt thứ tự phụ thuộc giữa các việc, xem biểu đồ Gantt và đường găng (CPM) |
+| **Trao đổi** | Nhắn tin theo dự án, hỏi trợ lý AI bằng `@ai`, nhận thông báo tức thì |
+| **Báo cáo** | Đánh giá sức khỏe dự án, lưu biên bản họp, xuất CSV hoặc in ra PDF |
+| **Quản trị** | Mời thành viên, phân vai trò, khóa hoặc mở tài khoản |
+| **Tìm kiếm** | Nhấn `Ctrl + K` để tìm dự án, công việc, nhân sự; gõ không dấu vẫn ra |
 
----
+![Tiến độ và đường găng](docs/anh/duong-gang.png)
 
-## Công nghệ sử dụng
+## Phân quyền
 
-- **Backend**: ASP.NET Core Web API (.NET 10), Entity Framework Core, SignalR, JWT, BCrypt, xUnit
-- **Frontend**: React 19, Vite (Code Splitting + Lazy Loading), Modular SCSS, Material UI Icons, SignalR Client
-- **Database**: Microsoft SQL Server
-- **Containerization**: Docker & Docker Compose
+Quyền được kiểm tra ở API, không chỉ ẩn nút trên giao diện.
 
----
+| Vai trò | Xem, bình luận | Sửa công việc, lập báo cáo | Quản lý dự án, thành viên | Quản lý tài khoản |
+| :--- | :---: | :---: | :---: | :---: |
+| Người xem | ✓ | | | |
+| Thành viên | ✓ | ✓ | | |
+| Chủ sở hữu, quản lý dự án | ✓ | ✓ | ✓ | |
+| Quản trị viên hệ thống | ✓ | ✓ | ✓ | ✓ |
 
-## Cấu trúc thư mục
+Ba vai trò đầu chỉ có hiệu lực trong dự án mà người đó tham gia. Quản trị viên hệ thống truy cập được mọi dự án.
 
-```text
-├── backend/
-│   ├── EnterpriseProjectManagement.Domain          # Entities, Enums, BaseEntity
-│   ├── EnterpriseProjectManagement.Application     # Feature Slices (DTOs, Services, Interfaces)
-│   ├── EnterpriseProjectManagement.Infrastructure  # EF Core DbContext, Repositories, JWT, AI, OTP
-│   ├── EnterpriseProjectManagement.Api             # Controllers, SignalR Hubs, Program.cs
-│   ├── EnterpriseProjectManagement.Tests           # xUnit Automated Unit Tests
-│   └── EnterpriseProjectManagement.slnx
-├── frontend/
-│   └── src/
-│       ├── assets/styles/{base,components,features}/ # Modular SCSS theo từng phân hệ
-│       ├── components/{common,layout,auth,projects}/ # Reusable UI, Shell & Project Tab Components
-│       ├── pages/{auth,projects,tasks,users}/        # Lazy-loaded Route Pages
-│       ├── context/                                  # AuthContext
-│       ├── services/                                 # Axios API & SignalR Client
-│       └── utils/                                    # Vietnamese Search & Excel/PDF Export
-├── docs/                                           # Tài liệu Kiến trúc & Design Patterns
-├── tools/                                          # Review Gates & Verification Scripts
-└── docker-compose.yml
-```
+## Kiến trúc
 
----
+![Kiến trúc tổng quan](docs/so-do/01-kien-truc-tong-quan.png)
 
-## Khởi chạy & Kiểm thử
+| Thư mục | Vai trò |
+| :--- | :--- |
+| `backend/EnterpriseProjectManagement.Domain` | Thực thể và enum, không phụ thuộc tầng nào |
+| `backend/EnterpriseProjectManagement.Application` | Nghiệp vụ, chia theo từng chức năng |
+| `backend/EnterpriseProjectManagement.Infrastructure` | EF Core, JWT, kết nối Gemini |
+| `backend/EnterpriseProjectManagement.Api` | Controller, SignalR Hub, kiểm tra quyền |
+| `backend/EnterpriseProjectManagement.Tests` | Kiểm thử tự động bằng xUnit |
+| `frontend/src` | Giao diện React và SCSS |
+| `docs` | Tài liệu và sơ đồ |
 
-### 1. Chạy Backend API (`http://localhost:5164`)
+## Chạy thử
+
+### Cách 1: Docker
+
+Chỉ cần cài Docker:
+
 ```bash
-dotnet run --project backend/EnterpriseProjectManagement.Api/EnterpriseProjectManagement.Api.csproj --launch-profile http
+docker compose up --build
 ```
 
-Khóa ký JWT không nằm trong repo. Nếu chưa cấu hình, API ở môi trường Development tự tạo khóa tạm và người dùng phải đăng nhập lại sau mỗi lần khởi động API. Để giữ phiên đăng nhập, đặt khóa riêng (tối thiểu 32 byte) một lần:
+Mở <http://localhost:3000>. Cơ sở dữ liệu lúc đầu trống, bạn đăng ký một tài khoản để bắt đầu.
+
+### Cách 2: chạy trực tiếp
+
+Cần .NET 10 SDK, Node.js và SQL Server trên máy. API tự tạo cơ sở dữ liệu `EnterpriseProjectDb` ở lần chạy đầu.
+
+Cửa sổ thứ nhất chạy API tại <http://localhost:5164>:
+
+```bash
+dotnet run --project backend/EnterpriseProjectManagement.Api --launch-profile http
+```
+
+Cửa sổ thứ hai chạy giao diện tại <http://localhost:5173>:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Docker và cách chạy trực tiếp cùng dùng cổng 5164, nên chỉ chạy một cách mỗi lúc.
+
+<details>
+<summary><b>Cấu hình thêm: khóa JWT, trợ lý AI, tài khoản quản trị</b></summary>
+
+**Khóa JWT.** Ở môi trường Development, API tự tạo khóa tạm nếu chưa có, và người dùng phải đăng nhập lại mỗi khi API khởi động lại. Để giữ phiên đăng nhập, đặt khóa riêng dài ít nhất 32 byte:
 
 ```bash
 dotnet user-secrets set "JwtSettings:Secret" "<chuỗi ngẫu nhiên từ 32 ký tự>" --project backend/EnterpriseProjectManagement.Api
 ```
 
-Ở môi trường khác Development, API không khởi động nếu thiếu biến `JwtSettings__Secret`, đồng thời tắt đăng nhập Google và quên mật khẩu vì hai luồng này đang mô phỏng cho demo.
+Với Docker, chép `.env.example` thành `.env` rồi điền `JWT_SECRET`. Ở môi trường khác Development, API không khởi động nếu thiếu biến `JwtSettings__Secret`.
 
-### 2. Chạy Frontend (`http://localhost:5173`)
+**Trợ lý AI.** Đặt khóa Gemini theo cách tương tự. Không có khóa, các chức năng khác vẫn chạy bình thường.
+
 ```bash
-cd frontend
-npm install
-npm run dev
+dotnet user-secrets set "Gemini:ApiKey" "<khóa Gemini>" --project backend/EnterpriseProjectManagement.Api
 ```
 
-### 3. Chạy toàn bộ bằng Docker
-```bash
-docker compose up --build
-```
-Mở `http://localhost:3000`; API chạy ở `http://localhost:5164`, SQL Server ở `localhost,14333`. Hãy tắt API đang chạy bằng `dotnet run` trước vì dùng chung cổng 5164. Muốn đặt khóa JWT cố định thì chép `.env.example` thành `.env` rồi điền `JWT_SECRET`.
+**Tài khoản quản trị.** Tài khoản mới đăng ký là người dùng thường. Để có quản trị viên đầu tiên, chạy câu lệnh này trong SQL Server rồi đăng nhập lại:
 
-### 4. Chạy Kiểm thử Tự động & Build
+```sql
+UPDATE Users SET SystemRole = 1 WHERE Email = '<email đã đăng ký>';
+```
+
+**Phần mô phỏng.** Đăng nhập Google và quên mật khẩu bằng OTP chỉ mô phỏng cho demo, và bị tắt ngoài môi trường Development.
+
+</details>
+
+<details>
+<summary><b>Tài khoản trong bộ dữ liệu demo</b></summary>
+
+Các tài khoản này chỉ có trong bộ dữ liệu demo của tác giả, không có sẵn trong cơ sở dữ liệu mới tạo. Mật khẩu chung: `Demo@2026`.
+
+| Họ tên | Email | Công việc |
+| :--- | :--- | :--- |
+| Trần Minh Quân | `quan.pm@epms-demo.vn` | Quản lý dự án |
+| Nguyễn Thảo Vy | `vy.ba@epms-demo.vn` | Phân tích nghiệp vụ |
+| Lê Hoàng Nam | `nam.be@epms-demo.vn` | Lập trình backend |
+| Phạm Thu Hà | `ha.fe@epms-demo.vn` | Lập trình frontend |
+| Đỗ Gia Bảo | `bao.qa@epms-demo.vn` | Kiểm thử |
+
+</details>
+
+## Kiểm thử
+
 ```bash
-dotnet test backend/EnterpriseProjectManagement.Tests/EnterpriseProjectManagement.Tests.csproj
-npx --prefix frontend oxlint
+dotnet test backend/EnterpriseProjectManagement.Tests
+npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
----
+## Tài liệu
 
-## Tài khoản Demo mẫu
-
-*(Mật khẩu chung cho các tài khoản nhân viên demo: `Demo@2026`)*
-
-| Họ và tên | Email | Vai trò |
-| :--- | :--- | :--- |
-| **Trần Minh Quân** | `quan.pm@epms-demo.vn` | Project Manager |
-| **Nguyễn Thảo Vy** | `vy.ba@epms-demo.vn` | Business Analyst |
-| **Lê Hoàng Nam** | `nam.be@epms-demo.vn` | Senior Backend Dev |
-| **Phạm Thu Hà** | `ha.fe@epms-demo.vn` | Frontend Engineer |
-| **Đỗ Gia Bảo** | `bao.qa@epms-demo.vn` | QA Engineer |
+- [Sơ đồ](docs/so-do/README.md): kiến trúc, ERD, use case, tuần tự, BPMN, DFD
+- [Đặc tả use case](docs/DAC_TA_USE_CASE.md)
+- [Kiến trúc và mẫu thiết kế](docs/ARCHITECTURE_AND_DESIGN_PATTERNS.md)
+- [Kịch bản demo](docs/THESIS_DEMO_SCRIPT.md)
