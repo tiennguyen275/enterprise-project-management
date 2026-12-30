@@ -46,7 +46,7 @@ public class StatusReportsController : ControllerBase
     }
 
     [HttpPost]
-    [ProjectAccess(ProjectResource.Project, "request")]
+    [ProjectAccess(ProjectResource.Project, "request", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> CreateStatusReport(
         [FromBody] CreateStatusReportRequestDto request,
         CancellationToken cancellationToken)
@@ -68,7 +68,7 @@ public class StatusReportsController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
-    [ProjectAccess(ProjectResource.StatusReport, "id")]
+    [ProjectAccess(ProjectResource.StatusReport, "id", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> DeleteStatusReport(Guid id, CancellationToken cancellationToken)
     {
         await _statusReportService.DeleteStatusReportAsync(id, cancellationToken);

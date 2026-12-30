@@ -7,10 +7,12 @@ namespace EnterpriseProjectManagement.Api.Services;
 public class SignalRRealtimeNotificationService : IRealtimeNotificationService
 {
     private readonly IHubContext<ProjectHub> _hubContext;
+    private readonly ProjectConnectionTracker _connectionTracker;
 
-    public SignalRRealtimeNotificationService(IHubContext<ProjectHub> hubContext)
+    public SignalRRealtimeNotificationService(IHubContext<ProjectHub> hubContext, ProjectConnectionTracker connectionTracker)
     {
         _hubContext = hubContext;
+        _connectionTracker = connectionTracker;
     }
 
     public async Task NotifyProjectMessageReceivedAsync(Guid projectId, object message, CancellationToken cancellationToken = default)
@@ -26,6 +28,14 @@ public class SignalRRealtimeNotificationService : IRealtimeNotificationService
     public async Task NotifyProjectDataChangedAsync(Guid projectId, string reason, CancellationToken cancellationToken = default)
     {
         await _hubContext.Clients.Group(projectId.ToString()).SendAsync("ReceiveProjectDataChanged", new { Reason = reason }, cancellationToken);
+    }
+
+    public async Task RemoveUserFromProjectAsync(Guid projectId, Guid userId, CancellationToken cancellationToken = default)
+    {
+        foreach (var connectionId in _connectionTracker.GetConnections(userId))
+        {
+            await _hubContext.Groups.RemoveFromGroupAsync(connectionId, projectId.ToString(), cancellationToken);
+        }
     }
 
     public async Task NotifyUserNotificationAsync(Guid userId, object notification, CancellationToken cancellationToken = default)

@@ -12,6 +12,7 @@ public interface ITaskService
     Task<TaskResponseDto?> GetTaskByIdAsync(Guid taskId, CancellationToken cancellationToken = default);
     Task<TaskResponseDto> CreateTaskAsync(Guid creatorUserId, CreateTaskRequestDto request, CancellationToken cancellationToken = default);
     Task<TaskResponseDto> UpdateTaskAsync(Guid taskId, UpdateTaskRequestDto request, CancellationToken cancellationToken = default);
+    Task<TaskResponseDto> UpdateTaskStatusAsync(Guid taskId, ProjectTaskStatus status, CancellationToken cancellationToken = default);
     Task<TaskResponseDto> AssignTaskAsync(Guid taskId, Guid? assigneeId, CancellationToken cancellationToken = default);
     Task DeleteTaskAsync(Guid taskId, CancellationToken cancellationToken = default);
     Task<TaskCommentDto> AddCommentAsync(Guid taskId, Guid userId, string content, CancellationToken cancellationToken = default);
@@ -263,6 +264,8 @@ public class TaskService : ITaskService
             throw new InvalidOperationException("Số giờ ước lượng không được nhỏ hơn 0.");
         }
 
+        EnsureDefined(request.Priority);
+
         var project = await _projectRepository.GetByIdAsync(request.ProjectId, cancellationToken);
         if (project == null) throw new KeyNotFoundException("Dự án không tồn tại.");
 
@@ -326,6 +329,9 @@ public class TaskService : ITaskService
         var task = await _taskRepository.GetByIdAsync(taskId, cancellationToken);
         if (task == null) throw new KeyNotFoundException("Không tìm thấy công việc.");
 
+        EnsureDefined(request.Status);
+        EnsureDefined(request.Priority);
+
         if (request.AssigneeId != task.AssigneeId)
         {
             await EnsureAssigneeIsMemberAsync(task.ProjectId, request.AssigneeId, cancellationToken);
@@ -344,6 +350,28 @@ public class TaskService : ITaskService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return (await GetTaskByIdAsync(taskId, cancellationToken))!;
+    }
+
+    public async Task<TaskResponseDto> UpdateTaskStatusAsync(Guid taskId, ProjectTaskStatus status, CancellationToken cancellationToken = default)
+    {
+        EnsureDefined(status);
+
+        var task = await _taskRepository.GetByIdAsync(taskId, cancellationToken);
+        if (task == null) throw new KeyNotFoundException("Không tìm thấy công việc.");
+
+        task.Status = status;
+        await _taskRepository.UpdateAsync(task, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return (await GetTaskByIdAsync(taskId, cancellationToken))!;
+    }
+
+    private static void EnsureDefined<TEnum>(TEnum value) where TEnum : struct, Enum
+    {
+        if (!Enum.IsDefined(value))
+        {
+            throw new InvalidOperationException("Trạng thái hoặc độ ưu tiên không hợp lệ.");
+        }
     }
 
     public async Task<TaskResponseDto> AssignTaskAsync(Guid taskId, Guid? assigneeId, CancellationToken cancellationToken = default)
@@ -375,6 +403,11 @@ public class TaskService : ITaskService
         if (!memberships.Any())
         {
             throw new InvalidOperationException("Người thực hiện phải là thành viên của dự án.");
+        }
+
+        if (memberships.All(m => m.Role == ProjectRole.Viewer))
+        {
+            throw new InvalidOperationException("Người xem không thể được giao việc.");
         }
     }
 

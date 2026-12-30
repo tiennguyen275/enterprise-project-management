@@ -39,9 +39,18 @@ public class ProjectAccessTests
         "ProjectsController.UpdateProject",
         "ProjectsController.DeleteProject",
         "ProjectsController.AddMember",
+        "ProjectsController.UpdateMemberRole",
         "ProjectsController.RemoveMember"
     };
 
+    private static readonly HashSet<string> MemberWriteEndpoints = new()
+    {
+        "AiAssistantController.GetProjectInsight",
+        "ProjectChatController.SendMessage",
+        "TasksController.AddComment"
+    };
+
+    private readonly User _viewer = new() { Email = "viewer@epms.vn", FullName = "Viewer" };
     private readonly User _admin = new() { Email = "admin@epms.vn", FullName = "Admin", SystemRole = SystemRole.Admin };
     private readonly User _manager = new() { Email = "pm@epms.vn", FullName = "Manager" };
     private readonly User _member = new() { Email = "member@epms.vn", FullName = "Member" };
@@ -66,9 +75,10 @@ public class ProjectAccessTests
                 new ProjectMember { ProjectId = _project.Id, UserId = _manager.Id, Role = ProjectRole.ProjectManager },
                 new ProjectMember { ProjectId = _project.Id, UserId = _member.Id, Role = ProjectRole.Member },
                 new ProjectMember { ProjectId = _project.Id, UserId = _lockedMember.Id, Role = ProjectRole.Member },
+                new ProjectMember { ProjectId = _project.Id, UserId = _viewer.Id, Role = ProjectRole.Viewer },
                 new ProjectMember { ProjectId = _otherProject.Id, UserId = _outsider.Id, Role = ProjectRole.Owner }
             }),
-            new InMemoryRepository<User>(new[] { _admin, _manager, _member, _lockedMember, _outsider }),
+            new InMemoryRepository<User>(new[] { _admin, _manager, _member, _lockedMember, _outsider, _viewer }),
             tasks,
             new FakeUnitOfWork());
 
@@ -97,7 +107,12 @@ public class ProjectAccessTests
                 parameter!.ParameterType == typeof(Guid) ||
                 (access.Resource == ProjectResource.Project && typeof(IProjectScopedRequest).IsAssignableFrom(parameter.ParameterType)),
                 NameOf(endpoint));
-            Assert.Equal(ManagerEndpoints.Contains(NameOf(endpoint)), access.Level == ProjectAccessLevel.Manager);
+
+            var changesData = endpoint.GetCustomAttributes<HttpMethodAttribute>().Any(a => a.HttpMethods.Any(m => m != "GET"));
+            var expectedLevel = ManagerEndpoints.Contains(NameOf(endpoint)) ? ProjectAccessLevel.Manager
+                : changesData && !MemberWriteEndpoints.Contains(NameOf(endpoint)) ? ProjectAccessLevel.Contributor
+                : ProjectAccessLevel.Member;
+            Assert.True(expectedLevel == access.Level, $"{NameOf(endpoint)}: {access.Level}");
         }
     }
 
@@ -128,6 +143,12 @@ public class ProjectAccessTests
         {
             await service.EnsureAccessAsync(resource, id, _member.Id);
             await service.EnsureAccessAsync(resource, id, _manager.Id);
+            await service.EnsureAccessAsync(resource, id, _viewer.Id);
+            await service.EnsureAccessAsync(resource, id, _member.Id, ProjectAccessLevel.Contributor);
+            await service.EnsureAccessAsync(resource, id, _manager.Id, ProjectAccessLevel.Contributor);
+            await service.EnsureAccessAsync(resource, id, _admin.Id, ProjectAccessLevel.Contributor);
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.EnsureAccessAsync(resource, id, _viewer.Id, ProjectAccessLevel.Contributor));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.EnsureAccessAsync(resource, id, _lockedMember.Id, ProjectAccessLevel.Contributor));
             await service.EnsureAccessAsync(resource, id, _admin.Id);
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.EnsureAccessAsync(resource, id, _outsider.Id));
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.EnsureAccessAsync(resource, id, _lockedMember.Id));

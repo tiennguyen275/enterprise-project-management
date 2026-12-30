@@ -41,7 +41,7 @@ public class AiAssistantController : ControllerBase
     }
 
     [HttpPost("tasks/{taskId:guid}/subtask-suggestions")]
-    [ProjectAccess(ProjectResource.Task, "taskId")]
+    [ProjectAccess(ProjectResource.Task, "taskId", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> SuggestSubtasks(Guid taskId, CancellationToken cancellationToken)
     {
         try
@@ -75,7 +75,7 @@ public class AiAssistantController : ControllerBase
     }
 
     [HttpPost("tasks/{taskId:guid}/description-suggestion")]
-    [ProjectAccess(ProjectResource.Task, "taskId")]
+    [ProjectAccess(ProjectResource.Task, "taskId", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> SuggestTaskDescription(
         Guid taskId,
         [FromBody] TaskDescriptionSuggestionRequestDto? request,

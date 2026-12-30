@@ -87,7 +87,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpPost]
-    [ProjectAccess(ProjectResource.Project, "request")]
+    [ProjectAccess(ProjectResource.Project, "request", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> CreateTask([FromBody] CreateTaskRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -140,7 +140,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
-    [ProjectAccess(ProjectResource.Task, "id")]
+    [ProjectAccess(ProjectResource.Task, "id", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> UpdateTask(Guid id, [FromBody] UpdateTaskRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -148,39 +148,30 @@ public class TasksController : ControllerBase
             var userId = GetCurrentUserId();
             var previous = await _taskService.GetTaskByIdAsync(id, cancellationToken);
             var task = await _taskService.UpdateTaskAsync(id, request, cancellationToken);
-            if (task.ParentTaskId.HasValue)
-            {
-                var parent = await _taskService.GetTaskByIdAsync(task.ParentTaskId.Value, cancellationToken);
-                await _activityLogService.LogAsync(
-                    task.ProjectId,
-                    userId,
-                    "subtask_updated",
-                    parent?.TaskCode ?? task.TaskCode,
-                    TaskActivityFormatter.DescribeSubTaskUpdate(previous, task),
-                    cancellationToken);
-            }
-            else
-            {
-                await _activityLogService.LogAsync(
-                    task.ProjectId,
-                    userId,
-                    "task_updated",
-                    task.TaskCode,
-                    TaskActivityFormatter.DescribeTaskUpdate(previous, task),
-                    cancellationToken);
-            }
-            await BroadcastTaskEventAsync(task, "updated", cancellationToken);
+            await PublishTaskUpdateAsync(userId, previous, task, cancellationToken);
+            return Ok(task);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 
-            if (task.AssigneeId.HasValue && task.AssigneeId.Value != userId && previous?.AssigneeId != task.AssigneeId)
+    [HttpPatch("{id:guid}/status")]
+    [ProjectAccess(ProjectResource.Task, "id", Level = ProjectAccessLevel.Contributor)]
+    public async Task<IActionResult> UpdateTaskStatus(Guid id, [FromBody] UpdateTaskStatusRequestDto request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var previous = await _taskService.GetTaskByIdAsync(id, cancellationToken);
+            var task = await _taskService.UpdateTaskStatusAsync(id, request.Status, cancellationToken);
+            if (previous?.Status != task.Status)
             {
-                await _notificationService.CreateNotificationAsync(
-                    task.AssigneeId.Value,
-                    "Bạn được phân công công việc",
-                    $"[{task.TaskCode}] {task.Title}",
-                    "task_assigned",
-                    $"/projects/{task.ProjectId}?taskId={task.Id}",
-                    userId,
-                    cancellationToken);
+                await PublishTaskUpdateAsync(GetCurrentUserId(), previous, task, cancellationToken);
             }
             return Ok(task);
         }
@@ -194,8 +185,46 @@ public class TasksController : ControllerBase
         }
     }
 
+    private async Task PublishTaskUpdateAsync(Guid userId, TaskResponseDto? previous, TaskResponseDto task, CancellationToken cancellationToken)
+    {
+        if (task.ParentTaskId.HasValue)
+        {
+            var parent = await _taskService.GetTaskByIdAsync(task.ParentTaskId.Value, cancellationToken);
+            await _activityLogService.LogAsync(
+                task.ProjectId,
+                userId,
+                "subtask_updated",
+                parent?.TaskCode ?? task.TaskCode,
+                TaskActivityFormatter.DescribeSubTaskUpdate(previous, task),
+                cancellationToken);
+        }
+        else
+        {
+            await _activityLogService.LogAsync(
+                task.ProjectId,
+                userId,
+                "task_updated",
+                task.TaskCode,
+                TaskActivityFormatter.DescribeTaskUpdate(previous, task),
+                cancellationToken);
+        }
+        await BroadcastTaskEventAsync(task, "updated", cancellationToken);
+
+        if (task.AssigneeId.HasValue && task.AssigneeId.Value != userId && previous?.AssigneeId != task.AssigneeId)
+        {
+            await _notificationService.CreateNotificationAsync(
+                task.AssigneeId.Value,
+                "Bạn được phân công công việc",
+                $"[{task.TaskCode}] {task.Title}",
+                "task_assigned",
+                $"/projects/{task.ProjectId}?taskId={task.Id}",
+                userId,
+                cancellationToken);
+        }
+    }
+
     [HttpPatch("{id:guid}/assign")]
-    [ProjectAccess(ProjectResource.Task, "id")]
+    [ProjectAccess(ProjectResource.Task, "id", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> AssignTask(Guid id, [FromBody] AssignTaskRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -223,7 +252,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
-    [ProjectAccess(ProjectResource.Task, "id")]
+    [ProjectAccess(ProjectResource.Task, "id", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> DeleteTask(Guid id, CancellationToken cancellationToken)
     {
         var userId = GetCurrentUserId();
@@ -341,7 +370,7 @@ public class TasksController : ControllerBase
 
     [HttpPost("{id:guid}/attachments")]
     [RequestSizeLimit(TaskAttachmentService.MaxFileSizeBytes + 1024 * 1024)]
-    [ProjectAccess(ProjectResource.Task, "id")]
+    [ProjectAccess(ProjectResource.Task, "id", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> UploadAttachment(Guid id, [FromForm] IFormFile? file, CancellationToken cancellationToken)
     {
         if (file == null || file.Length == 0)
@@ -447,7 +476,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpDelete("{id:guid}/attachments/{attachmentId:guid}")]
-    [ProjectAccess(ProjectResource.Task, "id")]
+    [ProjectAccess(ProjectResource.Task, "id", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> DeleteAttachment(Guid id, Guid attachmentId, CancellationToken cancellationToken)
     {
         try

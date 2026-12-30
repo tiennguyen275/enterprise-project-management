@@ -43,7 +43,7 @@ public class ScheduleController : ControllerBase
     }
 
     [HttpPost("dependencies")]
-    [ProjectAccess(ProjectResource.Project, "projectId")]
+    [ProjectAccess(ProjectResource.Project, "projectId", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> AddDependency([FromRoute] Guid projectId, [FromBody] CreateTaskDependencyRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -62,7 +62,7 @@ public class ScheduleController : ControllerBase
     }
 
     [HttpDelete("dependencies/{dependencyId:guid}")]
-    [ProjectAccess(ProjectResource.Project, "projectId")]
+    [ProjectAccess(ProjectResource.Project, "projectId", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> RemoveDependency([FromRoute] Guid projectId, [FromRoute] Guid dependencyId, CancellationToken cancellationToken)
     {
         try

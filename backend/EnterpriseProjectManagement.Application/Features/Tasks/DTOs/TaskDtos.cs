@@ -80,6 +80,10 @@ public record MyTaskResponseDto(
     bool IsOverdue
 );
 
+public record UpdateTaskStatusRequestDto(
+    ProjectTaskStatus Status
+);
+
 public record AssignTaskRequestDto(
     Guid? AssigneeId
 );

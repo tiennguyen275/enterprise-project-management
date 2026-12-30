@@ -45,7 +45,7 @@ public class MeetingNotesController : ControllerBase
     }
 
     [HttpPost]
-    [ProjectAccess(ProjectResource.Project, "request")]
+    [ProjectAccess(ProjectResource.Project, "request", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> CreateNote([FromBody] CreateMeetingNoteRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -61,7 +61,7 @@ public class MeetingNotesController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
-    [ProjectAccess(ProjectResource.MeetingNote, "id")]
+    [ProjectAccess(ProjectResource.MeetingNote, "id", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> DeleteNote(Guid id, CancellationToken cancellationToken)
     {
         await _meetingNoteService.DeleteNoteAsync(id, cancellationToken);
