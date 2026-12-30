@@ -1,3 +1,4 @@
+using System.Text.Json;
 using EnterpriseProjectManagement.Api.Controllers;
 using EnterpriseProjectManagement.Api.Documentation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -27,8 +28,12 @@ public class SwaggerDocumentTests
         var document = await GenerateDocumentAsync();
 
         Assert.Contains(JwtBearerDefaults.AuthenticationScheme, document.Components!.SecuritySchemes!.Keys);
-        var requirement = Assert.Single(document.Security ?? []);
-        Assert.Equal(JwtBearerDefaults.AuthenticationScheme, Assert.Single(requirement.Keys).Reference.Id);
+
+        using var writer = new StringWriter();
+        document.SerializeAsV3(new OpenApiJsonWriter(writer));
+        using var json = JsonDocument.Parse(writer.ToString());
+        var requirement = Assert.Single(json.RootElement.GetProperty("security").EnumerateArray());
+        Assert.True(requirement.TryGetProperty(JwtBearerDefaults.AuthenticationScheme, out _));
     }
 
     private static async Task<OpenApiDocument> GenerateDocumentAsync()
