@@ -10,8 +10,6 @@ import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutli
 import AddIcon from '@mui/icons-material/Add';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
-import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import SearchIcon from '@mui/icons-material/Search';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
@@ -100,7 +98,7 @@ export default function Dashboard() {
       <main className="main-content">
         <div className="content-header">
           <div>
-            <h1>Không Gian Làm Việc</h1>
+            <h1>Không gian làm việc</h1>
             <p>
               {isAdmin
                 ? 'Chế độ Quản trị Hệ thống — Theo dõi toàn bộ dự án của doanh nghiệp'
@@ -109,16 +107,13 @@ export default function Dashboard() {
           </div>
           <button onClick={() => setShowCreateModal(true)} className="btn-primary">
             <AddIcon fontSize="small" />
-            <span>Tạo Dự Án Mới</span>
+            <span>Tạo dự án mới</span>
           </button>
         </div>
 
         {!loading && projects.length > 0 && (
           <div className="dashboard-stats-overview">
             <div className="dash-stat-box box-projects">
-              <div className="stat-icon-wrapper icon-blue">
-                <FolderSpecialOutlinedIcon fontSize="small" />
-              </div>
               <div className="stat-content">
                 <span className="stat-caption">Dự án hoạt động</span>
                 <strong className="stat-number">{totalProjects}</strong>
@@ -126,9 +121,6 @@ export default function Dashboard() {
             </div>
 
             <div className="dash-stat-box box-tasks">
-              <div className="stat-icon-wrapper icon-indigo">
-                <AssignmentOutlinedIcon fontSize="small" />
-              </div>
               <div className="stat-content">
                 <span className="stat-caption">Tổng số công việc</span>
                 <strong className="stat-number">{totalAllTasks}</strong>
@@ -136,9 +128,6 @@ export default function Dashboard() {
             </div>
 
             <div className="dash-stat-box box-completed">
-              <div className="stat-icon-wrapper icon-green">
-                <CheckCircleOutlineOutlinedIcon fontSize="small" />
-              </div>
               <div className="stat-content">
                 <span className="stat-caption">Công việc hoàn tất</span>
                 <strong className="stat-number">{completedAllTasks}</strong>
@@ -146,9 +135,6 @@ export default function Dashboard() {
             </div>
 
             <div className="dash-stat-box box-rate">
-              <div className="stat-icon-wrapper icon-purple">
-                <TrendingUpIcon fontSize="small" />
-              </div>
               <div className="stat-content">
                 <span className="stat-caption">Tỷ lệ hoàn thành</span>
                 <strong className="stat-number">{overallRate}%</strong>
@@ -217,7 +203,7 @@ export default function Dashboard() {
             <p>Bắt đầu ngay bằng việc tạo dự án đầu tiên của bạn</p>
             <button onClick={() => setShowCreateModal(true)} className="btn-primary">
               <AddIcon fontSize="small" />
-              <span>Tạo Dự Án</span>
+              <span>Tạo dự án</span>
             </button>
           </div>
         ) : filteredProjects.length === 0 ? (
@@ -308,7 +294,7 @@ export default function Dashboard() {
       {showCreateModal && (
         <div className="modal-backdrop">
           <div className="modal-card">
-            <h2>Khởi Tạo Dự Án Mới</h2>
+            <h2>Khởi tạo dự án mới</h2>
             <p>Nhập thông tin cơ bản để bắt đầu phân chia công việc</p>
 
             {createError && (
@@ -331,7 +317,7 @@ export default function Dashboard() {
               </div>
 
               <div className="form-group">
-                <label>Mã dự án (Project Code) *</label>
+                <label>Mã dự án *</label>
                 <input
                   type="text"
                   required
@@ -357,7 +343,7 @@ export default function Dashboard() {
                   Hủy
                 </button>
                 <button type="submit" className="btn-primary">
-                  Tạo Dự Án
+                  Tạo dự án
                 </button>
               </div>
             </form>

@@ -6,8 +6,6 @@ import { matchesSearch } from '../../utils/textSearch';
 import Navbar from '../../components/layout/Navbar';
 import UserAvatar from '../../components/common/UserAvatar';
 import PeopleOutlineOutlinedIcon from '@mui/icons-material/PeopleOutlineOutlined';
-import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined';
-import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import FolderSpecialOutlinedIcon from '@mui/icons-material/FolderSpecialOutlined';
@@ -112,7 +110,7 @@ export default function UsersDirectory() {
       <main className="main-content">
         <div className="content-header">
           <div>
-            <h1>Danh Bạ Nhân Sự</h1>
+            <h1>Danh bạ nhân sự</h1>
             <p>
               {isAdmin
                 ? 'Quản lý danh sách thành viên, phân quyền Quản trị hệ thống và theo dõi phân bổ công việc'
@@ -123,9 +121,6 @@ export default function UsersDirectory() {
 
         <div className="users-kpi-grid">
           <div className="user-kpi-card kpi-total">
-            <div className="kpi-icon icon-blue">
-              <PeopleOutlineOutlinedIcon />
-            </div>
             <div className="kpi-info">
               <span className="kpi-label">Tổng nhân sự</span>
               <strong className="kpi-value">{totalUsers}</strong>
@@ -133,9 +128,6 @@ export default function UsersDirectory() {
           </div>
 
           <div className="user-kpi-card kpi-admin">
-            <div className="kpi-icon icon-purple">
-              <AdminPanelSettingsOutlinedIcon />
-            </div>
             <div className="kpi-info">
               <span className="kpi-label">Quản trị viên (Admin)</span>
               <strong className="kpi-value">{adminCount}</strong>
@@ -143,9 +135,6 @@ export default function UsersDirectory() {
           </div>
 
           <div className="user-kpi-card kpi-active">
-            <div className="kpi-icon icon-green">
-              <VerifiedUserOutlinedIcon />
-            </div>
             <div className="kpi-info">
               <span className="kpi-label">Đang hoạt động</span>
               <strong className="kpi-value">{activeCount}</strong>
@@ -153,9 +142,6 @@ export default function UsersDirectory() {
           </div>
 
           <div className="user-kpi-card kpi-tasks">
-            <div className="kpi-icon icon-indigo">
-              <AssignmentOutlinedIcon />
-            </div>
             <div className="kpi-info">
               <span className="kpi-label">Tổng việc phân công</span>
               <strong className="kpi-value">{totalAssigned}</strong>

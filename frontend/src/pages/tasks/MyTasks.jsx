@@ -4,19 +4,17 @@ import { matchesSearch } from '../../utils/textSearch';
 import Navbar from '../../components/layout/Navbar';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
-import TodayOutlinedIcon from '@mui/icons-material/TodayOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 
 const STATUS_OPTIONS = [
-  { id: 1, title: 'Cần làm (Todo)', color: '#64748b' },
-  { id: 2, title: 'Đang làm (In Progress)', color: '#2563eb' },
-  { id: 3, title: 'Chờ duyệt (In Review)', color: '#d97706' },
-  { id: 4, title: 'Hoàn thành (Done)', color: '#10b981' },
+  { id: 1, title: 'Cần làm', color: '#64748b' },
+  { id: 2, title: 'Đang làm', color: '#2563eb' },
+  { id: 3, title: 'Chờ duyệt', color: '#d97706' },
+  { id: 4, title: 'Hoàn thành', color: '#10b981' },
 ];
 
 export default function MyTasks() {
@@ -137,16 +135,13 @@ export default function MyTasks() {
       <main className="main-content">
         <div className="content-header">
           <div>
-            <h1>Không Gian Cá Nhân (My Tasks)</h1>
+            <h1>Không gian cá nhân</h1>
             <p>Theo dõi và xử lý các công việc được giao trên toàn bộ hệ thống dự án doanh nghiệp</p>
           </div>
         </div>
 
         <div className="my-tasks-kpi-grid">
           <div className="kpi-card kpi-total">
-            <div className="kpi-icon icon-blue">
-              <AssignmentOutlinedIcon />
-            </div>
             <div className="kpi-info">
               <span className="kpi-label">Tổng việc được giao</span>
               <strong className="kpi-value">{totalCount}</strong>
@@ -154,19 +149,13 @@ export default function MyTasks() {
           </div>
 
           <div className="kpi-card kpi-overdue">
-            <div className="kpi-icon icon-red">
-              <WarningAmberOutlinedIcon />
-            </div>
             <div className="kpi-info">
-              <span className="kpi-label">Quá hạn (Overdue)</span>
+              <span className="kpi-label">Quá hạn</span>
               <strong className="kpi-value text-danger">{overdueCount}</strong>
             </div>
           </div>
 
           <div className="kpi-card kpi-today">
-            <div className="kpi-icon icon-yellow">
-              <TodayOutlinedIcon />
-            </div>
             <div className="kpi-info">
               <span className="kpi-label">Đến hạn hôm nay</span>
               <strong className="kpi-value text-warning">{todayCount}</strong>
@@ -174,9 +163,6 @@ export default function MyTasks() {
           </div>
 
           <div className="kpi-card kpi-completed">
-            <div className="kpi-icon icon-green">
-              <CheckCircleOutlineOutlinedIcon />
-            </div>
             <div className="kpi-info">
               <span className="kpi-label">Đã hoàn thành</span>
               <strong className="kpi-value text-success">{completedCount}</strong>
@@ -333,7 +319,7 @@ export default function MyTasks() {
             <p className="detail-desc">{selectedTask.description || 'Chưa có mô tả chi tiết.'}</p>
 
             <div className="comments-section">
-              <h3><ChatBubbleOutlineOutlinedIcon fontSize="small" /> Thảo Luận & Ghi Chú ({selectedTask.comments?.length || 0})</h3>
+              <h3><ChatBubbleOutlineOutlinedIcon fontSize="small" /> Thảo luận & ghi chú ({selectedTask.comments?.length || 0})</h3>
               
               <div className="comments-list">
                 {selectedTask.comments?.map(c => (

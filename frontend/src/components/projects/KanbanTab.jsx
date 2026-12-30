@@ -301,12 +301,12 @@ export default function KanbanTab({
         <div className="clickup-list-view">
           <div className="list-view-scroll">
             <div className="list-view-head">
-              <div className="lv-col-name">TÊN CÔNG VIỆC</div>
-              <div className="lv-col-status">TRẠNG THÁI</div>
-              <div className="lv-col-priority">ƯU TIÊN</div>
-              <div className="lv-col-assignee">NGƯỜI THỰC HIỆN</div>
-              <div className="lv-col-due">HẠN HOÀN THÀNH</div>
-              <div className="lv-col-progress">TIẾN ĐỘ</div>
+              <div className="lv-col-name">Tên công việc</div>
+              <div className="lv-col-status">Trạng thái</div>
+              <div className="lv-col-priority">Ưu tiên</div>
+              <div className="lv-col-assignee">Người thực hiện</div>
+              <div className="lv-col-due">Hạn hoàn thành</div>
+              <div className="lv-col-progress">Tiến độ</div>
             </div>
 
             {columns.map((col) => {
@@ -331,7 +331,7 @@ export default function KanbanTab({
                     <span className={`group-status-pill status-val-${col.id}`}>
                       {col.title}
                     </span>
-                    <span className="group-task-count">{groupTasks.length} tasks</span>
+                    <span className="group-task-count">{groupTasks.length} việc</span>
                   </button>
 
                   {!isCollapsed && (
@@ -444,7 +444,7 @@ export default function KanbanTab({
                           onClick={onOpenCreateTask}
                         >
                           <AddIcon style={{ fontSize: 15 }} />
-                          <span>Tạo task</span>
+                          <span>Thêm việc</span>
                         </button>
                       )}
                     </div>

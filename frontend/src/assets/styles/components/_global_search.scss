@@ -81,7 +81,6 @@
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(3px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -178,7 +177,6 @@
       font-size: 0.72rem;
       font-weight: 800;
       color: #64748b;
-      text-transform: uppercase;
       letter-spacing: 0.04em;
 
       .btn-clear-recent {
@@ -288,8 +286,8 @@
       }
 
       &.icon-task {
-        background: #eef2ff;
-        color: #4f46e5;
+        background: #eff6ff;
+        color: #2563eb;
       }
     }
 
@@ -330,9 +328,9 @@
       .hit-role-admin {
         font-size: 0.65rem;
         font-weight: 700;
-        color: #6d28d9;
-        background: #f5f3ff;
-        border: 1px solid #ddd6fe;
+        color: #2563eb;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
         padding: 0.05rem 0.35rem;
         border-radius: 4px;
       }

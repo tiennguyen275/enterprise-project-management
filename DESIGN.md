@@ -14,7 +14,10 @@
 2. **Intentional Color & Semantic Accents (`colorize` & `bolder`):**
    - Không dùng các dải gradient tím/hồng chung chung của AI.
    - Sử dụng hệ màu **Enterprise Royal Blue (`#2563eb`)** kết hợp nền **Cool Alabaster (`#f8fafc`)** và bề mặt thẻ **Pure White (`#ffffff`)**.
-   - Mỗi thẻ công việc (Task Card), thẻ KPI hoặc cảnh báo phải có **dải nhấn ngữ nghĩa (Semantic Left Accent Border 3px–4px)** biểu thị mức độ ưu tiên hoặc trạng thái sức khỏe.
+   - Thẻ công việc (Task Card) có **dải màu trái 3px–4px** biểu thị mức độ ưu tiên. Thẻ KPI, cảnh báo, báo cáo **không** dùng dải màu ở cạnh.
+   - Các chỉ số KPI gộp thành **một dải số liền nhau** (`stat-strip`, `stat-cell` trong `_mixins.scss`), không kèm ô biểu tượng. Chỉ tô màu con số cần chú ý, ví dụ quá hạn.
+   - Không dùng gradient, kính mờ (`backdrop-filter`) hoặc quầng sáng màu để trang trí. Chức năng AI dùng cùng màu `$primary` như các nút khác.
+   - Nhãn và tiêu đề viết hoa kiểu câu tiếng Việt ("Thêm công việc"), không Viết Hoa Mọi Chữ và không chèn bản dịch tiếng Anh trong ngoặc.
 
 3. **Tactile Micro-Interactions (`delight` & `animate`):**
    - Mọi tương tác (hover thẻ dự án, kéo thả Kanban, bấm nút, chuyển tab) sử dụng đường cong vật lý mượt mà: `cubic-bezier(0.22, 1, 0.36, 1)`.
@@ -49,7 +52,7 @@
 
 | Cấp độ | Kích thước | Độ đậm | Khoảng cách chữ | Ứng dụng |
 | :--- | :--- | :--- | :--- | :--- |
-| **Display / H1** | `1.75rem` (28px) | `800` | `-0.025em` | Tiêu đề trang lớn (Không Gian Làm Việc, My Tasks) |
+| **Display / H1** | `1.75rem` (28px) | `800` | `-0.025em` | Tiêu đề trang lớn (Không gian làm việc, Không gian cá nhân) |
 | **Title / H2** | `1.375rem` (22px) | `800` | `-0.02em` | Tên dự án ở Header, tiêu đề Modal |
 | **Section / H3** | `1.125rem` (18px) | `700` | `-0.01em` | Tiêu đề thẻ dự án, tiêu đề khối Analytics |
 | **Card Title / H4** | `0.9375rem` (15px) | `700` | `0` | Tên công việc trên thẻ Kanban |

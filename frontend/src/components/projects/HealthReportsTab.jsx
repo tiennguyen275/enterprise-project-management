@@ -26,7 +26,7 @@ export default function HealthReportsTab({
       <div className={`health-overview-banner health-rating-${healthOverview.suggestedRating}`}>
         <div className="health-banner-left">
           <div className="health-status-row">
-            <h3>Chẩn Đoán Sức Khỏe Dự Án (R/A/G Health Check)</h3>
+            <h3>Chẩn đoán sức khỏe dự án</h3>
             <span className={`health-badge rating-${healthOverview.suggestedRating}`}>
               {healthLabels[healthOverview.suggestedRating]}
             </span>
@@ -49,7 +49,7 @@ export default function HealthReportsTab({
           </div>
           <button onClick={onOpenReportModal} className="btn-primary">
             <AddIcon fontSize="small" />
-            <span>Lập Báo Cáo Kỳ Này</span>
+            <span>Lập báo cáo kỳ này</span>
           </button>
         </div>
       </div>
@@ -114,7 +114,7 @@ export default function HealthReportsTab({
           <p>Lập báo cáo định kỳ để lưu lại tiến độ, kết quả đạt được và các rủi ro cần xử lý của dự án</p>
           <button onClick={onOpenReportModal} className="btn-primary">
             <AddIcon fontSize="small" />
-            <span>Tạo Báo Cáo Trạng Thái Đầu Tiên</span>
+            <span>Tạo báo cáo trạng thái đầu tiên</span>
           </button>
         </div>
       ) : (
@@ -148,12 +148,12 @@ export default function HealthReportsTab({
                 </div>
                 <div className="snap-item">
                   <span>Hoàn thành</span>
-                  <strong>{report.completedTasksSnapshot}/{report.totalTasksSnapshot} task</strong>
+                  <strong>{report.completedTasksSnapshot}/{report.totalTasksSnapshot} việc</strong>
                 </div>
                 <div className="snap-item">
                   <span>Quá hạn</span>
                   <strong style={{ color: report.overdueTasksSnapshot > 0 ? '#ef4444' : '#0f172a' }}>
-                    {report.overdueTasksSnapshot} task
+                    {report.overdueTasksSnapshot} việc
                   </strong>
                 </div>
               </div>
@@ -172,7 +172,7 @@ export default function HealthReportsTab({
 
               {report.risksAndBlockers && (
                 <div className="report-section risk-box">
-                  <strong>Rủi ro & Vướng mắc cần tháo gỡ:</strong>
+                  <strong>Rủi ro & vướng mắc cần tháo gỡ:</strong>
                   <p>{report.risksAndBlockers}</p>
                 </div>
               )}

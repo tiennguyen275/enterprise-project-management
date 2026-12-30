@@ -220,14 +220,14 @@ export default function GlobalSearchModal({ open, onClose }) {
                 <div className="quick-nav-list">
                   <button type="button" className="quick-nav-item" onClick={() => { onClose(); navigate('/'); }}>
                     <FolderSpecialOutlinedIcon style={{ fontSize: 18, color: '#0284c7' }} />
-                    <span>Danh sách Dự án (Dashboard)</span>
+                    <span>Danh sách Dự án</span>
                   </button>
                   <button type="button" className="quick-nav-item" onClick={() => { onClose(); navigate('/my-tasks'); }}>
-                    <AssignmentOutlinedIcon style={{ fontSize: 18, color: '#6366f1' }} />
-                    <span>Công việc của tôi (My Tasks)</span>
+                    <AssignmentOutlinedIcon style={{ fontSize: 18, color: '#2563eb' }} />
+                    <span>Công việc của tôi</span>
                   </button>
                   <button type="button" className="quick-nav-item" onClick={() => { onClose(); navigate('/users'); }}>
-                    <PeopleOutlineOutlinedIcon style={{ fontSize: 18, color: '#8b5cf6' }} />
+                    <PeopleOutlineOutlinedIcon style={{ fontSize: 18, color: '#2563eb' }} />
                     <span>Danh bạ Nhân sự</span>
                   </button>
                 </div>

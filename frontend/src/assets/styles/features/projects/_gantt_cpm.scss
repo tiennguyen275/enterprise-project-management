@@ -1,4 +1,5 @@
 @use '../../base/variables' as *;
+@use '../../base/mixins' as *;
 
 .gantt-cpm-layout {
   display: flex;
@@ -6,117 +7,28 @@
   gap: 1.5rem;
 
   .cpm-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 1.15rem;
+    @include stat-strip;
 
     .cpm-stat-card {
-      background: #ffffff;
-      border: 1px solid $border-color;
-      border-radius: $radius-lg;
-      padding: 1.25rem 1.35rem;
-      box-shadow: $shadow-sm;
+      @include stat-cell;
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
-      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      position: relative;
-      overflow: hidden;
-
-      &:hover {
-        transform: translateY(-2px);
-        box-shadow: $shadow-md;
-      }
-
-      &.card-duration {
-        border-top: 3.5px solid #0284c7;
-      }
-
-      &.card-projected {
-        border-top: 3.5px solid #6366f1;
-      }
-
-      &.card-critical {
-        border-top: 3.5px solid #ef4444;
-      }
-
-      &.card-deps {
-        border-top: 3.5px solid #8b5cf6;
-      }
-
-      .card-top-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 0.25rem;
-      }
-
-      .stat-icon-badge {
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        &.badge-duration {
-          background: #e0f2fe;
-          color: #0284c7;
-        }
-
-        &.badge-projected {
-          background: #e0e7ff;
-          color: #4f46e5;
-        }
-
-        &.badge-critical-accent {
-          background: #fee2e2;
-          color: #dc2626;
-        }
-
-        &.badge-deps {
-          background: #ede9fe;
-          color: #7c3aed;
-        }
-      }
 
       .stat-title {
-        font-size: 0.775rem;
-        font-weight: 700;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        @include stat-label;
       }
 
       .stat-val {
-        font-size: 1.75rem;
-        font-weight: 800;
-        color: #0f172a;
-        line-height: 1.2;
-        font-variant-numeric: tabular-nums;
-        letter-spacing: -0.02em;
+        @include stat-number;
 
         &.critical-text {
-          color: #dc2626;
-        }
-
-        &.projected-text {
-          color: #4f46e5;
-        }
-
-        &.duration-text {
-          color: #0284c7;
-        }
-
-        &.deps-text {
-          color: #7c3aed;
+          color: #b91c1c;
         }
       }
 
       .stat-hint {
         font-size: 0.75rem;
-        color: #94a3b8;
-        font-weight: 500;
+        color: $text-muted;
       }
     }
   }
@@ -144,7 +56,6 @@
       .legend-label {
         color: #64748b;
         font-size: 0.8rem;
-        text-transform: uppercase;
         letter-spacing: 0.04em;
         font-weight: 700;
       }
@@ -167,10 +78,10 @@
         align-items: center;
         gap: 0.35rem;
         padding: 0.3rem 0.7rem;
-        background: #e0e7ff;
-        border: 1px solid #c7d2fe;
+        background: #dbeafe;
+        border: 1px solid #bfdbfe;
         border-radius: 9999px;
-        color: #3730a3;
+        color: #1d4ed8;
         font-size: 0.75rem;
         font-weight: 700;
       }
@@ -184,17 +95,15 @@
       font-size: 0.825rem;
       font-weight: 700;
       color: #ffffff;
-      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      background: #2563eb;
       border: none;
       border-radius: $radius-md;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
       transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 
       &:hover {
-        background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+        background: #1d4ed8;
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
       }
     }
   }
@@ -221,7 +130,6 @@
           font-weight: 700;
           font-size: 0.75rem;
           color: #475569;
-          text-transform: uppercase;
           letter-spacing: 0.05em;
           white-space: nowrap;
 
@@ -248,11 +156,6 @@
               background: #fee2e2;
             }
 
-            .badge-critical {
-              background: #dc2626;
-              color: #ffffff;
-              box-shadow: 0 1px 3px rgba(220, 38, 38, 0.3);
-            }
           }
 
           td {
@@ -262,6 +165,7 @@
 
             &.col-center {
               text-align: center;
+              white-space: nowrap;
             }
 
             &.tabular-text {
@@ -280,7 +184,7 @@
         border: 1px solid #bfdbfe;
         border-radius: 6px;
         font-size: 0.75rem;
-        font-family: monospace;
+        white-space: nowrap;
         font-weight: 700;
         letter-spacing: 0.02em;
       }
@@ -306,11 +210,13 @@
         border-radius: 9999px;
         font-size: 0.725rem;
         font-weight: 700;
+        white-space: nowrap;
         background: #fee2e2;
         color: #991b1b;
       }
 
       .badge-normal {
+        white-space: nowrap;
         display: inline-flex;
         align-items: center;
         padding: 0.25rem 0.65rem;
@@ -370,13 +276,12 @@
             transition: width 0.3s ease;
 
             &.bar-critical {
-              background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+              background: #ef4444;
               box-shadow: 0 2px 6px rgba(220, 38, 38, 0.35);
             }
 
             &.bar-normal {
-              background: linear-gradient(90deg, #6366f1 0%, #4f46e5 100%);
-              box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+              background: #2563eb;
             }
           }
         }
@@ -420,17 +325,17 @@
         padding: 0.45rem 0.85rem;
         font-size: 0.775rem;
         font-weight: 700;
-        color: #4f46e5;
-        background: #eef2ff;
-        border: 1px solid #c7d2fe;
+        color: #2563eb;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
         border-radius: $radius-md;
         cursor: pointer;
         transition: $transition-fast;
         white-space: nowrap;
 
         &:hover {
-          background: #e0e7ff;
-          border-color: #a5b4fc;
+          background: #dbeafe;
+          border-color: #bfdbfe;
         }
       }
     }
@@ -475,15 +380,14 @@
         font-size: 0.825rem;
         font-weight: 700;
         color: #ffffff;
-        background: #4f46e5;
+        background: #2563eb;
         border: none;
         border-radius: $radius-md;
         cursor: pointer;
-        box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
         transition: $transition-fast;
 
         &:hover {
-          background: #4338ca;
+          background: #1d4ed8;
           transform: translateY(-1px);
         }
       }
@@ -522,7 +426,7 @@
         }
 
         .dep-arrow {
-          color: #6366f1;
+          color: #2563eb;
           font-weight: 800;
         }
 

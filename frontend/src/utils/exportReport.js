@@ -1,8 +1,8 @@
 const STATUS_LABELS = {
-  1: 'Cần làm (Todo)',
-  2: 'Đang làm (In Progress)',
-  3: 'Chờ duyệt (In Review)',
-  4: 'Hoàn thành (Done)',
+  1: 'Cần làm',
+  2: 'Đang làm',
+  3: 'Chờ duyệt',
+  4: 'Hoàn thành',
 };
 
 const PRIORITY_LABELS = {
@@ -74,7 +74,7 @@ export function exportScheduleToExcelCsv(project, scheduleData) {
     'EF',
     'LS',
     'LF',
-    'Độ trôi (Float)',
+    'Độ trôi (float)',
     'Đường găng (CPM)',
   ];
   const rows = items.map((item) => [

@@ -124,7 +124,7 @@ export default function ProfileSettings() {
       <main className="main-content">
         <div className="content-header">
           <div>
-            <h1>Cài Đặt Hồ Sơ Cá Nhân</h1>
+            <h1>Cài đặt hồ sơ cá nhân</h1>
             <p>Cập nhật tên hiển thị và ảnh đại diện của bạn trên toàn hệ thống EPMS Enterprise</p>
           </div>
         </div>
@@ -152,7 +152,7 @@ export default function ProfileSettings() {
                 <span>Dự án</span>
               </div>
               <div className="preview-stat">
-                <AssignmentOutlinedIcon style={{ fontSize: 18, color: '#6366f1' }} />
+                <AssignmentOutlinedIcon style={{ fontSize: 18, color: '#2563eb' }} />
                 <strong>{stats.assignedTaskCount}</strong>
                 <span>Công việc</span>
               </div>
@@ -191,7 +191,7 @@ export default function ProfileSettings() {
               </div>
 
               <div className="form-group">
-                <label>Ảnh đại diện (Avatar)</label>
+                <label>Ảnh đại diện</label>
                 <div className="avatar-upload-actions">
                   <input
                     ref={fileInputRef}

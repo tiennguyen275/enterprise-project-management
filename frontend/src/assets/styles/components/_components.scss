@@ -165,7 +165,6 @@
   background: $primary-light;
   color: $primary;
   border: 1px solid $primary-border;
-  text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 
@@ -184,7 +183,6 @@
   font-weight: 700;
   padding: 0.15rem 0.45rem;
   border-radius: $radius-sm;
-  text-transform: uppercase;
 
   &.priority-1 {
     background: #f1f5f9;
@@ -208,7 +206,6 @@
   position: fixed;
   inset: 0;
   background-color: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;

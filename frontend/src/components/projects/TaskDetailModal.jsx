@@ -661,7 +661,7 @@ export default function TaskDetailModal({
               <div className="subtasks-header">
                 <h3>
                   <CheckCircleOutlineIcon fontSize="small" />
-                  <span>Công Việc Con (Subtasks / WBS) ({doneCount}/{subList.length})</span>
+                  <span>Công việc con ({doneCount}/{subList.length})</span>
                 </h3>
                 <span className="subtask-progress-label">{subPct}% hoàn thành</span>
               </div>
@@ -699,7 +699,7 @@ export default function TaskDetailModal({
               <form onSubmit={onAddSubtask} className="subtask-add-form">
                 <input
                   type="text"
-                  placeholder="Thêm công việc con (Subtask) mới..."
+                  placeholder="Thêm công việc con mới..."
                   value={newSubtaskTitle}
                   onChange={(e) => setNewSubtaskTitle(e.target.value)}
                 />
@@ -736,7 +736,7 @@ export default function TaskDetailModal({
               <div className="attachments-header">
                 <h3>
                   <AttachFileOutlinedIcon fontSize="small" />
-                  <span>Tệp Đính Kèm ({attachments.length})</span>
+                  <span>Tệp đính kèm ({attachments.length})</span>
                 </h3>
                 <input
                   ref={fileInputRef}
@@ -797,7 +797,7 @@ export default function TaskDetailModal({
                 className={`activity-tab-btn ${rightTab === 'comments' ? 'active' : ''}`}
                 onClick={() => setRightTab('comments')}
               >
-                <span>THẢO LUẬN</span>
+                <span>Thảo luận</span>
                 <span className="tab-count">{commentsCount}</span>
               </button>
               <button
@@ -805,7 +805,7 @@ export default function TaskDetailModal({
                 className={`activity-tab-btn ${rightTab === 'history' ? 'active' : ''}`}
                 onClick={() => setRightTab('history')}
               >
-                <span>NHẬT KÝ</span>
+                <span>Nhật ký</span>
                 <span className="tab-count">{taskActivities.length}</span>
               </button>
             </div>
