@@ -50,8 +50,8 @@ Tài liệu mô tả 9 use case trong [hình tổng quan](so-do/09-use-case-tong
 | :--- | :--- |
 | Mục đích | Mở một không gian làm việc mới cho nhóm |
 | Tiền điều kiện | Đã đăng nhập |
-| Luồng chính | 1. Người dùng nhập tên, mã dự án và mô tả.<br>2. Hệ thống kiểm tra tên, mã và ngày.<br>3. Hệ thống lưu dự án ở trạng thái đang hoạt động, đặt người tạo làm chủ sở hữu.<br>4. Hệ thống ghi nhật ký tạo dự án. |
-| Ngoại lệ | 2a. Tên hoặc mã trống hay quá dài: báo lỗi.<br>2b. Mã đã tồn tại, kể cả ở dự án đã xóa: yêu cầu chọn mã khác.<br>2c. Ngày kết thúc trước ngày bắt đầu: báo lỗi. |
+| Luồng chính | 1. Người dùng nhập tên, mã dự án và mô tả.<br>2. Hệ thống kiểm tra tên và mã.<br>3. Hệ thống lưu dự án ở trạng thái đang hoạt động, lấy ngày tạo làm ngày bắt đầu, đặt người tạo làm chủ sở hữu.<br>4. Hệ thống ghi nhật ký tạo dự án. |
+| Ngoại lệ | 2a. Tên hoặc mã trống hay quá dài: báo lỗi.<br>2b. Mã đã tồn tại, kể cả ở dự án đã xóa: yêu cầu chọn mã khác. |
 | Hậu điều kiện | Có dự án mới với một thành viên là chủ sở hữu |
 | API chính | `POST /api/projects` |
 
@@ -124,7 +124,7 @@ Gợi ý việc con và mô tả công việc cũng dùng Gemini nhưng cần qu
 | Tiền điều kiện | Là chủ sở hữu, quản lý dự án hoặc quản trị viên |
 | Luồng chính | 1. Quản lý mở danh sách thành viên, nhập email và chọn vai trò.<br>2. Hệ thống kiểm tra quyền, email và vai trò.<br>3. Hệ thống thêm thành viên, ghi nhật ký và gửi thông báo cho người được mời.<br>4. Màn hình của các thành viên đang mở dự án tự cập nhật. |
 | Luồng thay thế | 1a. Đổi vai trò của một thành viên.<br>1b. Gỡ một thành viên khỏi dự án.<br>1c. Sửa thông tin hoặc xóa dự án. Dự án bị xóa chỉ được đánh dấu xóa. |
-| Ngoại lệ | 2a. Email chưa có tài khoản, hoặc đã ở trong dự án: báo lỗi.<br>1a1. Đổi thành người xem khi còn công việc chưa xong: yêu cầu giao lại trước.<br>1a2. Đổi vai trò hoặc gỡ chủ sở hữu: từ chối. |
+| Ngoại lệ | 2a. Email chưa có tài khoản, hoặc đã ở trong dự án: báo lỗi.<br>1a1. Đổi thành người xem khi còn công việc chưa xong: yêu cầu giao lại trước.<br>1a2. Đổi vai trò hoặc gỡ chủ sở hữu: từ chối.<br>1c1. Ngày kết thúc trước ngày bắt đầu: báo lỗi. |
 | Hậu điều kiện | Danh sách thành viên hoặc thông tin dự án được cập nhật |
 | API chính | `PUT /api/projects/{id}`, `DELETE /api/projects/{id}`, `POST /api/projects/{id}/members`, `PATCH /api/projects/{id}/members/{memberUserId}/role`, `DELETE /api/projects/{id}/members/{memberUserId}` |
 
