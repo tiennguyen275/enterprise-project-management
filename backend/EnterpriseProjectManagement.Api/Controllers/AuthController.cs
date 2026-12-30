@@ -1,3 +1,4 @@
+using EnterpriseProjectManagement.Api.Authorization;
 using EnterpriseProjectManagement.Application.Features.Auth.DTOs;
 using EnterpriseProjectManagement.Application.Features.Auth.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -44,6 +45,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("forgot-password")]
+    [DevelopmentOnly]
     public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -94,6 +96,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("google")]
+    [DevelopmentOnly]
     public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginRequestDto request, CancellationToken cancellationToken)
     {
         try

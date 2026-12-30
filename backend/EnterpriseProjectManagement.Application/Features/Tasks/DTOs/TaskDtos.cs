@@ -1,3 +1,4 @@
+using EnterpriseProjectManagement.Application.Common.Interfaces;
 using EnterpriseProjectManagement.Domain.Enums;
 
 namespace EnterpriseProjectManagement.Application.Features.Tasks.DTOs;
@@ -11,7 +12,7 @@ public record CreateTaskRequestDto(
     decimal? EstimatedHours,
     Guid? AssigneeId,
     Guid? ParentTaskId
-);
+) : IProjectScopedRequest;
 
 public record UpdateTaskRequestDto(
     string Title,

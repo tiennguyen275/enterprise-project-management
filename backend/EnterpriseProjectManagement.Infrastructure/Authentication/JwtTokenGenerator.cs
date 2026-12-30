@@ -1,6 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using EnterpriseProjectManagement.Application.Common.Interfaces;
 using EnterpriseProjectManagement.Domain.Entities;
 using Microsoft.Extensions.Configuration;
@@ -19,13 +18,12 @@ public class JwtTokenGenerator : IJwtTokenGenerator
 
     public string GenerateToken(User user)
     {
-        var secret = _configuration["JwtSettings:Secret"] ?? "EnterpriseProjectManagementSuperSecretKey2026!@#$%";
         var issuer = _configuration["JwtSettings:Issuer"] ?? "EnterpriseProjectManagement";
         var audience = _configuration["JwtSettings:Audience"] ?? "EnterpriseProjectManagement";
         var expirationDays = int.Parse(_configuration["JwtSettings:ExpirationDays"] ?? "7");
 
         var tokenHandler = new JwtSecurityTokenHandler();
-        var key = Encoding.UTF8.GetBytes(secret);
+        var key = JwtSecretProvider.GetSigningKey(_configuration);
 
         var claims = new List<Claim>
         {

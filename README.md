@@ -67,6 +67,14 @@ Hệ thống Quản lý, Điều phối Dự án & Cộng tác Doanh nghiệp th
 dotnet run --project backend/EnterpriseProjectManagement.Api/EnterpriseProjectManagement.Api.csproj --launch-profile http
 ```
 
+Khóa ký JWT không nằm trong repo. Nếu chưa cấu hình, API ở môi trường Development tự tạo khóa tạm và người dùng phải đăng nhập lại sau mỗi lần khởi động API. Để giữ phiên đăng nhập, đặt khóa riêng (tối thiểu 32 byte) một lần:
+
+```bash
+dotnet user-secrets set "JwtSettings:Secret" "<chuỗi ngẫu nhiên từ 32 ký tự>" --project backend/EnterpriseProjectManagement.Api
+```
+
+Ở môi trường khác Development, API không khởi động nếu thiếu biến `JwtSettings__Secret`, đồng thời tắt đăng nhập Google và quên mật khẩu vì hai luồng này đang mô phỏng cho demo.
+
 ### 2. Chạy Frontend (`http://localhost:5173`)
 ```bash
 cd frontend
@@ -74,7 +82,13 @@ npm install
 npm run dev
 ```
 
-### 3. Chạy Kiểm thử Tự động & Build
+### 3. Chạy toàn bộ bằng Docker
+```bash
+docker compose up --build
+```
+Mở `http://localhost:3000`; API chạy ở `http://localhost:5164`, SQL Server ở `localhost,14333`. Hãy tắt API đang chạy bằng `dotnet run` trước vì dùng chung cổng 5164. Muốn đặt khóa JWT cố định thì chép `.env.example` thành `.env` rồi điền `JWT_SECRET`.
+
+### 4. Chạy Kiểm thử Tự động & Build
 ```bash
 dotnet test backend/EnterpriseProjectManagement.Tests/EnterpriseProjectManagement.Tests.csproj
 npx --prefix frontend oxlint

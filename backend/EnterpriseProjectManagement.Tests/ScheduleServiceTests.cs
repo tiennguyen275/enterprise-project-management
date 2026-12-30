@@ -79,4 +79,24 @@ public class ScheduleServiceTests
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             service.AddDependencyAsync(project.Id, new CreateTaskDependencyRequestDto(taskB.Id, taskA.Id, 0)));
     }
+
+    [Fact]
+    public async Task RemoveDependency_OnlyDeletesDependenciesOfTheGivenProject()
+    {
+        var projectId = Guid.NewGuid();
+        var dependency = new TaskDependency { ProjectId = projectId };
+        var service = new ScheduleService(
+            new InMemoryRepository<TaskDependency>(new[] { dependency }),
+            new InMemoryRepository<ProjectTask>(),
+            new InMemoryRepository<Project>(),
+            new InMemoryRepository<User>(),
+            new FakeUnitOfWork());
+
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => service.RemoveDependencyAsync(Guid.NewGuid(), dependency.Id));
+        Assert.False(dependency.IsDeleted);
+
+        await service.RemoveDependencyAsync(projectId, dependency.Id);
+        Assert.True(dependency.IsDeleted);
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => service.RemoveDependencyAsync(projectId, dependency.Id));
+    }
 }

@@ -1,6 +1,8 @@
 using System.Security.Claims;
+using EnterpriseProjectManagement.Api.Authorization;
 using EnterpriseProjectManagement.Application.Features.MeetingNotes.DTOs;
 using EnterpriseProjectManagement.Application.Features.MeetingNotes.Services;
+using EnterpriseProjectManagement.Application.Features.Projects.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,6 +28,7 @@ public class MeetingNotesController : ControllerBase
     }
 
     [HttpGet("project/{projectId:guid}")]
+    [ProjectAccess(ProjectResource.Project, "projectId")]
     public async Task<IActionResult> GetNotesByProject(Guid projectId, CancellationToken cancellationToken)
     {
         var notes = await _meetingNoteService.GetNotesByProjectAsync(projectId, cancellationToken);
@@ -33,6 +36,7 @@ public class MeetingNotesController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [ProjectAccess(ProjectResource.MeetingNote, "id")]
     public async Task<IActionResult> GetNoteById(Guid id, CancellationToken cancellationToken)
     {
         var note = await _meetingNoteService.GetNoteByIdAsync(id, cancellationToken);
@@ -41,6 +45,7 @@ public class MeetingNotesController : ControllerBase
     }
 
     [HttpPost]
+    [ProjectAccess(ProjectResource.Project, "request")]
     public async Task<IActionResult> CreateNote([FromBody] CreateMeetingNoteRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -56,6 +61,7 @@ public class MeetingNotesController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [ProjectAccess(ProjectResource.MeetingNote, "id")]
     public async Task<IActionResult> DeleteNote(Guid id, CancellationToken cancellationToken)
     {
         await _meetingNoteService.DeleteNoteAsync(id, cancellationToken);

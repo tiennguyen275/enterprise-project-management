@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\EnterpriseProjectManagement.Api\EnterpriseProjectManagement.Api.csproj" />
     <ProjectReference Include="..\EnterpriseProjectManagement.Application\EnterpriseProjectManagement.Application.csproj" />
     <ProjectReference Include="..\EnterpriseProjectManagement.Domain\EnterpriseProjectManagement.Domain.csproj" />
   </ItemGroup>

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using EnterpriseProjectManagement.Api.Authorization;
 using EnterpriseProjectManagement.Application.Features.Activities.Services;
 using EnterpriseProjectManagement.Application.Features.Notifications.Services;
 using EnterpriseProjectManagement.Application.Features.Projects.DTOs;
@@ -44,6 +45,7 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [ProjectAccess(ProjectResource.Project, "id")]
     public async Task<IActionResult> GetProjectById(Guid id, CancellationToken cancellationToken)
     {
         var project = await _projectService.GetProjectByIdAsync(id, cancellationToken);
@@ -74,16 +76,12 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [ProjectAccess(ProjectResource.Project, "id", Level = ProjectAccessLevel.Manager)]
     public async Task<IActionResult> UpdateProject(Guid id, [FromBody] UpdateProjectRequestDto request, CancellationToken cancellationToken)
     {
         try
         {
             var actorId = GetCurrentUserId();
-            if (!await _projectService.CanUserManageProjectAsync(id, actorId, cancellationToken))
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, new { message = "Chỉ Quản trị viên hoặc Quản lý dự án mới có quyền chỉnh sửa dự án." });
-            }
-
             var project = await _projectService.UpdateProjectAsync(id, request, cancellationToken);
             await _activityLogService.LogAsync(
                 id,
@@ -101,19 +99,15 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [ProjectAccess(ProjectResource.Project, "id", Level = ProjectAccessLevel.Manager)]
     public async Task<IActionResult> DeleteProject(Guid id, CancellationToken cancellationToken)
     {
-        var actorId = GetCurrentUserId();
-        if (!await _projectService.CanUserManageProjectAsync(id, actorId, cancellationToken))
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Chỉ Quản trị viên hoặc Quản lý dự án mới có quyền xóa dự án." });
-        }
-
         await _projectService.DeleteProjectAsync(id, cancellationToken);
         return NoContent();
     }
 
     [HttpPost("{id:guid}/members")]
+    [ProjectAccess(ProjectResource.Project, "id", Level = ProjectAccessLevel.Manager)]
     public async Task<IActionResult> AddMember(Guid id, [FromQuery] string email, [FromQuery] ProjectRole role, CancellationToken cancellationToken)
     {
         try
@@ -155,6 +149,7 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpDelete("{id:guid}/members/{memberUserId:guid}")]
+    [ProjectAccess(ProjectResource.Project, "id", Level = ProjectAccessLevel.Manager)]
     public async Task<IActionResult> RemoveMember(Guid id, Guid memberUserId, CancellationToken cancellationToken)
     {
         try
@@ -186,6 +181,7 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpGet("{id:guid}/activities")]
+    [ProjectAccess(ProjectResource.Project, "id")]
     public async Task<IActionResult> GetProjectActivities(Guid id, [FromQuery] int limit = 40, CancellationToken cancellationToken = default)
     {
         try
@@ -201,6 +197,7 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpGet("{id:guid}/analytics")]
+    [ProjectAccess(ProjectResource.Project, "id")]
     public async Task<IActionResult> GetProjectAnalytics(Guid id, CancellationToken cancellationToken)
     {
         try

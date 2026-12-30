@@ -1,9 +1,9 @@
-using System.Text;
 using EnterpriseProjectManagement.Api.Hubs;
 using EnterpriseProjectManagement.Api.Services;
 using EnterpriseProjectManagement.Application;
 using EnterpriseProjectManagement.Application.Common.Interfaces;
 using EnterpriseProjectManagement.Infrastructure;
+using EnterpriseProjectManagement.Infrastructure.Authentication;
 using EnterpriseProjectManagement.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -32,7 +32,7 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
-var secret = builder.Configuration["JwtSettings:Secret"] ?? "EnterpriseProjectManagementSuperSecretKey2026!@#$%";
+var usesGeneratedJwtSecret = JwtSecretProvider.EnsureConfigured(builder.Configuration, builder.Environment.IsDevelopment());
 var issuer = builder.Configuration["JwtSettings:Issuer"] ?? "EnterpriseProjectManagement";
 var audience = builder.Configuration["JwtSettings:Audience"] ?? "EnterpriseProjectManagement";
 
@@ -51,7 +51,7 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuerSigningKey = true,
         ValidIssuer = issuer,
         ValidAudience = audience,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret))
+        IssuerSigningKey = new SymmetricSecurityKey(JwtSecretProvider.GetSigningKey(builder.Configuration))
     };
 
     options.Events = new JwtBearerEvents
@@ -83,6 +83,11 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+if (usesGeneratedJwtSecret)
+{
+    app.Logger.LogWarning("Chưa cấu hình JwtSettings:Secret nên API dùng khóa tạm. Người dùng phải đăng nhập lại mỗi khi API khởi động lại.");
+}
 
 using (var scope = app.Services.CreateScope())
 {

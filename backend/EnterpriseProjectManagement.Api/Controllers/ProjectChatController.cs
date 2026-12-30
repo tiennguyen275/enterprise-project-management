@@ -1,6 +1,8 @@
 using System.Security.Claims;
+using EnterpriseProjectManagement.Api.Authorization;
 using EnterpriseProjectManagement.Application.Features.ProjectChat.DTOs;
 using EnterpriseProjectManagement.Application.Features.ProjectChat.Services;
+using EnterpriseProjectManagement.Application.Features.Projects.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,6 +28,7 @@ public class ProjectChatController : ControllerBase
     }
 
     [HttpGet]
+    [ProjectAccess(ProjectResource.Project, "projectId")]
     public async Task<IActionResult> GetMessages([FromRoute] Guid projectId, [FromQuery] int limit = 50, CancellationToken cancellationToken = default)
     {
         var messages = await _chatService.GetMessagesAsync(projectId, limit, cancellationToken);
@@ -33,6 +36,7 @@ public class ProjectChatController : ControllerBase
     }
 
     [HttpPost]
+    [ProjectAccess(ProjectResource.Project, "projectId")]
     public async Task<IActionResult> SendMessage([FromRoute] Guid projectId, [FromBody] SendProjectMessageRequestDto request, CancellationToken cancellationToken = default)
     {
         try

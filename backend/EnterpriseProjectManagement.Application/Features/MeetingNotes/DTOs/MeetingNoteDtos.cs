@@ -1,3 +1,5 @@
+using EnterpriseProjectManagement.Application.Common.Interfaces;
+
 namespace EnterpriseProjectManagement.Application.Features.MeetingNotes.DTOs;
 
 public record CreateMeetingNoteRequestDto(
@@ -7,7 +9,7 @@ public record CreateMeetingNoteRequestDto(
     string? Attendees,
     string Content,
     string? ActionItems
-);
+) : IProjectScopedRequest;
 
 public record MeetingNoteResponseDto(
     Guid Id,
