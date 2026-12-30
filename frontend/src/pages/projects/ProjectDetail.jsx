@@ -15,6 +15,7 @@ import HealthReportsTab from '../../components/projects/HealthReportsTab';
 import MeetingNotesTab from '../../components/projects/MeetingNotesTab';
 import AnalyticsAuditTab from '../../components/projects/AnalyticsAuditTab';
 import TaskDetailModal from '../../components/projects/TaskDetailModal';
+import { mergeTaskForm, toTaskForm } from '../../utils/taskForm';
 import ProjectSettingsModal from '../../components/projects/ProjectSettingsModal';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AddIcon from '@mui/icons-material/Add';
@@ -108,6 +109,10 @@ export default function ProjectDetail() {
   const [kanbanPriority, setKanbanPriority] = useState('ALL');
 
   const [selectedTask, setSelectedTask] = useState(null);
+  const selectedTaskRef = useRef(null);
+  const formBaseRef = useRef(null);
+  const latestTasksRef = useRef(new Map());
+  const patchQueueRef = useRef(Promise.resolve());
   const [taskEditForm, setTaskEditForm] = useState({
     title: '',
     description: '',
@@ -118,7 +123,6 @@ export default function ProjectDetail() {
     actualHours: '',
     assigneeId: ''
   });
-  const [taskSaveMsg, setTaskSaveMsg] = useState('');
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
   const [commentText, setCommentText] = useState('');
   const [aiInsight, setAiInsight] = useState(null);
@@ -143,9 +147,9 @@ export default function ProjectDetail() {
   const [newDep, setNewDep] = useState({ predecessorTaskId: '', successorTaskId: '', lagDays: 0 });
   const [depError, setDepError] = useState('');
 
-  const fetchProjectData = async () => {
+  const fetchProjectData = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const params = new URLSearchParams();
       if (timeframeFilter.startDate) params.append('startDate', timeframeFilter.startDate);
       if (timeframeFilter.endDate) params.append('endDate', timeframeFilter.endDate);
@@ -170,7 +174,7 @@ export default function ProjectDetail() {
     } catch (err) {
       console.error('Lỗi tải dữ liệu dự án:', err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -249,6 +253,7 @@ export default function ProjectDetail() {
       onTaskUpdate: ({ task, action }) => {
         if (!task || task.parentTaskId) return;
         if (action === 'deleted') {
+          latestTasksRef.current.delete(task.id);
           setTasks((prev) => prev.filter((t) => t.id !== task.id));
           setSelectedTask((prev) => (prev && prev.id === task.id ? null : prev));
           return;
@@ -265,6 +270,7 @@ export default function ProjectDetail() {
             return prev.map((t) => (t.id === task.id ? { ...t, ...task } : t));
           });
         }
+        if (latestTasksRef.current.has(task.id)) latestTasksRef.current.set(task.id, task);
         setSelectedTask((prev) => (prev && prev.id === task.id ? { ...prev, ...task } : prev));
       },
       onProjectDataChanged: () => {
@@ -581,18 +587,7 @@ export default function ProjectDetail() {
     }
   };
 
-  const syncTaskEditForm = (taskData) => {
-    setTaskEditForm({
-      title: taskData.title || '',
-      description: taskData.description || '',
-      status: taskData.status || 1,
-      priority: taskData.priority || 2,
-      dueDate: taskData.dueDate ? taskData.dueDate.substring(0, 10) : '',
-      estimatedHours: taskData.estimatedHours ?? '',
-      actualHours: taskData.actualHours ?? '',
-      assigneeId: taskData.assigneeId || ''
-    });
-  };
+  const syncTaskEditForm = (taskData) => setTaskEditForm(toTaskForm(taskData));
 
   useEffect(() => {
     if (!requestedTaskId) return undefined;
@@ -600,7 +595,6 @@ export default function ProjectDetail() {
     api.get(`/tasks/${requestedTaskId}`)
       .then((res) => {
         if (!isMounted || !res.data) return;
-        setTaskSaveMsg('');
         setNewSubtaskTitle('');
         setSubtaskSuggestions([]);
         setSuggestionError('');
@@ -619,7 +613,6 @@ export default function ProjectDetail() {
 
   const handleOpenTaskDetail = async (taskId) => {
     try {
-      setTaskSaveMsg('');
       setNewSubtaskTitle('');
       setSubtaskSuggestions([]);
       setSuggestionError('');
@@ -632,28 +625,56 @@ export default function ProjectDetail() {
     }
   };
 
-  const handleSaveTaskDetail = async (e) => {
-    e.preventDefault();
+  useEffect(() => {
+    const previous = formBaseRef.current;
+    selectedTaskRef.current = selectedTask;
+    formBaseRef.current = selectedTask;
     if (!selectedTask) return;
-    try {
-      setTaskSaveMsg('');
-      const res = await api.put(`/tasks/${selectedTask.id}`, {
-        title: taskEditForm.title,
-        description: taskEditForm.description,
-        status: parseInt(taskEditForm.status),
-        priority: parseInt(taskEditForm.priority),
-        dueDate: taskEditForm.dueDate ? new Date(taskEditForm.dueDate).toISOString() : null,
-        estimatedHours: taskEditForm.estimatedHours !== '' ? parseFloat(taskEditForm.estimatedHours) : null,
-        actualHours: taskEditForm.actualHours !== '' ? parseFloat(taskEditForm.actualHours) : null,
-        assigneeId: taskEditForm.assigneeId || null
-      });
-      setSelectedTask(res.data);
-      syncTaskEditForm(res.data);
-      setTaskSaveMsg('Đã lưu cập nhật!');
-      fetchProjectData();
-    } catch (err) {
-      alert('Không thể cập nhật công việc: ' + (err.response?.data?.message || err.message));
+    latestTasksRef.current.set(selectedTask.id, selectedTask);
+    if (previous?.id === selectedTask.id) {
+      setTaskEditForm((form) => mergeTaskForm(form, previous, selectedTask));
     }
+  }, [selectedTask]);
+
+  const handlePatchTask = (patch) => {
+    const targetTaskId = selectedTaskRef.current?.id;
+    if (!targetTaskId) return Promise.resolve(null);
+
+    const runPatch = async () => {
+      const base = latestTasksRef.current.get(targetTaskId);
+      if (!base) return null;
+      const payload = {
+        title: patch.title !== undefined ? patch.title : base.title,
+        description: patch.description !== undefined ? patch.description : (base.description || ''),
+        status: patch.status !== undefined ? parseInt(patch.status, 10) : base.status,
+        priority: patch.priority !== undefined ? parseInt(patch.priority, 10) : base.priority,
+        dueDate: patch.dueDate !== undefined
+          ? (patch.dueDate ? new Date(patch.dueDate).toISOString() : null)
+          : (base.dueDate || null),
+        estimatedHours: patch.estimatedHours !== undefined
+          ? (patch.estimatedHours !== '' && patch.estimatedHours !== null ? parseFloat(patch.estimatedHours) : null)
+          : (base.estimatedHours ?? null),
+        actualHours: patch.actualHours !== undefined
+          ? (patch.actualHours !== '' && patch.actualHours !== null ? parseFloat(patch.actualHours) : null)
+          : (base.actualHours ?? null),
+        assigneeId: patch.assigneeId !== undefined
+          ? (patch.assigneeId || null)
+          : (base.assigneeId || null),
+      };
+      const res = await api.put(`/tasks/${targetTaskId}`, payload);
+      latestTasksRef.current.set(targetTaskId, res.data);
+      setTasks((prev) => prev.map((t) => (t.id === targetTaskId ? { ...t, ...res.data } : t)));
+      if (selectedTaskRef.current?.id === targetTaskId) {
+        selectedTaskRef.current = res.data;
+        setSelectedTask(res.data);
+      }
+      fetchProjectData({ silent: true });
+      return res.data;
+    };
+
+    const queued = patchQueueRef.current.then(runPatch, runPatch);
+    patchQueueRef.current = queued.catch(() => {});
+    return queued;
   };
 
   const handleDeleteTask = async () => {
@@ -661,6 +682,7 @@ export default function ProjectDetail() {
     if (!window.confirm(`Bạn có chắc chắn muốn xóa công việc "${selectedTask.taskCode}: ${selectedTask.title}"?`)) return;
     try {
       await api.delete(`/tasks/${selectedTask.id}`);
+      latestTasksRef.current.delete(selectedTask.id);
       setSelectedTask(null);
       fetchProjectData();
     } catch (err) {
@@ -748,15 +770,16 @@ export default function ProjectDetail() {
     if (!selectedTask) return;
     try {
       const nextStatus = subTask.status === 4 ? 1 : 4;
+      const { data: current } = await api.get(`/tasks/${subTask.id}`);
       await api.put(`/tasks/${subTask.id}`, {
-        title: subTask.title,
-        description: null,
+        title: current.title,
+        description: current.description,
         status: nextStatus,
-        priority: 2,
-        dueDate: null,
-        estimatedHours: null,
-        actualHours: null,
-        assigneeId: null
+        priority: current.priority,
+        dueDate: current.dueDate,
+        estimatedHours: current.estimatedHours,
+        actualHours: current.actualHours,
+        assigneeId: current.assigneeId
       });
       const refreshed = await api.get(`/tasks/${selectedTask.id}`);
       setSelectedTask(refreshed.data);
@@ -778,22 +801,17 @@ export default function ProjectDetail() {
     }
   };
 
-  const handleAddComment = async (e) => {
-    e.preventDefault();
-    if (!commentText.trim() || !selectedTask) return;
-    try {
-      const res = await api.post(`/tasks/${selectedTask.id}/comments`, { content: commentText });
-      const updatedComments = [...(selectedTask.comments || []), res.data];
-      setSelectedTask(prev => ({
-        ...prev,
-        comments: updatedComments
-      }));
-      setTasks(prev => prev.map(t => t.id === selectedTask.id ? { ...t, comments: updatedComments } : t));
-      setCommentText('');
-    } catch (err) {
-      console.error('Lỗi gửi bình luận:', err);
-      alert('Không thể gửi bình luận.');
-    }
+  const handleAddComment = async (content, taskId) => {
+    const typedText = commentText;
+    const res = await api.post(`/tasks/${taskId}/comments`, { content });
+    const appendComment = (task) => {
+      const comments = task.comments || [];
+      if (comments.some((c) => c.id === res.data.id)) return task;
+      return { ...task, comments: [...comments, res.data] };
+    };
+    setTasks((prev) => prev.map((t) => (t.id === taskId ? appendComment(t) : t)));
+    setSelectedTask((prev) => (prev && prev.id === taskId ? appendComment(prev) : prev));
+    setCommentText((prev) => (prev === typedText ? '' : prev));
   };
 
   if (loading) {
@@ -924,6 +942,7 @@ export default function ProjectDetail() {
             onDrop={handleDrop}
             onOpenTaskDetail={handleOpenTaskDetail}
             onUpdateStatus={handleUpdateStatus}
+            onOpenCreateTask={() => setShowTaskModal(true)}
           />
         )}
 
@@ -1425,8 +1444,6 @@ export default function ProjectDetail() {
           columns={COLUMNS}
           taskEditForm={taskEditForm}
           setTaskEditForm={setTaskEditForm}
-          taskSaveMsg={taskSaveMsg}
-          setTaskSaveMsg={setTaskSaveMsg}
           assigneeSuggestions={assigneeSuggestions}
           newSubtaskTitle={newSubtaskTitle}
           setNewSubtaskTitle={setNewSubtaskTitle}
@@ -1435,9 +1452,12 @@ export default function ProjectDetail() {
           subtaskSuggestions={subtaskSuggestions}
           commentText={commentText}
           setCommentText={setCommentText}
-          onClose={() => setSelectedTask(null)}
+          onClose={() => {
+            selectedTaskRef.current = null;
+            setSelectedTask(null);
+          }}
           onDeleteTask={handleDeleteTask}
-          onSaveTaskDetail={handleSaveTaskDetail}
+          onPatchTask={handlePatchTask}
           onSuggestAssignees={handleSuggestAssignees}
           onToggleSubtask={handleToggleSubtask}
           onDeleteSubtask={handleDeleteSubtask}

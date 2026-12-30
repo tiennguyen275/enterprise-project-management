@@ -4,6 +4,7 @@ using EnterpriseProjectManagement.Application.Features.Activities.Services;
 using EnterpriseProjectManagement.Application.Features.Notifications.Services;
 using EnterpriseProjectManagement.Application.Features.Tasks.DTOs;
 using EnterpriseProjectManagement.Application.Features.Tasks.Services;
+using EnterpriseProjectManagement.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -85,14 +86,28 @@ public class TasksController : ControllerBase
         {
             var userId = GetCurrentUserId();
             var task = await _taskService.CreateTaskAsync(userId, request, cancellationToken);
+            if (task.ParentTaskId.HasValue)
+            {
+                var parent = await _taskService.GetTaskByIdAsync(task.ParentTaskId.Value, cancellationToken);
+                await _activityLogService.LogAsync(
+                    task.ProjectId,
+                    userId,
+                    "subtask_created",
+                    parent?.TaskCode ?? task.TaskCode,
+                    $"Thêm việc con {TaskActivityFormatter.SubTaskMarker(task.TaskCode)} \"{task.Title}\"",
+                    cancellationToken);
+            }
+            else
+            {
+                await _activityLogService.LogAsync(
+                    task.ProjectId,
+                    userId,
+                    "task_created",
+                    task.TaskCode,
+                    $"Khởi tạo công việc \"{task.Title}\"",
+                    cancellationToken);
+            }
             await BroadcastTaskEventAsync(task, "created", cancellationToken);
-            await _activityLogService.LogAsync(
-                task.ProjectId,
-                userId,
-                "task_created",
-                task.TaskCode,
-                $"Tạo công việc \"{task.Title}\"",
-                cancellationToken);
             if (task.AssigneeId.HasValue && task.AssigneeId.Value != userId)
             {
                 await _notificationService.CreateNotificationAsync(
@@ -124,14 +139,29 @@ public class TasksController : ControllerBase
             var userId = GetCurrentUserId();
             var previous = await _taskService.GetTaskByIdAsync(id, cancellationToken);
             var task = await _taskService.UpdateTaskAsync(id, request, cancellationToken);
+            if (task.ParentTaskId.HasValue)
+            {
+                var parent = await _taskService.GetTaskByIdAsync(task.ParentTaskId.Value, cancellationToken);
+                await _activityLogService.LogAsync(
+                    task.ProjectId,
+                    userId,
+                    "subtask_updated",
+                    parent?.TaskCode ?? task.TaskCode,
+                    TaskActivityFormatter.DescribeSubTaskUpdate(previous, task),
+                    cancellationToken);
+            }
+            else
+            {
+                await _activityLogService.LogAsync(
+                    task.ProjectId,
+                    userId,
+                    "task_updated",
+                    task.TaskCode,
+                    TaskActivityFormatter.DescribeTaskUpdate(previous, task),
+                    cancellationToken);
+            }
             await BroadcastTaskEventAsync(task, "updated", cancellationToken);
-            await _activityLogService.LogAsync(
-                task.ProjectId,
-                userId,
-                "task_updated",
-                task.TaskCode,
-                $"Cập nhật công việc \"{task.Title}\" (Trạng thái: {task.Status})",
-                cancellationToken);
+
             if (task.AssigneeId.HasValue && task.AssigneeId.Value != userId && previous?.AssigneeId != task.AssigneeId)
             {
                 await _notificationService.CreateNotificationAsync(
@@ -160,7 +190,15 @@ public class TasksController : ControllerBase
     {
         try
         {
+            var userId = GetCurrentUserId();
             var task = await _taskService.AssignTaskAsync(id, request.AssigneeId, cancellationToken);
+            await _activityLogService.LogAsync(
+                task.ProjectId,
+                userId,
+                "task_assigned",
+                task.TaskCode,
+                $"Phân công người thực hiện: {task.AssigneeName ?? "Chưa chỉ định"}",
+                cancellationToken);
             await BroadcastTaskEventAsync(task, "assigned", cancellationToken);
             return Ok(task);
         }
@@ -173,10 +211,22 @@ public class TasksController : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteTask(Guid id, CancellationToken cancellationToken)
     {
+        var userId = GetCurrentUserId();
         var existing = await _taskService.GetTaskByIdAsync(id, cancellationToken);
         await _taskService.DeleteTaskAsync(id, cancellationToken);
         if (existing != null)
         {
+            if (existing.ParentTaskId.HasValue)
+            {
+                var parent = await _taskService.GetTaskByIdAsync(existing.ParentTaskId.Value, cancellationToken);
+                await _activityLogService.LogAsync(
+                    existing.ProjectId,
+                    userId,
+                    "subtask_deleted",
+                    parent?.TaskCode ?? existing.TaskCode,
+                    $"Xóa việc con {TaskActivityFormatter.SubTaskMarker(existing.TaskCode)} \"{existing.Title}\"",
+                    cancellationToken);
+            }
             await BroadcastTaskEventAsync(existing, "deleted", cancellationToken);
         }
         return NoContent();
@@ -221,6 +271,25 @@ public class TasksController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpGet("{id:guid}/activities")]
+    public async Task<IActionResult> GetTaskActivities(Guid id, [FromQuery] int limit = 50, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var userId = GetCurrentUserId();
+            var items = await _activityLogService.GetTaskActivitiesAsync(id, userId, limit, cancellationToken);
+            return Ok(items);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
         }
     }
 
@@ -368,6 +437,18 @@ public class TasksController : ControllerBase
             if (System.IO.File.Exists(fullPath))
             {
                 System.IO.File.Delete(fullPath);
+            }
+
+            var task = await _taskService.GetTaskByIdAsync(id, cancellationToken);
+            if (task != null)
+            {
+                await _activityLogService.LogAsync(
+                    task.ProjectId,
+                    userId,
+                    "attachment_deleted",
+                    task.TaskCode,
+                    $"Xóa tệp đính kèm khỏi \"{task.Title}\"",
+                    cancellationToken);
             }
 
             return NoContent();

@@ -32,8 +32,9 @@
 1. Mở dự án **`ERP-FIN-26` (Triển khai Hệ thống ERP Tài chính Q4)**:
    - **Bảng Kanban**: lọc theo người thực hiện (dropdown có Avatar), kéo thả 1 công việc giữa các cột để minh họa **SignalR Realtime**.
    - **Modal Chi tiết Công việc (2 cột ngang)**:
-     - Cột trái: Mô tả, **Subtasks / WBS** (có nút *Gợi ý việc con bằng AI*), **Tệp đính kèm** (Upload/Download file PDF/Ảnh/Excel tối đa 10 MB), **Bình luận**.
-     - Cột phải: Trạng thái, Độ ưu tiên, **AssigneeSelect có Avatar** + *Gợi ý người nhận việc bằng AI*, Time Tracking (Giờ thực tế / Ước lượng).
+     - Cột trái: lưới thuộc tính **tự lưu** (Trạng thái, Người thực hiện có Avatar + nút *Gợi ý* người nhận việc theo khối lượng đang mở, Độ ưu tiên, Hạn, Giờ ước lượng / thực tế), **Mô tả** (có nút *Dùng AI*), **Subtasks / WBS** (có gợi ý việc con bằng AI), **Tệp đính kèm** (PDF/Ảnh/Excel tối đa 10 MB).
+     - Cột phải: tab **THẢO LUẬN** (bình luận, kèm tệp) và tab **NHẬT KÝ** (ai đổi gì, lúc nào trên công việc này).
+   - Bấm **Danh sách** ở góc phải thanh lọc để xem công việc dạng bảng, gom nhóm theo trạng thái.
    - Bấm nút **Cài đặt** & **Mời Thành Viên** để minh họa đầy đủ CRUD dự án và thêm/gỡ thành viên.
 
 ### Phút 4:00 – 5:30 | Điểm Nhấn Kỹ Thuật: Đường Găng CPM Gantt & Trợ Lý AI

@@ -420,12 +420,13 @@ frontend/src/assets/styles/
 - `AiAssistantService` tự dựng prompt từ dữ liệu thật của dự án (số liệu tiến độ, công việc quá hạn, điểm sức khỏe R/A/G từ `StatusReportService`), không để AI tự bịa số liệu.
 - Lỗi từ dịch vụ AI được gói thành `AiUnavailableException`, Controller trả về `503` kèm thông báo tiếng Việt thay vì làm sập request.
 
-### 20.2. Ba chức năng
+### 20.2. Bốn chức năng
 | Endpoint | Chức năng | Cần khóa API |
 | :--- | :--- | :--- |
 | `POST /api/ai/projects/{projectId}/insight` | Nhận xét tình hình dự án: đánh giá chung, rủi ro chính, việc nên làm ngay | Có |
 | `POST /api/ai/tasks/{taskId}/subtask-suggestions` | Đề xuất danh sách việc con cho một công việc, loại trùng với việc con đã có | Có |
 | `GET /api/ai/tasks/{taskId}/assignee-suggestions` | Xếp hạng thành viên theo khối lượng việc đang mở (số việc, tổng giờ ước lượng), người ít việc nhất được đề xuất đầu tiên | Không |
+| `POST /api/ai/tasks/{taskId}/description-suggestion` | Soạn hoặc tối ưu mô tả công việc (mục tiêu, phạm vi, tiêu chí nghiệm thu), chỉ thành viên dự án hoặc Admin | Không bắt buộc, thiếu khóa thì dùng mẫu có sẵn |
 
 Gợi ý người nhận việc dùng thuật toán cân bằng tải thuần, không phụ thuộc AI nên luôn hoạt động.
 
@@ -508,7 +509,7 @@ Mô hình mặc định là `gemini-2.5-flash`, đổi qua mục `Gemini:Model`.
 
 ### 23.4. Chuông Thông Báo Realtime (SignalR) & Nhật Ký Hoạt Động (Audit Log)
 - **Realtime Notification Center**: Bảng `UserNotifications`, `NotificationsController` và `NotificationService` đẩy sự kiện `ReceiveUserNotification` trực tiếp tới nhóm SignalR cá nhân `user-{userId}` trong `ProjectHub` khi có giao việc, bình luận mới hoặc lời mời tham gia dự án.
-- **Activity / Audit Log**: Bảng `ProjectActivityLogs` và `ActivityLogService` (`GET /api/projects/{id}/activities`) tự động ghi nhận dòng thời gian các thao tác quan trọng trong dự án kèm Avatar và thời điểm thực hiện.
+- **Activity / Audit Log**: Bảng `ProjectActivityLogs` và `ActivityLogService` (`GET /api/projects/{id}/activities`) tự động ghi nhận dòng thời gian các thao tác quan trọng trong dự án kèm Avatar và thời điểm thực hiện. `GET /api/tasks/{id}/activities` trả về nhật ký của riêng một công việc, cùng quy tắc phân quyền.
 - **Xuất Báo Cáo (`exportReport.js`)**: Hỗ trợ xuất trực tiếp danh sách công việc & tiến độ đường găng CPM ra **Excel (`.csv` UTF-8 BOM)** và **In Báo cáo Tổng hợp (PDF)** ngay từ tab Analytics.
 
 
