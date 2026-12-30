@@ -1,3 +1,4 @@
+using EnterpriseProjectManagement.Api.Documentation;
 using EnterpriseProjectManagement.Api.Hubs;
 using EnterpriseProjectManagement.Api.Services;
 using EnterpriseProjectManagement.Application;
@@ -8,7 +9,6 @@ using EnterpriseProjectManagement.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,17 +17,7 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<IRealtimeNotificationService, SignalRRealtimeNotificationService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
-builder.Services.AddSwaggerGen(options =>
-{
-    options.SwaggerDoc("v1", new OpenApiInfo
-    {
-        Title = "Enterprise Project Management API",
-        Version = "v1",
-        Description = "Hệ thống Quản lý và Điều phối Dự án Doanh nghiệp theo mô hình Clean Architecture"
-    });
-
-    options.InferSecuritySchemes();
-});
+builder.Services.AddApiDocumentation();
 
 builder.Services.AddSingleton<EnterpriseProjectManagement.Api.Hubs.ProjectConnectionTracker>();
 builder.Services.AddApplicationServices();
