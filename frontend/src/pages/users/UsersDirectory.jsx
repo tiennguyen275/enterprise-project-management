@@ -57,7 +57,7 @@ export default function UsersDirectory() {
       setUsers((prev) => prev.map((u) => (u.id === target.id ? res.data : u)));
       setFeedback({
         type: 'success',
-        message: `Đã cập nhật vai trò của ${res.data.fullName} thành ${res.data.systemRole === 'Admin' ? 'Quản trị viên (Admin)' : 'Nhân viên'}.`,
+        message: `Đã cập nhật vai trò của ${res.data.fullName} thành ${res.data.systemRole === 'Admin' ? 'Quản trị viên' : 'Nhân viên'}.`,
       });
     } catch (err) {
       setFeedback({
@@ -113,7 +113,7 @@ export default function UsersDirectory() {
             <h1>Danh bạ nhân sự</h1>
             <p>
               {isAdmin
-                ? 'Quản lý danh sách thành viên, phân quyền Quản trị hệ thống và theo dõi phân bổ công việc'
+                ? 'Quản lý danh sách thành viên, phân quyền quản trị hệ thống và theo dõi phân bổ công việc'
                 : 'Danh sách thành viên và ảnh đại diện các nhân sự trong hệ thống doanh nghiệp'}
             </p>
           </div>
@@ -129,7 +129,7 @@ export default function UsersDirectory() {
 
           <div className="user-kpi-card kpi-admin">
             <div className="kpi-info">
-              <span className="kpi-label">Quản trị viên (Admin)</span>
+              <span className="kpi-label">Quản trị viên</span>
               <strong className="kpi-value">{adminCount}</strong>
             </div>
           </div>

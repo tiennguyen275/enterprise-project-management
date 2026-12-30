@@ -83,7 +83,7 @@ frontend/src/assets/styles/
 ├── _components.scss     # Buttons, Inputs, Badges, Modals, Empty/Loading states
 ├── _auth.scss           # Trang Đăng nhập & Đăng ký
 ├── _dashboard.scss      # Navbar toàn cục & Không gian danh sách dự án
-├── _kanban.scss         # Bảng Kanban kéo thả, Priority left-stripe cards
+├── _kanban.scss         # Bảng Kanban kéo thả, thẻ công việc và nhãn ưu tiên
 ├── _meeting_notes.scss  # Biên bản cuộc họp & Action items
 ├── _analytics.scss      # Thống kê KPI & Phân bổ tải thành viên
 ├── _discussion.scss     # Modal chi tiết công việc & Luồng bình luận

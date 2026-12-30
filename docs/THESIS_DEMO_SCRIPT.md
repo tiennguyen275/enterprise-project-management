@@ -46,6 +46,6 @@
 ### Phút 5:30 – 7:00 | Báo Cáo Sức Khỏe, Xuất Excel/PDF, Audit Log & Chứng Minh Bảo Mật
 1. Chuyển tab **Báo cáo sức khỏe** và **Biên bản cuộc họp**.
 2. Chuyển tab **Báo cáo phân bổ**:
-   - Bấm **Xuất Excel Công việc (`.csv`)** / **In Báo cáo PDF** và kéo xuống xem **Nhật Ký Hoạt Động Dự Án (Audit Log)**.
+   - Bấm **Xuất Excel công việc (.csv)** / **In báo cáo tổng hợp (PDF)** và kéo xuống xem **Nhật ký hoạt động dự án**.
 3. *(Chốt điểm bảo mật)* Đăng nhập nhanh bằng tài khoản nhân viên thường **`nam.be@epms-demo.vn`** (`Demo@2026`):
    - Chứng minh nhân viên thường chỉ nhìn thấy đúng dự án mình tham gia, mở **Chuông Thông báo Realtime** xem thông báo giao việc mới và vào **Công việc của tôi (`My Tasks`)**.

@@ -151,21 +151,21 @@ export default function MyTasks() {
           <div className="kpi-card kpi-overdue">
             <div className="kpi-info">
               <span className="kpi-label">Quá hạn</span>
-              <strong className="kpi-value text-danger">{overdueCount}</strong>
+              <strong className={`kpi-value ${overdueCount > 0 ? 'text-danger' : ''}`}>{overdueCount}</strong>
             </div>
           </div>
 
           <div className="kpi-card kpi-today">
             <div className="kpi-info">
               <span className="kpi-label">Đến hạn hôm nay</span>
-              <strong className="kpi-value text-warning">{todayCount}</strong>
+              <strong className={`kpi-value ${todayCount > 0 ? 'text-warning' : ''}`}>{todayCount}</strong>
             </div>
           </div>
 
           <div className="kpi-card kpi-completed">
             <div className="kpi-info">
               <span className="kpi-label">Đã hoàn thành</span>
-              <strong className="kpi-value text-success">{completedCount}</strong>
+              <strong className="kpi-value">{completedCount}</strong>
             </div>
           </div>
         </div>

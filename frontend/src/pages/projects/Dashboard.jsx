@@ -101,7 +101,7 @@ export default function Dashboard() {
             <h1>Không gian làm việc</h1>
             <p>
               {isAdmin
-                ? 'Chế độ Quản trị Hệ thống — Theo dõi toàn bộ dự án của doanh nghiệp'
+                ? 'Chế độ quản trị hệ thống: theo dõi toàn bộ dự án của doanh nghiệp'
                 : 'Theo dõi tiến độ và các dự án doanh nghiệp của bạn'}
             </p>
           </div>

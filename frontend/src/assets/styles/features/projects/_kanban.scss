@@ -957,7 +957,7 @@
               min-width: 0;
               flex: 1;
 
-              > span:not(.epms-avatar) {
+              > span:where(:not(.epms-avatar)) {
                 font-size: 0.76rem;
                 font-weight: 600;
                 color: #334155;

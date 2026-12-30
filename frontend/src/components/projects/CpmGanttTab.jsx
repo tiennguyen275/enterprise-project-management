@@ -26,8 +26,8 @@ export default function CpmGanttTab({
         </div>
         <div className="cpm-stat-card card-critical">
           <span className="stat-title">Công việc thuộc đường găng</span>
-          <strong className="stat-val critical-text">{scheduleData?.criticalTasksCount || 0} việc</strong>
-          <span className="stat-hint">Độ trôi (total float) = 0 ngày</span>
+          <strong className={`stat-val ${scheduleData?.criticalTasksCount > 0 ? 'critical-text' : ''}`}>{scheduleData?.criticalTasksCount || 0} việc</strong>
+          <span className="stat-hint">Độ trôi = 0 ngày</span>
         </div>
         <div className="cpm-stat-card card-deps">
           <span className="stat-title">Số lượng ràng buộc (FS)</span>
@@ -57,7 +57,7 @@ export default function CpmGanttTab({
               <th className="col-center">Thời lượng</th>
               <th className="col-center">ES / EF</th>
               <th className="col-center">LS / LF</th>
-              <th className="col-center">Độ trôi (float)</th>
+              <th className="col-center">Độ trôi</th>
               <th className="col-center">Phân loại</th>
               <th>Biểu đồ tiến độ</th>
             </tr>

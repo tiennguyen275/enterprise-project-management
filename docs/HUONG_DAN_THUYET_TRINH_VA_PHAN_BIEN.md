@@ -40,7 +40,7 @@ Nếu giám khảo chỉ vào một dòng code lạ hoặc hỏi dồn chi tiế
 Tuyệt đối **không click chuột lung tung**. Hãy dẫn dắt người nghe theo đúng một hành trình nghiệp vụ (User Journey):
 
 ```text
-[ Đăng nhập ] ──► [ Dashboard ] ──► [ Dự án & Kanban ] ──► [ Họp & Action Items ] ──► [ Báo cáo Sức khỏe ] ──► [ Trợ lý AI ] ──► [ My Tasks ]
+[ Đăng nhập ] ──► [ Dashboard ] ──► [ Dự án & Kanban ] ──► [ Họp & Action Items ] ──► [ Báo cáo Sức khỏe ] ──► [ Trợ lý AI ] ──► [ Không gian cá nhân ]
 ```
 
 ### Bước 1: Giới thiệu bài toán & Đăng nhập (1 phút)
@@ -53,16 +53,16 @@ Tuyệt đối **không click chuột lung tung**. Hãy dẫn dắt người ngh
 
 ### Bước 3: Bảng Kanban & Tương tác kéo thả (2 phút)
 - Chọn một dự án để vào màn hình chi tiết (`ProjectDetail.jsx`).
-- **Thực hiện kéo thả 1 Task** từ `Todo` sang `In Progress`:
+- **Thực hiện kéo thả 1 Task** từ **Cần làm** sang **Đang làm**:
   - Giải thích: Sử dụng **HTML5 Drag and Drop API native**, có hiệu ứng viền đứt đoạn đổi màu khi rê chuột, cập nhật giao diện ngay lập tức (Optimistic UI) và gửi API `PUT /api/tasks/{id}` đồng bộ xuống cơ sở dữ liệu.
 - Mở chi tiết 1 Task: Chỉ ra phân hệ **Thảo luận (Comments)** và **Subtasks** dạng cây.
 
 ### Bước 4: Biên bản cuộc họp (Meeting Notes) & Phân bổ tải (Workload) (1.5 phút)
 - Chuyển sang Tab **Biên bản cuộc họp**: Chỉ ra điểm đặc sắc — mỗi buổi họp đều lưu lại người tham dự, nội dung thống nhất và danh sách **Action Items** để biến thành Task thực tế.
-- Chuyển sang Tab **Thống kê (Analytics)**: Chỉ vào chỉ số **Workload Allocation** (Tỷ lệ phân bổ công việc theo thành viên). Giải thích đây là công cụ giúp Project Manager (PM) phát hiện ai đang bị quá tải hoặc thiếu việc.
+- Chuyển sang Tab **Báo cáo phân bổ**: Chỉ vào chỉ số **Workload Allocation** (Tỷ lệ phân bổ công việc theo thành viên). Giải thích đây là công cụ giúp Project Manager (PM) phát hiện ai đang bị quá tải hoặc thiếu việc.
 
 ### Bước 5: Báo cáo sức khỏe dự án (Status Reports) (1 phút)
-- Mở Tab **Báo cáo tiến độ**: Show các đánh giá sức khỏe (`On Track`, `At Risk`, `Delayed`), thành tựu đạt được và rủi ro/trở ngại.
+- Mở Tab **Báo cáo sức khỏe**: chỉ ra các mức đánh giá (**Đúng tiến độ**, **Có rủi ro**, **Chậm tiến độ**), thành tựu đạt được và rủi ro/trở ngại.
 
 ### Bước 6: Trợ lý AI gợi ý (1 phút)
 - Trong Tab **Báo cáo sức khỏe**, bấm **Phân tích dự án**: AI đọc số liệu thật (tiến độ, việc quá hạn, điểm R/A/G) rồi nhận xét ngắn gồm đánh giá chung, rủi ro chính và việc nên làm ngay.
@@ -71,8 +71,8 @@ Tuyệt đối **không click chuột lung tung**. Hãy dẫn dắt người ngh
 - Bấm **Gợi ý** cạnh ô Người thực hiện: hệ thống xếp hạng thành viên theo khối lượng việc đang mở. Phần này là thuật toán cân bằng tải, không phụ thuộc AI.
 - Lời thoại gợi ý: *"AI chỉ là lớp hỗ trợ ra quyết định, số liệu nền vẫn do hệ thống tính toán."*
 
-### Bước 7: Không gian cá nhân (My Tasks) (0.5 phút)
-- Mở trang **My Tasks**: Thể hiện góc nhìn của một thành viên thực thi, gom toàn bộ task từ nhiều dự án khác nhau, có cờ cảnh báo đỏ khi bị **Quá hạn (Overdue)**.
+### Bước 7: Không gian cá nhân (0.5 phút)
+- Bấm **Công việc** trên menu: Thể hiện góc nhìn của một thành viên thực thi, gom toàn bộ task từ nhiều dự án khác nhau, có cờ cảnh báo đỏ khi bị **Quá hạn**.
 
 ---
 
@@ -284,7 +284,7 @@ const [projRes, tasksRes, analyticsRes, notesRes, healthRes] = await Promise.all
 > **Trả lời:** *"Dạ, em không để AI tự đoán. `AiAssistantService` ở tầng Application tự truy vấn dữ liệu thật của dự án (tổng việc, việc quá hạn, điểm sức khỏe R/A/G do `StatusReportService` tính), ghép thành prompt có cấu trúc rồi mới gửi cho Gemini, kèm chỉ dẫn chỉ được dựa trên dữ liệu cung cấp. Số liệu nền vẫn do hệ thống tính, AI chỉ diễn giải và đề xuất. Riêng gợi ý người nhận việc là thuật toán cân bằng tải thuần, xếp hạng theo số việc đang mở và tổng giờ ước lượng, không gọi AI."*
 
 ### Câu 12: Nếu muốn đổi sang nhà cung cấp AI khác, hoặc khi dịch vụ AI bị lỗi thì sao?
-> **Trả lời:** *"Dạ, đây là ứng dụng của Dependency Inversion. Tầng Application chỉ biết interface `IAiTextGenerator`, còn `GeminiTextGenerator` ở tầng Infrastructure là bản cài đặt cụ thể. Muốn đổi nhà cung cấp, em viết thêm một lớp cài `IAiTextGenerator` rồi đổi một dòng đăng ký DI, không sửa nghiệp vụ. Khi AI lỗi hoặc chưa cấu hình khóa, lớp này trả về nội dung mẫu soạn sẵn; câu trả lời dạng văn bản có ghi nhãn `(Chế độ AI Heuristic Nội bộ)` để phân biệt, còn gợi ý việc con thì chưa có nhãn. Các chức năng còn lại của hệ thống vẫn chạy bình thường. Khóa API không nằm trong mã nguồn mà đọc từ biến môi trường hoặc file cấu hình cục bộ."*
+> **Trả lời:** *"Dạ, đây là ứng dụng của Dependency Inversion. Tầng Application chỉ biết interface `IAiTextGenerator`, còn `GeminiTextGenerator` ở tầng Infrastructure là bản cài đặt cụ thể. Muốn đổi nhà cung cấp, em viết thêm một lớp cài `IAiTextGenerator` rồi đổi một dòng đăng ký DI, không sửa nghiệp vụ. Khi AI lỗi hoặc chưa cấu hình khóa, lớp này trả về nội dung mẫu soạn sẵn; nhận xét dự án và trả lời trong phòng trao đổi có ghi nhãn `(Chế độ AI Heuristic Nội bộ)` để phân biệt, còn mô tả công việc và gợi ý việc con thì chưa có nhãn. Các chức năng còn lại của hệ thống vẫn chạy bình thường. Khóa API không nằm trong mã nguồn mà đọc từ biến môi trường hoặc file cấu hình cục bộ."*
 
 ### Câu 13: Hệ thống trao đổi thời gian thực (Realtime Communication) được thiết kế thế nào? Làm sao đảm bảo các dự án không bị lẫn tin nhắn của nhau?
 > **Trả lời:** *"Dạ, em sử dụng ASP.NET Core SignalR với mô hình Hub-Group:

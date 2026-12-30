@@ -35,7 +35,7 @@ export default function HealthReportsTab({
         </div>
 
         <div className="health-banner-metrics">
-          <div className="metric-pill success">
+          <div className="metric-pill">
             <span>Tiến độ chung</span>
             <strong>{healthOverview.completionRate}%</strong>
           </div>
@@ -120,7 +120,7 @@ export default function HealthReportsTab({
       ) : (
         <div className="status-reports-grid">
           {healthOverview.reports.map((report) => (
-            <div key={report.id} className={`status-report-card rating-border-${report.healthRating}`}>
+            <div key={report.id} className="status-report-card">
               <div className="report-card-header">
                 <div>
                   <span className={`health-badge rating-${report.healthRating}`}>

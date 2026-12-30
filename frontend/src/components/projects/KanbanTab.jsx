@@ -167,7 +167,7 @@ export default function KanbanTab({
             return (
               <div
                 key={col.id}
-                className={`kanban-column status-col-${col.id} ${isOver ? 'column-drag-over' : ''}`}
+                className={`kanban-column ${isOver ? 'column-drag-over' : ''}`}
                 onDragOver={(e) => onDragOver(e, col.id)}
                 onDragLeave={(e) => onDragLeave(e, col.id)}
                 onDrop={(e) => onDrop(e, col.id)}

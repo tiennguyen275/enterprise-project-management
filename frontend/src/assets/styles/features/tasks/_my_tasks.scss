@@ -33,30 +33,29 @@
     }
 
     .my-tasks-kpi-grid {
-  @include stat-strip;
-  margin-bottom: 2rem;
+      @include stat-strip;
+      margin-bottom: 2rem;
 
-  .kpi-card {
-    @include stat-cell;
+      .kpi-card {
+        @include stat-cell;
 
-    .kpi-info {
-      display: flex;
-      flex-direction: column;
+        .kpi-info {
+          display: flex;
+          flex-direction: column;
 
-      .kpi-label {
-        @include stat-label;
-      }
+          .kpi-label {
+            @include stat-label;
+          }
 
-      .kpi-value {
-        @include stat-number;
+          .kpi-value {
+            @include stat-number;
 
-        &.text-danger { color: #b91c1c !important; }
-        &.text-warning { color: #b45309 !important; }
-        &.text-success { color: #047857 !important; }
+            &.text-danger { color: #b91c1c !important; }
+            &.text-warning { color: #b45309 !important; }
+          }
+        }
       }
     }
-  }
-}
 
     .my-tasks-toolbar {
       display: flex;

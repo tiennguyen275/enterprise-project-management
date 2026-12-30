@@ -417,7 +417,7 @@ frontend/src/assets/styles/
 ### 20.1. Thiết kế theo Clean Architecture
 - `IAiTextGenerator` (tầng Application) là cổng giao tiếp với mô hình ngôn ngữ; `GeminiTextGenerator` (tầng Infrastructure) gọi Gemini API qua `HttpClient`. Đổi nhà cung cấp AI chỉ cần viết lớp mới cài `IAiTextGenerator`, không sửa nghiệp vụ.
 - `AiAssistantService` tự dựng prompt từ dữ liệu thật của dự án (số liệu tiến độ, công việc quá hạn, điểm sức khỏe R/A/G từ `StatusReportService`), không để AI tự bịa số liệu.
-- Lỗi từ dịch vụ AI được gói thành `AiUnavailableException`, Controller trả về `503` kèm thông báo tiếng Việt thay vì làm sập request.
+- Khi chưa có khóa API hoặc dịch vụ AI lỗi, `GeminiTextGenerator` trả về nội dung mẫu soạn sẵn thay vì làm hỏng request. Nhận xét dự án và trả lời trong phòng trao đổi có nhãn `(Chế độ AI Heuristic Nội bộ)`; mô tả công việc và gợi ý việc con chưa có nhãn.
 
 ### 20.2. Bốn chức năng
 | Endpoint | Chức năng | Cần khóa API |
@@ -483,7 +483,7 @@ Mô hình mặc định là `gemini-2.5-flash`, đổi qua mục `Gemini:Model`.
 
 ### 22.3. Trực Quan Hóa Biểu Đồ Gantt (Interactive Gantt Chart)
 - Giao diện cung cấp bảng phân tích chi tiết: Thời lượng ($D$), $ES$, $EF$, $LS$, $LF$, Độ trôi ($Float$) và phân loại trực quan:
-  - Thẻ găng hiển thị viền đỏ nổi bật (Critical Gradient) với độ trôi 0 ngày.
+  - Việc găng có nền đỏ nhạt, thanh tiến độ đỏ và nhãn "Đường găng", độ trôi 0 ngày.
   - Thẻ dự trữ hiển thị thanh màu xanh dương kèm chỉ số ngày có thể trì hoãn an toàn.
 - Cho phép người dùng trực tiếp thêm/xóa các liên kết Finish-to-Start và cập nhật lại toàn bộ ma trận tiến độ ngay tức thì.
 

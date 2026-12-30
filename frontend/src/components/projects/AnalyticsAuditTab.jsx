@@ -52,15 +52,15 @@ export default function AnalyticsAuditTab({
         </div>
         <div className="stat-card">
           <span className="stat-label">Tỷ lệ hoàn thành</span>
-          <strong className="stat-value text-success">{analytics.completionRate}%</strong>
+          <strong className="stat-value">{analytics.completionRate}%</strong>
         </div>
         <div className="stat-card">
           <span className="stat-label">Đang thực hiện</span>
-          <strong className="stat-value text-primary">{analytics.inProgressTasks}</strong>
+          <strong className="stat-value">{analytics.inProgressTasks}</strong>
         </div>
         <div className="stat-card">
           <span className="stat-label">Chờ duyệt</span>
-          <strong className="stat-value text-warning">{analytics.inReviewTasks}</strong>
+          <strong className="stat-value">{analytics.inReviewTasks}</strong>
         </div>
       </div>
 
