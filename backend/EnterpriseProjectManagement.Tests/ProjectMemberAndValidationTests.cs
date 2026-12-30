@@ -15,6 +15,7 @@ public class ProjectMemberAndValidationTests
     private readonly Project _project = new() { Name = "Dự án A", Code = "PRJ-A" };
     private readonly Project _deletedProject = new() { Name = "Dự án B", Code = "PRJ-B", IsDeleted = true };
     private readonly InMemoryRepository<ProjectMember> _members;
+    private readonly InMemoryRepository<ProjectTask> _tasks = new();
     private readonly ProjectService _service;
 
     public ProjectMemberAndValidationTests()
@@ -28,7 +29,7 @@ public class ProjectMemberAndValidationTests
             new InMemoryRepository<Project>(new[] { _project, _deletedProject }),
             _members,
             new InMemoryRepository<User>(new[] { _owner, _member }),
-            new InMemoryRepository<ProjectTask>(),
+            _tasks,
             new FakeUnitOfWork());
     }
 
@@ -61,6 +62,7 @@ public class ProjectMemberAndValidationTests
     [InlineData("  ", "NEW", 1)]
     [InlineData("Dự án mới", " ", 1)]
     [InlineData("Dự án mới", "NEW", -1)]
+    [InlineData("Dự án mới", "ABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJA", 1)]
     [InlineData("Dự án mới", " prj-a ", 1)]
     [InlineData("Dự án mới", "prj-b", 1)]
     public async Task CreateProject_RejectsInvalidDetails(string name, string code, int durationDays)
@@ -106,6 +108,67 @@ public class ProjectMemberAndValidationTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => CreateTaskService().CreateTaskAsync(
             _owner.Id, new CreateTaskRequestDto(_project.Id, "Việc", null, TaskPriority.Medium, null, null, _member.Id, null)));
+    }
+
+    [Fact]
+    public async Task UpdateMemberRole_RequiresOpenTasksToBeReassignedBeforeBecomingAViewer()
+    {
+        var task = new ProjectTask { ProjectId = _project.Id, TaskCode = "PRJ-A-1", Title = "Việc", AssigneeId = _member.Id };
+        await _tasks.AddAsync(task);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UpdateMemberRoleAsync(_project.Id, _member.Id, ProjectRole.Viewer));
+
+        await _service.RemoveMemberAsync(_project.Id, _member.Id, _owner.Id);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.AddMemberAsync(_project.Id, _member.Email, ProjectRole.Viewer));
+        Assert.False(await _service.CanUserAccessProjectAsync(_project.Id, _member.Id));
+
+        await _service.AddMemberAsync(_project.Id, _member.Email, ProjectRole.Member);
+        task.Status = ProjectTaskStatus.Done;
+        await _service.UpdateMemberRoleAsync(_project.Id, _member.Id, ProjectRole.Viewer);
+
+        Assert.False(await _service.CanUserContributeAsync(_project.Id, _member.Id));
+    }
+
+    [Fact]
+    public async Task UpdateMemberRole_ReleasesOpenSubtasksOfTasksAssignedToSomeoneElse()
+    {
+        var parent = new ProjectTask { ProjectId = _project.Id, TaskCode = "PRJ-A-1", Title = "Việc", AssigneeId = _owner.Id };
+        var open = new ProjectTask { ProjectId = _project.Id, TaskCode = "PRJ-A-2", Title = "Việc con", ParentTaskId = parent.Id, AssigneeId = _member.Id };
+        var done = new ProjectTask { ProjectId = _project.Id, TaskCode = "PRJ-A-3", Title = "Việc con", ParentTaskId = parent.Id, AssigneeId = _member.Id, Status = ProjectTaskStatus.Done };
+        foreach (var task in new[] { parent, open, done })
+        {
+            await _tasks.AddAsync(task);
+        }
+
+        await _service.UpdateMemberRoleAsync(_project.Id, _member.Id, ProjectRole.Viewer);
+
+        Assert.Equal((_owner.Id, null, _member.Id), (parent.AssigneeId, open.AssigneeId, done.AssigneeId));
+    }
+
+    [Fact]
+    public async Task CreateAndUpdateTask_RejectAnUndefinedPriorityOrStatus()
+    {
+        var task = new ProjectTask { ProjectId = _project.Id, TaskCode = "PRJ-A-1", Title = "Việc" };
+        var service = CreateTaskService(task);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateTaskAsync(
+            _owner.Id, new CreateTaskRequestDto(_project.Id, "Việc", null, (TaskPriority)99, null, null, null, null)));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.UpdateTaskAsync(
+            task.Id, new UpdateTaskRequestDto("Việc", null, ProjectTaskStatus.Todo, (TaskPriority)99, null, null, null, null)));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.UpdateTaskAsync(
+            task.Id, new UpdateTaskRequestDto("Việc", null, (ProjectTaskStatus)99, TaskPriority.Low, null, null, null, null)));
+    }
+
+    [Theory]
+    [InlineData(ProjectRole.Member, true)]
+    [InlineData(ProjectRole.Viewer, false)]
+    public async Task GetMyTasks_MarksTasksAsReadOnlyForViewers(ProjectRole role, bool expectedCanEdit)
+    {
+        await _service.UpdateMemberRoleAsync(_project.Id, _member.Id, role);
+        var service = CreateTaskService(new ProjectTask { ProjectId = _project.Id, TaskCode = "PRJ-A-1", Title = "Việc", AssigneeId = _member.Id });
+
+        var task = Assert.Single(await service.GetMyTasksAsync(_member.Id));
+
+        Assert.Equal(expectedCanEdit, task.CanEdit);
     }
 
     private TaskService CreateTaskService(params ProjectTask[] tasks) =>

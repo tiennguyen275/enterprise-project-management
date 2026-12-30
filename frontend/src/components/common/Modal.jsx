@@ -18,7 +18,7 @@ export default function Modal({ label, className = '', onClose, children }) {
     openModals.push(card);
 
     const handleEscape = (e) => {
-      if (e.key !== 'Escape' || openModals.at(-1) !== card || card.querySelector('.assignee-select.is-open')) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || openModals.at(-1) !== card || card.querySelector('.assignee-select.is-open')) return;
       card.focus();
       onCloseRef.current();
     };

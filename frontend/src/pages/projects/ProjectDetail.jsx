@@ -49,10 +49,11 @@ const HEALTH_LABELS = {
 
 export default function ProjectDetail() {
   const { id } = useParams();
-  return <ProjectWorkspace key={id} id={id} />;
+  const [attempt, setAttempt] = useState(0);
+  return <ProjectWorkspace key={`${id}-${attempt}`} id={id} onRetry={() => setAttempt((n) => n + 1)} />;
 }
 
-function ProjectWorkspace({ id }) {
+function ProjectWorkspace({ id, onRetry }) {
   const { notify, notifyError, confirm } = useFeedback();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -187,6 +188,7 @@ function ProjectWorkspace({ id }) {
       setLoadError('');
     } catch (err) {
       if (sequence !== loadSequenceRef.current) return;
+      if ([403, 404].includes(err.response?.status)) setProject(null);
       setLoadError(err.response?.data?.message || 'Không kết nối được máy chủ.');
     } finally {
       if (sequence === loadSequenceRef.current) setLoading(false);
@@ -330,16 +332,10 @@ function ProjectWorkspace({ id }) {
     };
   }, []);
 
-  const fetchScheduleData = async () => {
-    try {
-      setScheduleLoading(true);
-      const res = await api.get(`/projects/${id}/schedule`);
-      setScheduleData(res.data);
-    } catch (err) {
-      console.error('Lỗi tải dữ liệu đường găng CPM:', err);
-    } finally {
-      setScheduleLoading(false);
-    }
+  const reloadSchedule = async () => {
+    setScheduleLoading(true);
+    await loadProject();
+    setScheduleLoading(false);
   };
 
   const handleAddDependency = async (e) => {
@@ -361,7 +357,7 @@ function ProjectWorkspace({ id }) {
       });
       setShowDependencyModal(false);
       setNewDep({ predecessorTaskId: '', successorTaskId: '', lagDays: 0 });
-      fetchScheduleData();
+      reloadSchedule();
     } catch (err) {
       setDepError(err.response?.data?.message || 'Lỗi thêm ràng buộc công việc.');
     }
@@ -370,22 +366,9 @@ function ProjectWorkspace({ id }) {
   const handleDeleteDependency = async (depId) => {
     try {
       await deleteIfExists(`/projects/${id}/dependencies/${depId}`);
-      fetchScheduleData();
+      reloadSchedule();
     } catch (err) {
       notifyError(err, 'Không thể xóa ràng buộc.');
-    }
-  };
-
-  const fetchHealthOverview = async (start, end) => {
-    try {
-      const params = new URLSearchParams();
-      if (start) params.append('startDate', start);
-      if (end) params.append('endDate', end);
-      const query = params.toString() ? `?${params.toString()}` : '';
-      const res = await api.get(`/status-reports/project/${id}${query}`);
-      setHealthOverview(res.data);
-    } catch (err) {
-      console.error('Lỗi tải báo cáo sức khỏe dự án:', err);
     }
   };
 
@@ -479,8 +462,7 @@ function ProjectWorkspace({ id }) {
         content: '',
         actionItems: ''
       });
-      const notesRes = await api.get(`/meetingnotes/project/${id}`);
-      setNotes(notesRes.data);
+      loadProject();
     } catch (err) {
       notifyError(err, 'Không thể lưu biên bản.');
     }
@@ -496,6 +478,7 @@ function ProjectWorkspace({ id }) {
     try {
       await deleteIfExists(`/meetingnotes/${noteId}`);
       setNotes(prev => prev.filter(n => n.id !== noteId));
+      loadProject();
     } catch (err) {
       notifyError(err, 'Không thể xóa biên bản.');
     }
@@ -505,7 +488,7 @@ function ProjectWorkspace({ id }) {
     const updated = { ...timeframeFilter, [field]: value };
     timeframeRef.current = updated;
     setTimeframeFilter(updated);
-    fetchHealthOverview(updated.startDate, updated.endDate);
+    loadProject();
   };
 
   const handleOpenReportModal = () => {
@@ -541,7 +524,7 @@ function ProjectWorkspace({ id }) {
         upcomingPlan: '',
         risksAndBlockers: ''
       }));
-      fetchHealthOverview(timeframeFilter.startDate, timeframeFilter.endDate);
+      loadProject();
     } catch (err) {
       const msg = err.response?.data?.message || 'Không thể lưu báo cáo trạng thái.';
       if (msg.includes('HAVE_TASK_OUT_OF_RANGE')) {
@@ -567,7 +550,7 @@ function ProjectWorkspace({ id }) {
     if (!accepted) return;
     try {
       await deleteIfExists(`/status-reports/${reportId}`);
-      fetchHealthOverview(timeframeFilter.startDate, timeframeFilter.endDate);
+      loadProject();
     } catch (err) {
       notifyError(err, 'Không thể xóa báo cáo trạng thái.');
     }
@@ -810,13 +793,18 @@ function ProjectWorkspace({ id }) {
 
   if (!project) {
     return (
-      <div className="empty-state">
-        <ErrorOutlineOutlinedIcon style={{ fontSize: 60, color: '#ef4444' }} />
-        <h3>Không mở được dự án</h3>
-        <p>{loadError}</p>
-        <div className="empty-state-actions">
-          <button type="button" className="btn-secondary" onClick={loadProject}>Thử lại</button>
-          <Link to="/" className="btn-primary">Về danh sách dự án</Link>
+      <div>
+        <Navbar />
+        <div className="project-detail-layout">
+          <div className="empty-state">
+            <ErrorOutlineOutlinedIcon style={{ fontSize: 60, color: '#ef4444' }} />
+            <h3>Không mở được dự án</h3>
+            <p>{loadError}</p>
+            <div className="empty-state-actions">
+              <button type="button" className="btn-secondary" onClick={onRetry}>Thử lại</button>
+              <Link to="/" className="btn-primary">Về danh sách dự án</Link>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -875,6 +863,14 @@ function ProjectWorkspace({ id }) {
           </div>
         </div>
 
+        {loadError && (
+          <div className="alert-error" role="alert">
+            <ErrorOutlineOutlinedIcon fontSize="small" />
+            <span>Chưa tải được dữ liệu mới: {loadError}</span>
+            <button type="button" className="btn-secondary" onClick={loadProject}>Thử lại</button>
+          </div>
+        )}
+
         <div className="tabs-bar">
           <button 
             className={`tab-btn ${activeTab === 'kanban' ? 'active' : ''}`}
@@ -887,7 +883,7 @@ function ProjectWorkspace({ id }) {
             className={`tab-btn ${activeTab === 'gantt' ? 'active' : ''}`}
             onClick={() => {
               setActiveTab('gantt');
-              fetchScheduleData();
+              reloadSchedule();
             }}
           >
             <AccountTreeOutlinedIcon fontSize="small" />
@@ -962,7 +958,7 @@ function ProjectWorkspace({ id }) {
             onClearTimeframe={() => {
               timeframeRef.current = { startDate: '', endDate: '' };
               setTimeframeFilter(timeframeRef.current);
-              fetchHealthOverview('', '');
+              loadProject();
             }}
             onDeleteReport={handleDeleteReport}
           />

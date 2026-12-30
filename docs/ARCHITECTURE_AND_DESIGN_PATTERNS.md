@@ -258,7 +258,7 @@ Nghiệp vụ thống kê và phân bổ tải công việc cho các thành viê
 - Hỗ trợ nhập Email để tìm kiếm người dùng và gán quyền trực tiếp vào dự án với các vai trò:
   - `Project Manager`: Quản lý toàn quyền dự án.
   - `Member`: Thành viên thực thi công việc.
-  - `Viewer`: Khách hàng hoặc đối tác theo dõi tiến độ. Chỉ đọc, bình luận và chat; không tạo, sửa, xóa dữ liệu và không được giao việc.
+  - `Viewer`: Khách hàng hoặc đối tác theo dõi tiến độ. Chỉ đọc, bình luận và chat; không tạo, sửa, xóa dữ liệu và không được giao việc. Công việc gốc chưa hoàn thành phải được giao lại trước khi chuyển sang vai trò này; việc con còn mở được tự động bỏ người nhận.
 
 
 ---
@@ -446,6 +446,8 @@ Mô hình mặc định là `gemini-2.5-flash`, đổi qua mục `Gemini:Model`.
 - **Tầng Application**: Định nghĩa abstraction `IRealtimeNotificationService` với các phương thức phát sự kiện nghiệp vụ (`NotifyProjectMessageReceivedAsync`, `NotifyTaskUpdatedAsync`, `NotifyProjectDataChangedAsync`). Các nghiệp vụ như Task hoặc Chat chỉ phụ thuộc vào interface này mà không biết đến SignalR hay WebSocket.
 - **Tầng API**: Cài đặt `ProjectHub` kế thừa từ `Microsoft.AspNetCore.SignalR.Hub` với xác thực `[Authorize]`. Cài đặt `SignalRRealtimeNotificationService` sử dụng `IHubContext<ProjectHub>` để gửi thông điệp tới đúng nhóm dự án (`Clients.Group(projectId)`).
 - **Phân nhóm (SignalR Groups)**: Mỗi dự án là một SignalR Group độc lập (`JoinProject`, `LeaveProject`). Thành viên chỉ nhận thông điệp và cập nhật của dự án đang mở, tránh rò rỉ dữ liệu chéo giữa các dự án.
+- **Thu hồi kết nối (`ProjectConnectionTracker`, tầng API)**: Ghi nhận người dùng của từng kết nối, để khi một thành viên bị gỡ khỏi dự án, mọi kết nối của họ rời nhóm ngay mà không chờ ngắt kết nối.
+- **Mốc thời gian UTC (`UtcDateTimeConverter`, tầng Infrastructure)**: Đánh dấu UTC cho mọi `DateTime` đọc từ database, nhờ đó JSON có hậu tố `Z` và trình duyệt đổi đúng sang giờ Việt Nam.
 - **Xác thực WebSocket với JWT Bearer**: Trong giao thức WebSocket chuẩn, trình duyệt không gửi header `Authorization: Bearer <token>`. Hệ thống cấu hình sự kiện `OnMessageReceived` trong `JwtBearerOptions` để đọc `access_token` từ chuỗi truy vấn (query string) khi đường dẫn bắt đầu bằng `/hubs`, đảm bảo mọi kết nối thời gian thực đều được xác thực an toàn.
 
 ### 21.2. Phòng Trao Đổi Dự Án & Tương Tác AI In-Room

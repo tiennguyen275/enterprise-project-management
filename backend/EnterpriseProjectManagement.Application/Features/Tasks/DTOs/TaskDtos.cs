@@ -77,7 +77,8 @@ public record MyTaskResponseDto(
     string? AssigneeName,
     DateTime CreatedAt,
     int CommentCount,
-    bool IsOverdue
+    bool IsOverdue,
+    bool CanEdit
 );
 
 public record UpdateTaskStatusRequestDto(

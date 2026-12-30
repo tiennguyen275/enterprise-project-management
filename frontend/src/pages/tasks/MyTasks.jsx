@@ -284,6 +284,8 @@ export default function MyTasks() {
                     <label>Trạng thái</label>
                     <select
                       value={task.status}
+                      disabled={!task.canEdit}
+                      title={task.canEdit ? undefined : 'Bạn chỉ có quyền xem trong dự án này'}
                       onChange={(e) => handleUpdateStatus(task.id, parseInt(e.target.value))}
                       className={`status-select status-${task.status}`}
                     >

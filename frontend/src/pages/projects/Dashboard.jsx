@@ -330,6 +330,7 @@ export default function Dashboard() {
               <input
                 type="text"
                 required
+                maxLength={40}
                 placeholder="Ví dụ: PRJ, PORTAL, CRM"
                 value={newProject.code}
                 onChange={(e) => setNewProject({ ...newProject, code: e.target.value.toUpperCase() })}

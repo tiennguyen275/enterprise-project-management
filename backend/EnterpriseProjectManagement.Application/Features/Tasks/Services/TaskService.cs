@@ -130,9 +130,11 @@ public class TaskService : ITaskService
             t => t.ParentTaskId == null && (t.AssigneeId == userId || (t.AssigneeId == null && t.CreatedBy == userStr)),
             cancellationToken);
 
+        var viewerProjectIds = new HashSet<Guid>();
         if (currentUser.SystemRole != SystemRole.Admin)
         {
             var memberships = await _memberRepository.FindAsync(m => m.UserId == userId, cancellationToken);
+            viewerProjectIds = memberships.Where(m => m.Role == ProjectRole.Viewer).Select(m => m.ProjectId).ToHashSet();
             var memberProjectIds = memberships.Select(m => m.ProjectId).ToHashSet();
             ownTasks = ownTasks.Where(t => memberProjectIds.Contains(t.ProjectId)).ToList();
         }
@@ -184,7 +186,8 @@ public class TaskService : ITaskService
                 assigneeName,
                 task.CreatedAt,
                 commentCount,
-                isOverdue
+                isOverdue,
+                !viewerProjectIds.Contains(task.ProjectId)
             ));
         }
 

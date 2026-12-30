@@ -23,6 +23,8 @@ public interface IProjectService
 
 public class ProjectService : IProjectService
 {
+    private const int MaxProjectCodeLength = 40;
+
     private readonly IRepository<Project> _projectRepository;
     private readonly IRepository<ProjectMember> _memberRepository;
     private readonly IRepository<User> _userRepository;
@@ -158,9 +160,9 @@ public class ProjectService : IProjectService
     public async Task<ProjectResponseDto> CreateProjectAsync(Guid creatorUserId, CreateProjectRequestDto request, CancellationToken cancellationToken = default)
     {
         ValidateProjectDetails(request.Name, request.StartDate ?? DateTime.UtcNow, request.EndDate);
-        if (string.IsNullOrWhiteSpace(request.Code) || request.Code.Trim().Length > 50)
+        if (string.IsNullOrWhiteSpace(request.Code) || request.Code.Trim().Length > MaxProjectCodeLength)
         {
-            throw new InvalidOperationException("Mã dự án phải có từ 1 đến 50 ký tự.");
+            throw new InvalidOperationException($"Mã dự án phải có từ 1 đến {MaxProjectCodeLength} ký tự.");
         }
 
         var code = request.Code.Trim().ToUpper();
@@ -266,6 +268,11 @@ public class ProjectService : IProjectService
             throw new InvalidOperationException("Thành viên này đã ở trong dự án.");
         }
 
+        if (role == ProjectRole.Viewer)
+        {
+            await ReleaseTasksForViewerAsync(projectId, user, cancellationToken);
+        }
+
         var former = await _memberRepository.FindDeletedAsync(m => m.ProjectId == projectId && m.UserId == user.Id, cancellationToken);
         var member = former.FirstOrDefault();
         if (member != null)
@@ -329,6 +336,24 @@ public class ProjectService : IProjectService
         }
     }
 
+    private async Task ReleaseTasksForViewerAsync(Guid projectId, User user, CancellationToken cancellationToken)
+    {
+        var openTasks = await _taskRepository.FindAsync(
+            t => t.ProjectId == projectId && t.AssigneeId == user.Id && t.Status != ProjectTaskStatus.Done, cancellationToken);
+        var rootTaskCount = openTasks.Count(t => t.ParentTaskId == null);
+        if (rootTaskCount > 0)
+        {
+            throw new InvalidOperationException(
+                $"{user.FullName} còn {rootTaskCount} công việc chưa hoàn thành. Vui lòng giao lại cho người khác trước khi đặt vai trò Người xem.");
+        }
+
+        foreach (var subtask in openTasks)
+        {
+            subtask.AssigneeId = null;
+            await _taskRepository.UpdateAsync(subtask, cancellationToken);
+        }
+    }
+
     public async Task<ProjectMemberDto> UpdateMemberRoleAsync(Guid projectId, Guid memberUserId, ProjectRole role, CancellationToken cancellationToken = default)
     {
         if (role == ProjectRole.Owner || !Enum.IsDefined(role))
@@ -347,6 +372,11 @@ public class ProjectService : IProjectService
         if (member.Role == ProjectRole.Owner)
         {
             throw new InvalidOperationException("Không thể đổi vai trò của Chủ sở hữu dự án.");
+        }
+
+        if (role == ProjectRole.Viewer && member.Role != ProjectRole.Viewer)
+        {
+            await ReleaseTasksForViewerAsync(projectId, user, cancellationToken);
         }
 
         member.Role = role;

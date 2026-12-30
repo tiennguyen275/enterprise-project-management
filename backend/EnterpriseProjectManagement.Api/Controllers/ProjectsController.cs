@@ -144,6 +144,7 @@ public class ProjectsController : ControllerBase
                     cancellationToken);
             }
 
+            await _realtimeNotificationService.NotifyProjectDataChangedAsync(id, "members", cancellationToken);
             return Ok(new { message = "Đã thêm thành viên vào dự án thành công." });
         }
         catch (KeyNotFoundException ex)
@@ -178,6 +179,7 @@ public class ProjectsController : ControllerBase
                 project?.Code,
                 $"Đổi vai trò của {member.FullName} thành {FormatRole(member.Role)}",
                 cancellationToken);
+            await _realtimeNotificationService.NotifyProjectDataChangedAsync(id, "members", cancellationToken);
             return Ok(member);
         }
         catch (KeyNotFoundException ex)
@@ -200,7 +202,12 @@ public class ProjectsController : ControllerBase
             var project = await _projectService.GetProjectByIdAsync(id, cancellationToken);
             var removedMember = project?.Members.FirstOrDefault(m => m.UserId == memberUserId);
             await _projectService.RemoveMemberAsync(id, memberUserId, actorId, cancellationToken);
-            await _realtimeNotificationService.RemoveUserFromProjectAsync(id, memberUserId, cancellationToken);
+            await _realtimeNotificationService.NotifyProjectDataChangedAsync(id, "members", CancellationToken.None);
+            if (!await _projectService.CanUserAccessProjectAsync(id, memberUserId, CancellationToken.None))
+            {
+                await _realtimeNotificationService.RemoveUserFromProjectAsync(id, memberUserId, CancellationToken.None);
+            }
+
             await _activityLogService.LogAsync(
                 id,
                 actorId,
