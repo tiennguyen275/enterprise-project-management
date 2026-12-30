@@ -179,7 +179,8 @@ Tầng `Infrastructure` giải quyết các bài toán kỹ thuật cụ thể m
 - `GET /api/projects/{id}`: Xem chi tiết dự án, danh sách thành viên và vai trò (`Owner`, `ProjectManager`, `Member`, `Viewer`).
 - `POST /api/projects`: Tạo dự án mới, tự động gán người tạo làm `Owner`.
 - `PUT /api/projects/{id}` & `DELETE /api/projects/{id}`: Cập nhật và xóa mềm (Soft Delete).
-- `POST /api/projects/{id}/members`: Mời thêm thành viên vào dự án.
+- `POST /api/projects/{id}/members`: Mời thêm thành viên vào dự án. Mời lại người đã bị gỡ sẽ khôi phục tư cách thành viên cũ với vai trò mới.
+- `PATCH /api/projects/{id}/members/{userId}/role`: Đổi vai trò thành viên (không áp dụng cho `Owner`).
 
 ### 2. Phân hệ Công việc (`TasksController` & `TaskService`)
 - `GET /api/tasks/project/{projectId}`: Lấy danh sách công việc của dự án theo dạng cây (Gốc và Subtasks).
@@ -257,7 +258,7 @@ Nghiệp vụ thống kê và phân bổ tải công việc cho các thành viê
 - Hỗ trợ nhập Email để tìm kiếm người dùng và gán quyền trực tiếp vào dự án với các vai trò:
   - `Project Manager`: Quản lý toàn quyền dự án.
   - `Member`: Thành viên thực thi công việc.
-  - `Viewer`: Khách hàng hoặc đối tác theo dõi tiến độ.
+  - `Viewer`: Khách hàng hoặc đối tác theo dõi tiến độ. Chỉ đọc, bình luận và chat; không tạo, sửa, xóa dữ liệu và không được giao việc.
 
 
 ---
@@ -291,7 +292,7 @@ Nghiệp vụ quản lý biên bản cuộc họp và hạng mục hành động
 - **Sự kiện Kéo Thả**:
   - `onDragStart`: Lưu `taskId` vào `dataTransfer`.
   - `onDragOver` & `onDragLeave`: Cung cấp phản hồi thị giác (Visual feedback) viền xanh dashed (`column-drag-over`) khi rê chuột qua cột.
-  - `onDrop`: Lấy `colId` đích, cập nhật giao diện lập tức (Optimistic UI update) và gọi API `PUT /api/tasks/{id}` đồng bộ xuống cơ sở dữ liệu.
+  - `onDrop`: Lấy `colId` đích, cập nhật giao diện lập tức (Optimistic UI update) và gọi API `PATCH /api/tasks/{id}/status` đồng bộ xuống cơ sở dữ liệu.
 
 
 ---
@@ -362,6 +363,7 @@ frontend/src/assets/styles/
 
 ### 16.2. Thiết kế API Backend
 - **`GET /api/tasks/my-tasks`**: Trả về danh sách `MyTaskResponseDto` kèm mã dự án (`ProjectCode`), tên dự án (`ProjectName`), số lượng thảo luận (`CommentCount`) và cờ cảnh báo quá hạn (`IsOverdue`). Sắp xếp tự động ưu tiên: Quá hạn -> Hạn gần nhất -> Độ ưu tiên cao.
+- **`PATCH /api/tasks/{id}/status`**: API đổi riêng trạng thái, dùng khi kéo thẻ Kanban để không ghi đè các trường người khác vừa sửa.
 - **`PATCH /api/tasks/{id}/assign`**: API chỉ định hoặc chuyển giao người thực hiện cho công việc.
 
 ---
@@ -497,7 +499,7 @@ Mô hình mặc định là `gemini-2.5-flash`, đổi qua mục `Gemini:Model`.
   - **System Admin**: Có tầm nhìn toàn cảnh (Executive Oversight) trên toàn bộ dự án của doanh nghiệp và quyền quản trị nhân sự (cấp/hạ quyền Admin, khóa/mở tài khoản với cơ chế chống tự hạ quyền và kiểm tra `!admin.IsActive`).
   - **Nhân viên (`User`)**: Chỉ truy cập các dự án được phân công trong `ProjectMembers`, bảo đảm tính cô lập dữ liệu giữa các phòng ban.
 - **Tầng dự án (`ProjectRole`)**: Giữ nguyên phân cấp `Owner`, `ProjectManager`, `Member`, `Viewer` trong phạm vi từng dự án.
-- **Kiểm tra quyền tập trung (`ProjectAccessAttribute` & `ProjectAccessService`)**: Mỗi endpoint thuộc dự án (dự án, công việc, biên bản, báo cáo, chat, lịch CPM, AI) khai báo `[ProjectAccess(ProjectResource.X, "tham số")]`. Bộ lọc tìm ra dự án chứa tài nguyên rồi đối chiếu `ProjectMembers` trước khi vào Controller: ngoài dự án trả 403, không tồn tại trả 404. Sửa/xóa dự án và thêm/gỡ thành viên yêu cầu mức `Manager` (Owner, ProjectManager hoặc System Admin). Unit test quét toàn bộ Controller nên endpoint mới thiếu khai báo sẽ làm test thất bại.
+- **Kiểm tra quyền tập trung (`ProjectAccessAttribute` & `ProjectAccessService`)**: Mỗi endpoint thuộc dự án (dự án, công việc, biên bản, báo cáo, chat, lịch CPM, AI) khai báo `[ProjectAccess(ProjectResource.X, "tham số")]`. Bộ lọc tìm ra dự án chứa tài nguyên rồi đối chiếu `ProjectMembers` trước khi vào Controller: ngoài dự án trả 403, không tồn tại trả 404. Các endpoint ghi yêu cầu mức `Contributor` nên `Viewer` nhận 403. Sửa/xóa dự án, thêm/gỡ và đổi vai trò thành viên yêu cầu mức `Manager` (Owner, ProjectManager hoặc System Admin). Unit test quét toàn bộ Controller nên endpoint mới thiếu khai báo sẽ làm test thất bại.
 - **Dữ liệu theo tư cách thành viên**: `GET /api/tasks/my-tasks` chỉ trả công việc thuộc dự án người dùng còn tham gia, và người thực hiện mới của công việc phải là thành viên dự án.
 - **Luồng demo (`DevelopmentOnlyAttribute`)**: Đăng nhập Google và quên mật khẩu là bản mô phỏng, chỉ chạy ở môi trường Development; môi trường khác trả 503.
 

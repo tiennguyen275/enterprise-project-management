@@ -9,7 +9,7 @@ Hệ thống Quản lý, Điều phối Dự án & Cộng tác Doanh nghiệp th
 - **Xác thực & Phân quyền 2 tầng (Two-Tier RBAC)**:
   - Đăng nhập / Đăng ký, Google OAuth, Quên mật khẩu qua OTP, Ghi nhớ email.
   - **Tầng hệ thống (`SystemRole`: `Admin` / `User`)**: Ban Giám đốc / Admin có tầm nhìn toàn cảnh mọi dự án doanh nghiệp và quản trị nhân sự; nhân viên thường chỉ truy cập các dự án tham gia.
-  - **Tầng dự án (`ProjectRole`)**: `Owner`, `ProjectManager`, `Member`, `Viewer`.
+  - **Tầng dự án (`ProjectRole`)**: `Owner`, `ProjectManager`, `Member`, `Viewer` (chỉ đọc và bình luận).
 - **Danh bạ Nhân sự (`/users`), Hồ sơ Cá nhân (`/profile`) & Avatar đồng bộ**:
   - Quản lý danh sách nhân sự, cấp/hạ quyền Admin, khóa/mở tài khoản.
   - Tự cập nhật họ tên, tải ảnh đại diện (tự nén 200×200px), chọn bộ avatar doanh nghiệp hoặc dán URL; hiển thị đồng bộ trên Navbar, cụm Avatar xếp chồng ở Dashboard, thẻ Kanban, dropdown chọn người thực hiện (`AssigneeSelect`), bình luận và Audit Log.

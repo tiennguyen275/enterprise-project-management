@@ -9,6 +9,7 @@ import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined
 export default function HealthReportsTab({
   healthOverview,
   healthLabels,
+  canEdit,
   aiInsight,
   aiInsightLoading,
   aiInsightError,
@@ -47,10 +48,12 @@ export default function HealthReportsTab({
             <span>Việc quá hạn</span>
             <strong>{healthOverview.overdueTasks}</strong>
           </div>
-          <button onClick={onOpenReportModal} className="btn-primary">
-            <AddIcon fontSize="small" />
-            <span>Lập báo cáo kỳ này</span>
-          </button>
+          {canEdit && (
+            <button onClick={onOpenReportModal} className="btn-primary">
+              <AddIcon fontSize="small" />
+              <span>Lập báo cáo kỳ này</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -112,10 +115,12 @@ export default function HealthReportsTab({
           <AssessmentOutlinedIcon style={{ fontSize: 60, color: '#94a3b8' }} />
           <h3>Chưa có báo cáo trạng thái định kỳ nào</h3>
           <p>Lập báo cáo định kỳ để lưu lại tiến độ, kết quả đạt được và các rủi ro cần xử lý của dự án</p>
-          <button onClick={onOpenReportModal} className="btn-primary">
-            <AddIcon fontSize="small" />
-            <span>Tạo báo cáo trạng thái đầu tiên</span>
-          </button>
+          {canEdit && (
+            <button onClick={onOpenReportModal} className="btn-primary">
+              <AddIcon fontSize="small" />
+              <span>Tạo báo cáo trạng thái đầu tiên</span>
+            </button>
+          )}
         </div>
       ) : (
         <div className="status-reports-grid">
@@ -128,9 +133,11 @@ export default function HealthReportsTab({
                   </span>
                   <h4 style={{ marginTop: 8 }}>{report.title}</h4>
                 </div>
-                <button onClick={() => onDeleteReport(report.id)} className="btn-delete" title="Xóa báo cáo">
-                  <DeleteOutlineOutlinedIcon fontSize="small" />
-                </button>
+                {canEdit && (
+                  <button onClick={() => onDeleteReport(report.id)} className="btn-delete" title="Xóa báo cáo">
+                    <DeleteOutlineOutlinedIcon fontSize="small" />
+                  </button>
+                )}
               </div>
 
               <div className="report-meta-row">

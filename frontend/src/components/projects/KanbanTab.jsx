@@ -55,6 +55,7 @@ export default function KanbanTab({
   onOpenTaskDetail,
   onUpdateStatus,
   onOpenCreateTask,
+  canEdit,
 }) {
   const [viewMode, setViewMode] = useState('kanban');
   const [collapsedGroups, setCollapsedGroups] = useState({});
@@ -209,7 +210,7 @@ export default function KanbanTab({
                         <div
                           key={task.id}
                           className={`kanban-task-card ${draggedTaskId === task.id ? 'is-dragging' : ''}`}
-                          draggable
+                          draggable={canEdit}
                           onDragStart={(e) => onDragStart(e, task.id)}
                           onClick={() => onOpenTaskDetail(task.id)}
                         >
@@ -278,6 +279,7 @@ export default function KanbanTab({
 
                             <select
                               value={task.status}
+                              disabled={!canEdit}
                               aria-label={`Đổi trạng thái ${task.title}`}
                               onClick={(e) => e.stopPropagation()}
                               onChange={(e) => onUpdateStatus(task.id, parseInt(e.target.value, 10))}
@@ -383,6 +385,7 @@ export default function KanbanTab({
                                 className={`lv-status-block status-val-${task.status}`}
                                 aria-label={`Trạng thái công việc ${task.title}`}
                                 value={task.status}
+                                disabled={!canEdit}
                                 onChange={(e) => onUpdateStatus(task.id, parseInt(e.target.value, 10))}
                               >
                                 {columns.map((c) => (

@@ -1,12 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useFeedback } from '../../context/FeedbackContext';
+import { PROJECT_ROLE, getAssignableMembers, getProjectPermissions } from '../../utils/projectRoles';
+import { toDateInput } from '../../utils/dates';
 import { createProjectHubConnection } from '../../services/signalr';
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 import { useParams, Link, useSearchParams, useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import Navbar from '../../components/layout/Navbar';
-import UserAvatar from '../../components/common/UserAvatar';
+import Modal from '../../components/common/Modal';
 import AssigneeSelect from '../../components/common/AssigneeSelect';
 import KanbanTab from '../../components/projects/KanbanTab';
 import CpmGanttTab from '../../components/projects/CpmGanttTab';
@@ -17,13 +20,13 @@ import AnalyticsAuditTab from '../../components/projects/AnalyticsAuditTab';
 import TaskDetailModal from '../../components/projects/TaskDetailModal';
 import { deleteIfExists } from '../../utils/apiDelete';
 import { mergeTaskForm, toTaskForm } from '../../utils/taskForm';
+import ProjectMembersModal from '../../components/projects/ProjectMembersModal';
 import ProjectSettingsModal from '../../components/projects/ProjectSettingsModal';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AddIcon from '@mui/icons-material/Add';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
-import CloseIcon from '@mui/icons-material/Close';
 import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
-import PersonAddAlt1OutlinedIcon from '@mui/icons-material/PersonAddAlt1Outlined';
+import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined';
 import ViewKanbanOutlinedIcon from '@mui/icons-material/ViewKanbanOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
@@ -46,6 +49,11 @@ const HEALTH_LABELS = {
 
 export default function ProjectDetail() {
   const { id } = useParams();
+  return <ProjectWorkspace key={id} id={id} />;
+}
+
+function ProjectWorkspace({ id }) {
+  const { notify, notifyError, confirm } = useFeedback();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTaskId = searchParams.get('taskId');
@@ -59,11 +67,15 @@ export default function ProjectDetail() {
   const [healthOverview, setHealthOverview] = useState(null);
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const loadSequenceRef = useRef(0);
+  const refreshTimerRef = useRef(null);
 
   const [draggedTaskId, setDraggedTaskId] = useState(null);
   const [dragOverColId, setDragOverColId] = useState(null);
 
   const [showTaskModal, setShowTaskModal] = useState(false);
+  const [creatingTask, setCreatingTask] = useState(false);
   const [newTask, setNewTask] = useState({
     title: '',
     description: '',
@@ -74,20 +86,18 @@ export default function ProjectDetail() {
   });
 
   const [showMemberModal, setShowMemberModal] = useState(false);
-  const [memberEmail, setMemberEmail] = useState('');
-  const [memberRole, setMemberRole] = useState(3);
-  const [memberError, setMemberError] = useState('');
 
   const [showNoteModal, setShowNoteModal] = useState(false);
   const [newNote, setNewNote] = useState(() => ({
     title: '',
-    meetingDate: new Date().toISOString().substring(0, 10),
+    meetingDate: toDateInput(),
     attendees: '',
     content: '',
     actionItems: ''
   }));
 
   const [timeframeFilter, setTimeframeFilter] = useState({ startDate: '', endDate: '' });
+  const timeframeRef = useRef(timeframeFilter);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportError, setReportError] = useState('');
   const [needsOutOfRangeConfirm, setNeedsOutOfRangeConfirm] = useState(false);
@@ -96,8 +106,8 @@ export default function ProjectDetail() {
     const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
     return {
       title: '',
-      reportStartDate: weekAgo.toISOString().substring(0, 10),
-      reportEndDate: today.toISOString().substring(0, 10),
+      reportStartDate: toDateInput(weekAgo),
+      reportEndDate: toDateInput(today),
       healthRating: 1,
       keyAccomplishments: '',
       upcomingPlan: '',
@@ -139,7 +149,7 @@ export default function ProjectDetail() {
   const [chatInput, setChatInput] = useState('');
   const [chatSending, setChatSending] = useState(false);
   const [aiThinking, setAiThinking] = useState(false);
-  const [signalRConnected, setSignalRConnected] = useState(false);
+  const [signalRConnected, setSignalRConnected] = useState(null);
   const chatBottomRef = useRef(null);
   const aiThinkingTimerRef = useRef(null);
   const [scheduleData, setScheduleData] = useState(null);
@@ -148,14 +158,15 @@ export default function ProjectDetail() {
   const [newDep, setNewDep] = useState({ predecessorTaskId: '', successorTaskId: '', lagDays: 0 });
   const [depError, setDepError] = useState('');
 
-  const fetchProjectData = async ({ silent = false } = {}) => {
-    try {
-      if (!silent) setLoading(true);
-      const params = new URLSearchParams();
-      if (timeframeFilter.startDate) params.append('startDate', timeframeFilter.startDate);
-      if (timeframeFilter.endDate) params.append('endDate', timeframeFilter.endDate);
-      const healthQuery = params.toString() ? `?${params.toString()}` : '';
+  const loadProject = useCallback(async () => {
+    const sequence = ++loadSequenceRef.current;
+    const { startDate, endDate } = timeframeRef.current;
+    const params = new URLSearchParams();
+    if (startDate) params.append('startDate', startDate);
+    if (endDate) params.append('endDate', endDate);
+    const healthQuery = params.toString() ? `?${params.toString()}` : '';
 
+    try {
       const [projRes, tasksRes, analyticsRes, notesRes, healthRes, scheduleRes, activitiesRes] = await Promise.all([
         api.get(`/projects/${id}`),
         api.get(`/tasks/project/${id}`),
@@ -165,19 +176,35 @@ export default function ProjectDetail() {
         api.get(`/projects/${id}/schedule`),
         api.get(`/projects/${id}/activities`)
       ]);
+      if (sequence !== loadSequenceRef.current) return;
       setProject(projRes.data);
       setTasks(tasksRes.data);
       setAnalytics(analyticsRes.data);
       setNotes(notesRes.data);
       setHealthOverview(healthRes.data);
-      if (scheduleRes) setScheduleData(scheduleRes.data);
-      if (activitiesRes) setActivities(activitiesRes.data || []);
+      setScheduleData(scheduleRes.data);
+      setActivities(activitiesRes.data || []);
+      setLoadError('');
     } catch (err) {
-      console.error('Lỗi tải dữ liệu dự án:', err);
+      if (sequence !== loadSequenceRef.current) return;
+      setLoadError(err.response?.data?.message || 'Không kết nối được máy chủ.');
     } finally {
-      if (!silent) setLoading(false);
+      if (sequence === loadSequenceRef.current) setLoading(false);
     }
-  };
+  }, [id]);
+
+  const refreshSoon = useCallback(() => {
+    clearTimeout(refreshTimerRef.current);
+    refreshTimerRef.current = setTimeout(loadProject, 400);
+  }, [loadProject]);
+
+  useEffect(() => {
+    refreshTimerRef.current = setTimeout(loadProject, 0);
+    return () => {
+      loadSequenceRef.current += 1;
+      clearTimeout(refreshTimerRef.current);
+    };
+  }, [loadProject]);
 
   const handleSendMessage = async (e, forceAskAi = false, directText = null) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -210,7 +237,8 @@ export default function ProjectDetail() {
         });
       }
     } catch (err) {
-      console.error('Loi gui tin nhan:', err);
+      if (!directText) setChatInput(textToSend);
+      notifyError(err, 'Không thể gửi tin nhắn.');
       setAiThinking(false);
     } finally {
       setChatSending(false);
@@ -225,12 +253,13 @@ export default function ProjectDetail() {
         setChatMessages(res.data || []);
       })
       .catch((err) => {
-        console.error('Loi tai tin nhan du an:', err);
+        console.error('Lỗi tải tin nhắn dự án:', err);
       })
       .finally(() => {
         setChatLoading(false);
       });
 
+    let connectionLost = false;
     const hub = createProjectHubConnection(id, {
       onProjectMessage: (message) => {
         setChatMessages((prev) => {
@@ -257,6 +286,7 @@ export default function ProjectDetail() {
           latestTasksRef.current.delete(task.id);
           setTasks((prev) => prev.filter((t) => t.id !== task.id));
           setSelectedTask((prev) => (prev && prev.id === task.id ? null : prev));
+          refreshSoon();
           return;
         }
         if (action === 'created') {
@@ -273,13 +303,12 @@ export default function ProjectDetail() {
         }
         if (latestTasksRef.current.has(task.id)) latestTasksRef.current.set(task.id, task);
         setSelectedTask((prev) => (prev && prev.id === task.id ? { ...prev, ...task } : prev));
+        refreshSoon();
       },
-      onProjectDataChanged: () => {
-        api.get(`/tasks/project/${id}`)
-          .then((res) => setTasks(res.data))
-          .catch(() => {});
-      },
+      onProjectDataChanged: refreshSoon,
       onConnectionChange: (connected) => {
+        if (connected && connectionLost) refreshSoon();
+        connectionLost = !connected;
         setSignalRConnected(connected);
       },
     });
@@ -287,7 +316,7 @@ export default function ProjectDetail() {
     return () => {
       hub.stop();
     };
-  }, [id]);
+  }, [id, refreshSoon]);
 
   useEffect(() => {
     if (activeTab === 'chat') {
@@ -307,7 +336,7 @@ export default function ProjectDetail() {
       const res = await api.get(`/projects/${id}/schedule`);
       setScheduleData(res.data);
     } catch (err) {
-      console.error('Loi tai du lieu duong gang CPM:', err);
+      console.error('Lỗi tải dữ liệu đường găng CPM:', err);
     } finally {
       setScheduleLoading(false);
     }
@@ -343,7 +372,7 @@ export default function ProjectDetail() {
       await deleteIfExists(`/projects/${id}/dependencies/${depId}`);
       fetchScheduleData();
     } catch (err) {
-      alert('Không thể xóa ràng buộc: ' + (err.response?.data?.message || err.message));
+      notifyError(err, 'Không thể xóa ràng buộc.');
     }
   };
 
@@ -360,47 +389,12 @@ export default function ProjectDetail() {
     }
   };
 
-  useEffect(() => {
-    let isMounted = true;
-    Promise.all([
-      api.get(`/projects/${id}`),
-      api.get(`/tasks/project/${id}`),
-      api.get(`/projects/${id}/analytics`),
-      api.get(`/meetingnotes/project/${id}`),
-      api.get(`/status-reports/project/${id}`),
-      api.get(`/projects/${id}/schedule`),
-      api.get(`/projects/${id}/activities`)
-    ])
-      .then(([projRes, tasksRes, analyticsRes, notesRes, healthRes, scheduleRes, activitiesRes]) => {
-        if (isMounted) {
-          setProject(projRes.data);
-          setTasks(tasksRes.data);
-          setAnalytics(analyticsRes.data);
-          setNotes(notesRes.data);
-          setHealthOverview(healthRes.data);
-          if (scheduleRes) {
-            setScheduleData(scheduleRes.data);
-          }
-          if (activitiesRes) {
-            setActivities(activitiesRes.data || []);
-          }
-        }
-      })
-      .catch((err) => {
-        console.error('Lỗi tải dữ liệu dự án:', err);
-      })
-      .finally(() => {
-        if (isMounted) setLoading(false);
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, [id]);
-
   const handleCreateTask = async (e) => {
     e.preventDefault();
+    if (creatingTask) return;
+    setCreatingTask(true);
     try {
-      await api.post('/tasks', {
+      const { data: created } = await api.post('/tasks', {
         projectId: id,
         title: newTask.title,
         description: newTask.description,
@@ -411,33 +405,28 @@ export default function ProjectDetail() {
       });
       setShowTaskModal(false);
       setNewTask({ title: '', description: '', priority: 2, dueDate: '', estimatedHours: '', assigneeId: '' });
-      fetchProjectData();
+      setTasks((prev) => (prev.some((t) => t.id === created.id) ? prev : [created, ...prev]));
+      notify('success', `Đã tạo công việc ${created.taskCode}`);
+      refreshSoon();
     } catch (err) {
-      alert('Không thể tạo công việc: ' + (err.response?.data?.message || err.message));
+      notifyError(err, 'Không thể tạo công việc.');
+    } finally {
+      setCreatingTask(false);
     }
   };
 
   const handleUpdateStatus = async (taskId, newStatus) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (!task || task.status === newStatus) return;
+    setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t)));
     try {
-      const task = tasks.find(t => t.id === taskId);
-      if (!task || task.status === newStatus) return;
-
-      setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: newStatus } : t));
-
-      await api.put(`/tasks/${taskId}`, {
-        title: task.title,
-        description: task.description,
-        status: newStatus,
-        priority: task.priority,
-        dueDate: task.dueDate,
-        estimatedHours: task.estimatedHours,
-        actualHours: task.actualHours,
-        assigneeId: task.assigneeId
-      });
-      fetchHealthOverview(timeframeFilter.startDate, timeframeFilter.endDate);
+      const res = await api.patch(`/tasks/${taskId}/status`, { status: newStatus });
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? res.data : t)));
     } catch (err) {
-      alert('Không thể cập nhật trạng thái: ' + (err.response?.data?.message || err.message));
-      fetchProjectData();
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: task.status } : t)));
+      notifyError(err, 'Không thể cập nhật trạng thái.');
+    } finally {
+      refreshSoon();
     }
   };
 
@@ -471,19 +460,6 @@ export default function ProjectDetail() {
     setDraggedTaskId(null);
   };
 
-  const handleInviteMember = async (e) => {
-    e.preventDefault();
-    setMemberError('');
-    try {
-      await api.post(`/projects/${id}/members?email=${encodeURIComponent(memberEmail)}&role=${memberRole}`);
-      setShowMemberModal(false);
-      setMemberEmail('');
-      fetchProjectData();
-    } catch (err) {
-      setMemberError(err.response?.data?.message || 'Không thể thêm thành viên.');
-    }
-  };
-
   const handleCreateNote = async (e) => {
     e.preventDefault();
     try {
@@ -498,7 +474,7 @@ export default function ProjectDetail() {
       setShowNoteModal(false);
       setNewNote({
         title: '',
-        meetingDate: new Date().toISOString().substring(0, 10),
+        meetingDate: toDateInput(),
         attendees: '',
         content: '',
         actionItems: ''
@@ -506,23 +482,28 @@ export default function ProjectDetail() {
       const notesRes = await api.get(`/meetingnotes/project/${id}`);
       setNotes(notesRes.data);
     } catch (err) {
-      alert('Không thể lưu biên bản: ' + (err.response?.data?.message || err.message));
+      notifyError(err, 'Không thể lưu biên bản.');
     }
   };
 
   const handleDeleteNote = async (noteId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa biên bản cuộc họp này?')) return;
+    const accepted = await confirm({
+      title: 'Xóa biên bản?',
+      message: 'Biên bản cuộc họp này sẽ không còn hiển thị với cả nhóm.',
+      confirmLabel: 'Xóa biên bản',
+    });
+    if (!accepted) return;
     try {
       await deleteIfExists(`/meetingnotes/${noteId}`);
       setNotes(prev => prev.filter(n => n.id !== noteId));
     } catch (err) {
-      console.error('Lỗi xóa biên bản:', err);
-      alert('Không thể xóa biên bản.');
+      notifyError(err, 'Không thể xóa biên bản.');
     }
   };
 
   const handleTimeframeChange = (field, value) => {
     const updated = { ...timeframeFilter, [field]: value };
+    timeframeRef.current = updated;
     setTimeframeFilter(updated);
     fetchHealthOverview(updated.startDate, updated.endDate);
   };
@@ -578,13 +559,17 @@ export default function ProjectDetail() {
   };
 
   const handleDeleteReport = async (reportId) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa báo cáo trạng thái này?')) return;
+    const accepted = await confirm({
+      title: 'Xóa báo cáo?',
+      message: 'Báo cáo trạng thái này sẽ không còn hiển thị với cả nhóm.',
+      confirmLabel: 'Xóa báo cáo',
+    });
+    if (!accepted) return;
     try {
       await deleteIfExists(`/status-reports/${reportId}`);
       fetchHealthOverview(timeframeFilter.startDate, timeframeFilter.endDate);
     } catch (err) {
-      console.error('Lỗi xóa báo cáo:', err);
-      alert('Không thể xóa báo cáo trạng thái.');
+      notifyError(err, 'Không thể xóa báo cáo trạng thái.');
     }
   };
 
@@ -605,12 +590,12 @@ export default function ProjectDetail() {
         setSearchParams({}, { replace: true });
       })
       .catch((err) => {
-        console.error('Lỗi tải chi tiết công việc từ tìm kiếm:', err);
+        notifyError(err, 'Không mở được công việc.');
       });
     return () => {
       isMounted = false;
     };
-  }, [requestedTaskId, setSearchParams]);
+  }, [requestedTaskId, setSearchParams, notifyError]);
 
   const handleOpenTaskDetail = async (taskId) => {
     try {
@@ -622,7 +607,7 @@ export default function ProjectDetail() {
       setSelectedTask(res.data);
       syncTaskEditForm(res.data);
     } catch (err) {
-      console.error('Lỗi tải chi tiết task:', err);
+      notifyError(err, 'Không mở được công việc.');
     }
   };
 
@@ -669,7 +654,7 @@ export default function ProjectDetail() {
         selectedTaskRef.current = res.data;
         setSelectedTask(res.data);
       }
-      fetchProjectData({ silent: true });
+      refreshSoon();
       return res.data;
     };
 
@@ -680,19 +665,26 @@ export default function ProjectDetail() {
 
   const handleDeleteTask = async () => {
     if (!selectedTask) return;
-    if (!window.confirm(`Bạn có chắc chắn muốn xóa công việc "${selectedTask.taskCode}: ${selectedTask.title}"?`)) return;
+    const accepted = await confirm({
+      title: `Xóa công việc ${selectedTask.taskCode}?`,
+      message: `"${selectedTask.title}" và các việc con sẽ bị xóa khỏi dự án.`,
+      confirmLabel: 'Xóa công việc',
+    });
+    if (!accepted) return;
     try {
       await deleteIfExists(`/tasks/${selectedTask.id}`);
       latestTasksRef.current.delete(selectedTask.id);
       setSelectedTask(null);
-      fetchProjectData();
+      setTasks((prev) => prev.filter((t) => t.id !== selectedTask.id));
+      notify('success', `Đã xóa công việc ${selectedTask.taskCode}`);
+      refreshSoon();
     } catch (err) {
-      alert('Không thể xóa công việc: ' + (err.response?.data?.message || err.message));
+      notifyError(err, 'Không thể xóa công việc.');
     }
   };
 
   const createSubtask = async (title) => {
-    const parentAssigneeIsMember = project?.members?.some((m) => m.userId === selectedTask.assigneeId);
+    const parentAssigneeIsMember = project?.members?.some((m) => m.userId === selectedTask.assigneeId && m.role !== PROJECT_ROLE.viewer);
     await api.post('/tasks', {
       projectId: id,
       title,
@@ -715,7 +707,7 @@ export default function ProjectDetail() {
       await createSubtask(newSubtaskTitle.trim());
       setNewSubtaskTitle('');
     } catch (err) {
-      alert('Không thể thêm công việc con: ' + (err.response?.data?.message || err.message));
+      notifyError(err, 'Không thể thêm công việc con.');
     }
   };
 
@@ -754,7 +746,7 @@ export default function ProjectDetail() {
       await createSubtask(title);
       setSubtaskSuggestions(prev => prev.filter(s => s !== title));
     } catch (err) {
-      alert('Không thể thêm công việc con: ' + (err.response?.data?.message || err.message));
+      notifyError(err, 'Không thể thêm công việc con.');
     }
   };
 
@@ -764,7 +756,7 @@ export default function ProjectDetail() {
       const res = await api.get(`/ai/tasks/${selectedTask.id}/assignee-suggestions`);
       setAssigneeSuggestions(res.data);
     } catch (err) {
-      alert('Không thể lấy gợi ý người thực hiện: ' + (err.response?.data?.message || err.message));
+      notifyError(err, 'Không thể lấy gợi ý người thực hiện.');
     }
   };
 
@@ -772,34 +764,30 @@ export default function ProjectDetail() {
     if (!selectedTask) return;
     try {
       const nextStatus = subTask.status === 4 ? 1 : 4;
-      const { data: current } = await api.get(`/tasks/${subTask.id}`);
-      await api.put(`/tasks/${subTask.id}`, {
-        title: current.title,
-        description: current.description,
-        status: nextStatus,
-        priority: current.priority,
-        dueDate: current.dueDate,
-        estimatedHours: current.estimatedHours,
-        actualHours: current.actualHours,
-        assigneeId: current.assigneeId
-      });
+      await api.patch(`/tasks/${subTask.id}/status`, { status: nextStatus });
       const refreshed = await api.get(`/tasks/${selectedTask.id}`);
       setSelectedTask(refreshed.data);
       setTasks(prev => prev.map(t => t.id === selectedTask.id ? refreshed.data : t));
     } catch (err) {
-      alert('Không thể cập nhật công việc con: ' + (err.response?.data?.message || err.message));
+      notifyError(err, 'Không thể cập nhật công việc con.');
     }
   };
 
-  const handleDeleteSubtask = async (subTaskId) => {
+  const handleDeleteSubtask = async (subTask) => {
     if (!selectedTask) return;
+    const accepted = await confirm({
+      title: `Xóa việc con ${subTask.taskCode}?`,
+      message: `"${subTask.title}" sẽ bị xóa khỏi công việc này.`,
+      confirmLabel: 'Xóa việc con',
+    });
+    if (!accepted) return;
     try {
-      await deleteIfExists(`/tasks/${subTaskId}`);
+      await deleteIfExists(`/tasks/${subTask.id}`);
       const refreshed = await api.get(`/tasks/${selectedTask.id}`);
       setSelectedTask(refreshed.data);
       setTasks(prev => prev.map(t => t.id === selectedTask.id ? refreshed.data : t));
     } catch (err) {
-      alert('Không thể xóa công việc con: ' + (err.response?.data?.message || err.message));
+      notifyError(err, 'Không thể xóa công việc con.');
     }
   };
 
@@ -824,11 +812,18 @@ export default function ProjectDetail() {
     return (
       <div className="empty-state">
         <ErrorOutlineOutlinedIcon style={{ fontSize: 60, color: '#ef4444' }} />
-        <h3>Không tìm thấy dự án</h3>
-        <Link to="/" className="btn-primary">Về không gian làm việc</Link>
+        <h3>Không mở được dự án</h3>
+        <p>{loadError}</p>
+        <div className="empty-state-actions">
+          <button type="button" className="btn-secondary" onClick={loadProject}>Thử lại</button>
+          <Link to="/" className="btn-primary">Về danh sách dự án</Link>
+        </div>
       </div>
     );
   }
+
+  const { canManage, canEdit } = getProjectPermissions(project, currentUser);
+  const assignableMembers = getAssignableMembers(project);
 
   return (
     <div>
@@ -858,22 +853,25 @@ export default function ProjectDetail() {
             <p className="project-desc">{project.description}</p>
           </div>
           <div className="header-right header-actions">
-            <div className="realtime-status-pill">
-              <span className="pulse-dot" />
-              <span>SignalR: {signalRConnected ? 'Trực tuyến' : 'Đang kết nối...'}</span>
-            </div>
-            <button onClick={() => setShowMemberModal(true)} className="btn-secondary">
-              <PersonAddAlt1OutlinedIcon fontSize="small" />
-              <span>Mời thành viên ({project.members?.length || 1})</span>
+            {signalRConnected === false && (
+              <span className="offline-note" role="status">Mất kết nối, chưa nhận cập nhật mới</span>
+            )}
+            <button type="button" onClick={() => setShowMemberModal(true)} className="btn-secondary">
+              <PeopleAltOutlinedIcon fontSize="small" />
+              <span>Thành viên ({project.members.length})</span>
             </button>
-            <button onClick={() => setShowSettingsModal(true)} className="btn-secondary" title="Cài đặt dự án">
-              <SettingsOutlinedIcon fontSize="small" />
-              <span>Cài đặt</span>
-            </button>
-            <button onClick={() => setShowTaskModal(true)} className="btn-primary">
-              <AddIcon fontSize="small" />
-              <span>Thêm công việc</span>
-            </button>
+            {canManage && (
+              <button type="button" onClick={() => setShowSettingsModal(true)} className="btn-secondary">
+                <SettingsOutlinedIcon fontSize="small" />
+                <span>Cài đặt</span>
+              </button>
+            )}
+            {canEdit && (
+              <button type="button" onClick={() => setShowTaskModal(true)} className="btn-primary">
+                <AddIcon fontSize="small" />
+                <span>Thêm công việc</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -944,7 +942,8 @@ export default function ProjectDetail() {
             onDrop={handleDrop}
             onOpenTaskDetail={handleOpenTaskDetail}
             onUpdateStatus={handleUpdateStatus}
-            onOpenCreateTask={() => setShowTaskModal(true)}
+            canEdit={canEdit}
+            onOpenCreateTask={canEdit ? () => setShowTaskModal(true) : undefined}
           />
         )}
 
@@ -952,6 +951,7 @@ export default function ProjectDetail() {
           <HealthReportsTab
             healthOverview={healthOverview}
             healthLabels={HEALTH_LABELS}
+            canEdit={canEdit}
             aiInsight={aiInsight}
             aiInsightLoading={aiInsightLoading}
             aiInsightError={aiInsightError}
@@ -960,7 +960,8 @@ export default function ProjectDetail() {
             onRequestInsight={handleRequestInsight}
             onTimeframeChange={handleTimeframeChange}
             onClearTimeframe={() => {
-              setTimeframeFilter({ startDate: '', endDate: '' });
+              timeframeRef.current = { startDate: '', endDate: '' };
+              setTimeframeFilter(timeframeRef.current);
               fetchHealthOverview('', '');
             }}
             onDeleteReport={handleDeleteReport}
@@ -970,6 +971,7 @@ export default function ProjectDetail() {
         {activeTab === 'notes' && (
           <MeetingNotesTab
             notes={notes}
+            canEdit={canEdit}
             onOpenNoteModal={() => setShowNoteModal(true)}
             onDeleteNote={handleDeleteNote}
           />
@@ -978,7 +980,6 @@ export default function ProjectDetail() {
         {activeTab === 'chat' && (
           <ProjectChatTab
             currentUser={currentUser}
-            signalRConnected={signalRConnected}
             chatLoading={chatLoading}
             chatMessages={chatMessages}
             aiThinking={aiThinking}
@@ -994,6 +995,7 @@ export default function ProjectDetail() {
           <CpmGanttTab
             scheduleData={scheduleData}
             scheduleLoading={scheduleLoading}
+            canEdit={canEdit}
             onOpenDependencyModal={() => {
               setDepError('');
               setShowDependencyModal(true);
@@ -1013,461 +1015,393 @@ export default function ProjectDetail() {
           />
         )}
         {showReportModal && (
-          <div className="modal-backdrop">
-            <div className="modal-card">
-              <h2>Lập báo cáo trạng thái & sức khỏe dự án</h2>
-              <p>Ghi nhận đánh giá R/A/G và tự động lưu snapshot số liệu tiến độ hiện tại</p>
+          <Modal label="Lập báo cáo trạng thái" onClose={() => setShowReportModal(false)}>
+            <h2>Lập báo cáo trạng thái & sức khỏe dự án</h2>
+            <p>Ghi nhận mức xanh, vàng, đỏ và lưu lại số liệu tiến độ tại thời điểm lập</p>
 
-              {reportError && (
-                <div className="alert-error">
-                  <ErrorOutlineOutlinedIcon fontSize="small" />
-                  <span>{reportError}</span>
-                </div>
-              )}
+            {reportError && (
+              <div className="alert-error">
+                <ErrorOutlineOutlinedIcon fontSize="small" />
+                <span>{reportError}</span>
+              </div>
+            )}
 
-              <form onSubmit={handleCreateReport}>
+            <form onSubmit={handleCreateReport}>
+              <div className="form-group">
+                <label>Tiêu đề kỳ báo cáo *</label>
+                <input
+                  type="text"
+                  data-autofocus
+                  required
+                  placeholder="Ví dụ: Báo cáo tiến độ Sprint 3 - Tuần 1 Tháng 11"
+                  value={newReport.title}
+                  onChange={(e) => setNewReport({ ...newReport, title: e.target.value })}
+                />
+              </div>
+
+              <div className="form-row">
                 <div className="form-group">
-                  <label>Tiêu đề kỳ báo cáo *</label>
+                  <label>Từ ngày *</label>
                   <input
-                    type="text"
+                    type="date"
                     required
-                    placeholder="Ví dụ: Báo cáo tiến độ Sprint 3 - Tuần 1 Tháng 11"
-                    value={newReport.title}
-                    onChange={(e) => setNewReport({ ...newReport, title: e.target.value })}
+                    value={newReport.reportStartDate}
+                    onChange={(e) => {
+                      setNeedsOutOfRangeConfirm(false);
+                      setReportError('');
+                      setNewReport({ ...newReport, reportStartDate: e.target.value });
+                    }}
                   />
                 </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Từ ngày *</label>
-                    <input
-                      type="date"
-                      required
-                      value={newReport.reportStartDate}
-                      onChange={(e) => {
-                        setNeedsOutOfRangeConfirm(false);
-                        setReportError('');
-                        setNewReport({ ...newReport, reportStartDate: e.target.value });
-                      }}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>Đến ngày *</label>
-                    <input
-                      type="date"
-                      required
-                      value={newReport.reportEndDate}
-                      onChange={(e) => {
-                        setNeedsOutOfRangeConfirm(false);
-                        setReportError('');
-                        setNewReport({ ...newReport, reportEndDate: e.target.value });
-                      }}
-                    />
-                  </div>
-                </div>
-
                 <div className="form-group">
-                  <label>Đánh giá sức khỏe dự án</label>
-                  <select
-                    value={newReport.healthRating}
-                    onChange={(e) => setNewReport({ ...newReport, healthRating: parseInt(e.target.value) })}
-                  >
-                    <option value={1}>Xanh - Đúng tiến độ</option>
-                    <option value={2}>Vàng - Có rủi ro cần lưu ý</option>
-                    <option value={3}>Đỏ - Chậm tiến độ / Nguy cấp</option>
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label>Kết quả đạt được trong kỳ *</label>
-                  <textarea
-                    rows={3}
+                  <label>Đến ngày *</label>
+                  <input
+                    type="date"
                     required
-                    placeholder="Các hạng mục, tính năng hoặc mục tiêu đã hoàn thành..."
-                    value={newReport.keyAccomplishments}
-                    onChange={(e) => setNewReport({ ...newReport, keyAccomplishments: e.target.value })}
+                    value={newReport.reportEndDate}
+                    onChange={(e) => {
+                      setNeedsOutOfRangeConfirm(false);
+                      setReportError('');
+                      setNewReport({ ...newReport, reportEndDate: e.target.value });
+                    }}
                   />
                 </div>
+              </div>
 
-                <div className="form-group">
-                  <label>Kế hoạch trọng tâm kỳ tiếp theo</label>
-                  <textarea
-                    rows={2}
-                    placeholder="Các đầu việc ưu tiên triển khai trong tuần tới..."
-                    value={newReport.upcomingPlan}
-                    onChange={(e) => setNewReport({ ...newReport, upcomingPlan: e.target.value })}
-                  />
-                </div>
+              <div className="form-group">
+                <label>Đánh giá sức khỏe dự án</label>
+                <select
+                  value={newReport.healthRating}
+                  onChange={(e) => setNewReport({ ...newReport, healthRating: parseInt(e.target.value) })}
+                >
+                  <option value={1}>Xanh - Đúng tiến độ</option>
+                  <option value={2}>Vàng - Có rủi ro cần lưu ý</option>
+                  <option value={3}>Đỏ - Chậm tiến độ / Nguy cấp</option>
+                </select>
+              </div>
 
-                <div className="form-group">
-                  <label>Rủi ro & Vướng mắc</label>
-                  <textarea
-                    rows={2}
-                    placeholder="Các vấn đề kỹ thuật, nhân sự hoặc phụ thuộc cần hỗ trợ..."
-                    value={newReport.risksAndBlockers}
-                    onChange={(e) => setNewReport({ ...newReport, risksAndBlockers: e.target.value })}
-                  />
-                </div>
+              <div className="form-group">
+                <label>Kết quả đạt được trong kỳ *</label>
+                <textarea
+                  rows={3}
+                  required
+                  placeholder="Các hạng mục, tính năng hoặc mục tiêu đã hoàn thành..."
+                  value={newReport.keyAccomplishments}
+                  onChange={(e) => setNewReport({ ...newReport, keyAccomplishments: e.target.value })}
+                />
+              </div>
 
-                <div className="modal-actions">
-                  <button type="button" onClick={() => setShowReportModal(false)} className="btn-secondary">Hủy</button>
-                  <button type="submit" className="btn-primary">
-                    {needsOutOfRangeConfirm ? 'Xác nhận lưu (bỏ qua cảnh báo)' : 'Lưu báo cáo'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
+              <div className="form-group">
+                <label>Kế hoạch trọng tâm kỳ tiếp theo</label>
+                <textarea
+                  rows={2}
+                  placeholder="Các đầu việc ưu tiên triển khai trong tuần tới..."
+                  value={newReport.upcomingPlan}
+                  onChange={(e) => setNewReport({ ...newReport, upcomingPlan: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Rủi ro & Vướng mắc</label>
+                <textarea
+                  rows={2}
+                  placeholder="Các vấn đề kỹ thuật, nhân sự hoặc phụ thuộc cần hỗ trợ..."
+                  value={newReport.risksAndBlockers}
+                  onChange={(e) => setNewReport({ ...newReport, risksAndBlockers: e.target.value })}
+                />
+              </div>
+
+              <div className="modal-actions">
+                <button type="button" onClick={() => setShowReportModal(false)} className="btn-secondary">Hủy</button>
+                <button type="submit" className="btn-primary">
+                  {needsOutOfRangeConfirm ? 'Xác nhận lưu (bỏ qua cảnh báo)' : 'Lưu báo cáo'}
+                </button>
+              </div>
+            </form>
+          </Modal>
         )}
 
         {showMemberModal && (
-          <div className="modal-backdrop">
-            <div className="modal-card">
-              <h2>Mời thành viên vào dự án</h2>
-              <p>Nhập email thành viên đã đăng ký tài khoản trên hệ thống</p>
-
-              {project.members?.length > 0 && (
-                <div className="project-members-strip">
-                  {project.members.map((m) => (
-                    <div key={m.userId} className="project-member-chip" title={m.email}>
-                      <UserAvatar name={m.fullName} email={m.email} avatarUrl={m.avatarUrl} size="xs" />
-                      <span>{m.fullName}</span>
-                      {m.role !== 1 && (
-                        <button
-                          type="button"
-                          className="btn-remove-member-chip"
-                          title="Gỡ thành viên khỏi dự án"
-                          onClick={async () => {
-                            setMemberError('');
-                            try {
-                              await api.delete(`/projects/${id}/members/${m.userId}`);
-                              fetchProjectData();
-                            } catch (err) {
-                              setMemberError(err.response?.data?.message || 'Không thể gỡ thành viên.');
-                            }
-                          }}
-                        >
-                          <CloseIcon style={{ fontSize: 13 }} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {memberError && (
-                <div className="alert-error">
-                  <ErrorOutlineOutlinedIcon fontSize="small" />
-                  <span>{memberError}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleInviteMember}>
-                <div className="form-group">
-                  <label>Email thành viên *</label>
-                  <input 
-                    type="email" 
-                    required 
-                    placeholder="thanhvien@congty.com"
-                    value={memberEmail}
-                    onChange={(e) => setMemberEmail(e.target.value)}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label>Vai trò dự án</label>
-                  <select 
-                    value={memberRole} 
-                    onChange={(e) => setMemberRole(parseInt(e.target.value))}
-                  >
-                    <option value={2}>Quản lý dự án</option>
-                    <option value={3}>Thành viên thực hiện</option>
-                    <option value={4}>Người xem / khách</option>
-                  </select>
-                </div>
-
-                <div className="modal-actions">
-                  <button type="button" onClick={() => setShowMemberModal(false)} className="btn-secondary">Hủy</button>
-                  <button type="submit" className="btn-primary">Thêm thành viên</button>
-                </div>
-              </form>
-            </div>
-          </div>
+          <ProjectMembersModal
+            project={project}
+            canManage={canManage}
+            onClose={() => setShowMemberModal(false)}
+            onChanged={loadProject}
+          />
         )}
 
         {showDependencyModal && (
-          <div className="modal-backdrop">
-            <div className="modal-card">
-              <h2>Thêm ràng buộc thứ tự công việc</h2>
-              <p>Thiết lập quan hệ Finish-to-Start (FS) nhằm tự động cập nhật tiến độ và đường găng (CPM).</p>
+          <Modal label="Thêm ràng buộc công việc" onClose={() => setShowDependencyModal(false)}>
+            <h2>Thêm ràng buộc thứ tự công việc</h2>
+            <p>Thiết lập quan hệ Finish-to-Start (FS) nhằm tự động cập nhật tiến độ và đường găng (CPM).</p>
 
-              {depError && (
-                <div className="alert-error">
-                  <ErrorOutlineOutlinedIcon fontSize="small" />
-                  <span>{depError}</span>
-                </div>
-              )}
+            {depError && (
+              <div className="alert-error">
+                <ErrorOutlineOutlinedIcon fontSize="small" />
+                <span>{depError}</span>
+              </div>
+            )}
 
-              <form onSubmit={handleAddDependency}>
-                <div className="form-group">
-                  <label>Công việc đi trước *</label>
-                  <select
-                    required
-                    value={newDep.predecessorTaskId}
-                    onChange={(e) => setNewDep({ ...newDep, predecessorTaskId: e.target.value })}
-                  >
-                    <option value="">-- Chọn công việc đi trước --</option>
-                    {tasks.map((t) => (
+            <form onSubmit={handleAddDependency}>
+              <div className="form-group">
+                <label>Công việc đi trước *</label>
+                <select
+                  required
+                  value={newDep.predecessorTaskId}
+                  onChange={(e) => setNewDep({ ...newDep, predecessorTaskId: e.target.value })}
+                >
+                  <option value="">-- Chọn công việc đi trước --</option>
+                  {tasks.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.taskCode}: {t.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Công việc đi sau *</label>
+                <select
+                  required
+                  value={newDep.successorTaskId}
+                  onChange={(e) => setNewDep({ ...newDep, successorTaskId: e.target.value })}
+                >
+                  <option value="">-- Chọn công việc đi sau --</option>
+                  {tasks
+                    .filter((t) => t.id !== newDep.predecessorTaskId)
+                    .map((t) => (
                       <option key={t.id} value={t.id}>
                         {t.taskCode}: {t.title}
                       </option>
                     ))}
-                  </select>
-                </div>
+                </select>
+              </div>
 
-                <div className="form-group">
-                  <label>Công việc đi sau *</label>
-                  <select
-                    required
-                    value={newDep.successorTaskId}
-                    onChange={(e) => setNewDep({ ...newDep, successorTaskId: e.target.value })}
-                  >
-                    <option value="">-- Chọn công việc đi sau --</option>
-                    {tasks
-                      .filter((t) => t.id !== newDep.predecessorTaskId)
-                      .map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.taskCode}: {t.title}
-                        </option>
-                      ))}
-                  </select>
-                </div>
+              <div className="form-group">
+                <label>Độ trễ cách ngày</label>
+                <input
+                  type="number"
+                  min="0"
+                  max="180"
+                  value={newDep.lagDays}
+                  onChange={(e) => setNewDep({ ...newDep, lagDays: e.target.value })}
+                  placeholder="Mặc định 0 ngày (bắt đầu ngay sau khi việc trước xong)"
+                />
+              </div>
 
-                <div className="form-group">
-                  <label>Độ trễ cách ngày</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="180"
-                    value={newDep.lagDays}
-                    onChange={(e) => setNewDep({ ...newDep, lagDays: e.target.value })}
-                    placeholder="Mặc định 0 ngày (bắt đầu ngay sau khi việc trước xong)"
-                  />
-                </div>
-
-                <div className="modal-actions">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDepError('');
-                      setShowDependencyModal(false);
-                    }}
-                    className="btn-secondary"
-                  >
-                    Hủy bỏ
-                  </button>
-                  <button type="submit" className="btn-primary">
-                    Xác nhận liên kết
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDepError('');
+                    setShowDependencyModal(false);
+                  }}
+                  className="btn-secondary"
+                >
+                  Hủy bỏ
+                </button>
+                <button type="submit" className="btn-primary">
+                  Xác nhận liên kết
+                </button>
+              </div>
+            </form>
+          </Modal>
         )}
 
         {showTaskModal && (
-          <div className="modal-backdrop">
-            <div className="modal-card">
-              <h2>Tạo công việc mới</h2>
-              <form onSubmit={handleCreateTask}>
+          <Modal label="Tạo công việc mới" onClose={() => setShowTaskModal(false)}>
+            <h2>Tạo công việc mới</h2>
+            <form onSubmit={handleCreateTask}>
+              <div className="form-group">
+                <label>Tiêu đề công việc *</label>
+                <input 
+                  type="text" 
+                  data-autofocus
+                  required 
+                  placeholder="Ví dụ: Thiết kế giao diện đăng nhập"
+                  value={newTask.title}
+                  onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Người thực hiện</label>
+                <AssigneeSelect
+                  members={assignableMembers}
+                  value={newTask.assigneeId || ''}
+                  onChange={(val) => setNewTask({ ...newTask, assigneeId: val })}
+                  placeholder="-- Chưa chỉ định --"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Mô tả chi tiết</label>
+                <textarea 
+                  rows={3} 
+                  placeholder="Chi tiết yêu cầu công việc..."
+                  value={newTask.description}
+                  onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
+                />
+              </div>
+
+              <div className="form-row">
                 <div className="form-group">
-                  <label>Tiêu đề công việc *</label>
+                  <label>Độ ưu tiên</label>
+                  <select 
+                    value={newTask.priority} 
+                    onChange={(e) => setNewTask({ ...newTask, priority: e.target.value })}
+                  >
+                    <option value={1}>Thấp</option>
+                    <option value={2}>Trung bình</option>
+                    <option value={3}>Cao</option>
+                    <option value={4}>Khẩn cấp</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>Hạn hoàn thành</label>
                   <input 
-                    type="text" 
-                    required 
-                    placeholder="Ví dụ: Thiết kế giao diện đăng nhập"
-                    value={newTask.title}
-                    onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
+                    type="date" 
+                    value={newTask.dueDate}
+                    onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
                   />
                 </div>
+              </div>
 
-                <div className="form-group">
-                  <label>Người thực hiện</label>
-                  <AssigneeSelect
-                    members={project.members || []}
-                    value={newTask.assigneeId || ''}
-                    onChange={(val) => setNewTask({ ...newTask, assigneeId: val })}
-                    placeholder="-- Chưa chỉ định --"
-                  />
-                </div>
+              <div className="form-group">
+                <label>Số giờ ước lượng</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  placeholder="Ví dụ: 8"
+                  value={newTask.estimatedHours}
+                  onChange={(e) => setNewTask({ ...newTask, estimatedHours: e.target.value })}
+                />
+              </div>
 
-                <div className="form-group">
-                  <label>Mô tả chi tiết</label>
-                  <textarea 
-                    rows={3} 
-                    placeholder="Chi tiết yêu cầu công việc..."
-                    value={newTask.description}
-                    onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Độ ưu tiên</label>
-                    <select 
-                      value={newTask.priority} 
-                      onChange={(e) => setNewTask({ ...newTask, priority: e.target.value })}
-                    >
-                      <option value={1}>Thấp</option>
-                      <option value={2}>Trung bình</option>
-                      <option value={3}>Cao</option>
-                      <option value={4}>Khẩn cấp</option>
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label>Hạn hoàn thành</label>
-                    <input 
-                      type="date" 
-                      value={newTask.dueDate}
-                      onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label>Số giờ ước lượng</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    placeholder="Ví dụ: 8"
-                    value={newTask.estimatedHours}
-                    onChange={(e) => setNewTask({ ...newTask, estimatedHours: e.target.value })}
-                  />
-                </div>
-
-                <div className="modal-actions">
-                  <button type="button" onClick={() => setShowTaskModal(false)} className="btn-secondary">Hủy</button>
-                  <button type="submit" className="btn-primary">Tạo công việc</button>
-                </div>
-              </form>
-            </div>
-          </div>
+              <div className="modal-actions">
+                <button type="button" onClick={() => setShowTaskModal(false)} className="btn-secondary">Hủy</button>
+                <button type="submit" className="btn-primary" disabled={creatingTask}>{creatingTask ? 'Đang tạo...' : 'Tạo công việc'}</button>
+              </div>
+            </form>
+          </Modal>
         )}
 
         {showNoteModal && (
-          <div className="modal-backdrop">
-            <div className="modal-card">
-              <h2>Ghi biên bản cuộc họp</h2>
-              <p>Lưu lại nội dung trao đổi, kết luận và phân công sau buổi họp</p>
+          <Modal label="Ghi biên bản cuộc họp" onClose={() => setShowNoteModal(false)}>
+            <h2>Ghi biên bản cuộc họp</h2>
+            <p>Lưu lại nội dung trao đổi, kết luận và phân công sau buổi họp</p>
 
-              <form onSubmit={handleCreateNote}>
+            <form onSubmit={handleCreateNote}>
+              <div className="form-group">
+                <label>Chủ đề cuộc họp *</label>
+                <input 
+                  type="text" 
+                  data-autofocus
+                  required 
+                  placeholder="Ví dụ: Họp Sprint Review tuần 42"
+                  value={newNote.title}
+                  onChange={(e) => setNewNote({ ...newNote, title: e.target.value })}
+                />
+              </div>
+
+              <div className="form-row">
                 <div className="form-group">
-                  <label>Chủ đề cuộc họp *</label>
+                  <label>Ngày họp</label>
+                  <input 
+                    type="date" 
+                    required
+                    value={newNote.meetingDate}
+                    onChange={(e) => setNewNote({ ...newNote, meetingDate: e.target.value })}
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Người tham dự</label>
                   <input 
                     type="text" 
-                    required 
-                    placeholder="Ví dụ: Họp Sprint Review tuần 42"
-                    value={newNote.title}
-                    onChange={(e) => setNewNote({ ...newNote, title: e.target.value })}
+                    placeholder="Tiến, Minh, Hương..."
+                    value={newNote.attendees}
+                    onChange={(e) => setNewNote({ ...newNote, attendees: e.target.value })}
                   />
                 </div>
+              </div>
 
-                <div className="form-row">
-                  <div className="form-group">
-                    <label>Ngày họp</label>
-                    <input 
-                      type="date" 
-                      required
-                      value={newNote.meetingDate}
-                      onChange={(e) => setNewNote({ ...newNote, meetingDate: e.target.value })}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>Người tham dự</label>
-                    <input 
-                      type="text" 
-                      placeholder="Tiến, Minh, Hương..."
-                      value={newNote.attendees}
-                      onChange={(e) => setNewNote({ ...newNote, attendees: e.target.value })}
-                    />
-                  </div>
-                </div>
+              <div className="form-group">
+                <label>Nội dung thảo luận & Quyết định *</label>
+                <textarea 
+                  rows={4} 
+                  required
+                  placeholder="Tóm tắt các vấn đề đã bàn bạc và thống nhất..."
+                  value={newNote.content}
+                  onChange={(e) => setNewNote({ ...newNote, content: e.target.value })}
+                />
+              </div>
 
-                <div className="form-group">
-                  <label>Nội dung thảo luận & Quyết định *</label>
-                  <textarea 
-                    rows={4} 
-                    required
-                    placeholder="Tóm tắt các vấn đề đã bàn bạc và thống nhất..."
-                    value={newNote.content}
-                    onChange={(e) => setNewNote({ ...newNote, content: e.target.value })}
-                  />
-                </div>
+              <div className="form-group">
+                <label>Hạng mục hành động</label>
+                <textarea 
+                  rows={2} 
+                  placeholder="Ai làm gì, deadline khi nào..."
+                  value={newNote.actionItems}
+                  onChange={(e) => setNewNote({ ...newNote, actionItems: e.target.value })}
+                />
+              </div>
 
-                <div className="form-group">
-                  <label>Hạng mục hành động</label>
-                  <textarea 
-                    rows={2} 
-                    placeholder="Ai làm gì, deadline khi nào..."
-                    value={newNote.actionItems}
-                    onChange={(e) => setNewNote({ ...newNote, actionItems: e.target.value })}
-                  />
-                </div>
-
-                <div className="modal-actions">
-                  <button type="button" onClick={() => setShowNoteModal(false)} className="btn-secondary">Hủy</button>
-                  <button type="submit" className="btn-primary">Lưu biên bản</button>
-                </div>
-              </form>
-            </div>
-          </div>
+              <div className="modal-actions">
+                <button type="button" onClick={() => setShowNoteModal(false)} className="btn-secondary">Hủy</button>
+                <button type="submit" className="btn-primary">Lưu biên bản</button>
+              </div>
+            </form>
+          </Modal>
         )}
 
-        <ProjectSettingsModal
-          key={showSettingsModal ? `${project.id}-${project.name}` : 'closed'}
-          project={project}
-          open={showSettingsModal}
-          onClose={() => setShowSettingsModal(false)}
-          onSaveProject={async (payload) => {
-            await api.put(`/projects/${id}`, payload);
-            await fetchProjectData();
-          }}
-          onDeleteProject={async () => {
-            await api.delete(`/projects/${id}`);
-            navigate('/');
-          }}
-        />
+        {showSettingsModal && (
+          <ProjectSettingsModal
+            project={project}
+            onClose={() => setShowSettingsModal(false)}
+            onSaveProject={async (payload) => {
+              await api.put(`/projects/${id}`, payload);
+              await loadProject();
+            }}
+            onDeleteProject={async () => {
+              await api.delete(`/projects/${id}`);
+              navigate('/');
+            }}
+          />
+        )}
 
-        <TaskDetailModal
-          key={selectedTask?.id || 'closed'}
-          selectedTask={selectedTask}
-          project={project}
-          columns={COLUMNS}
-          taskEditForm={taskEditForm}
-          setTaskEditForm={setTaskEditForm}
-          assigneeSuggestions={assigneeSuggestions}
-          newSubtaskTitle={newSubtaskTitle}
-          setNewSubtaskTitle={setNewSubtaskTitle}
-          suggestionLoading={suggestionLoading}
-          suggestionError={suggestionError}
-          subtaskSuggestions={subtaskSuggestions}
-          commentText={commentText}
-          setCommentText={setCommentText}
-          onClose={() => {
-            selectedTaskRef.current = null;
-            setSelectedTask(null);
-          }}
-          onDeleteTask={handleDeleteTask}
-          onPatchTask={handlePatchTask}
-          onSuggestAssignees={handleSuggestAssignees}
-          onToggleSubtask={handleToggleSubtask}
-          onDeleteSubtask={handleDeleteSubtask}
-          onAddSubtask={handleAddSubtask}
-          onSuggestSubtasks={handleSuggestSubtasks}
-          onAddSuggestedSubtask={handleAddSuggestedSubtask}
-          onAddComment={handleAddComment}
-        />
+        {selectedTask && (
+          <TaskDetailModal
+            key={selectedTask.id}
+            selectedTask={selectedTask}
+            canEdit={canEdit}
+            project={project}
+            columns={COLUMNS}
+            taskEditForm={taskEditForm}
+            setTaskEditForm={setTaskEditForm}
+            assigneeSuggestions={assigneeSuggestions}
+            newSubtaskTitle={newSubtaskTitle}
+            setNewSubtaskTitle={setNewSubtaskTitle}
+            suggestionLoading={suggestionLoading}
+            suggestionError={suggestionError}
+            subtaskSuggestions={subtaskSuggestions}
+            commentText={commentText}
+            setCommentText={setCommentText}
+            onClose={() => {
+              selectedTaskRef.current = null;
+              setSelectedTask(null);
+            }}
+            onDeleteTask={handleDeleteTask}
+            onPatchTask={handlePatchTask}
+            onSuggestAssignees={handleSuggestAssignees}
+            onToggleSubtask={handleToggleSubtask}
+            onDeleteSubtask={handleDeleteSubtask}
+            onAddSubtask={handleAddSubtask}
+            onSuggestSubtasks={handleSuggestSubtasks}
+            onAddSuggestedSubtask={handleAddSuggestedSubtask}
+            onAddComment={handleAddComment}
+          />
+        )}
       </div>
     </div>
   );

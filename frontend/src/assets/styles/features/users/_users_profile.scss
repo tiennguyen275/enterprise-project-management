@@ -605,27 +605,77 @@
   }
 }
 
-.project-members-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-  padding: 0.65rem;
-  background: #f8fafc;
-  border: 1px solid $border-light;
+.project-member-list {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid $border-color;
   border-radius: $radius-md;
 
-  .project-member-chip {
-    display: inline-flex;
+  li {
+    display: flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.25rem 0.6rem 0.25rem 0.3rem;
-    background: #ffffff;
+    gap: 0.65rem;
+    padding: 0.55rem 0.75rem;
+
+    + li {
+      border-top: 1px solid $border-light;
+    }
+  }
+
+  .member-identity {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+
+    strong,
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    strong {
+      font-size: 0.875rem;
+      color: #0f172a;
+    }
+
+    span {
+      font-size: 0.78rem;
+      color: $text-muted;
+    }
+  }
+
+  .member-role {
+    font-size: 0.8125rem;
+    color: $text-muted;
+  }
+
+  select {
+    width: auto;
+    padding: 0.35rem 0.5rem;
     border: 1px solid $border-color;
-    border-radius: $radius-full;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #0f172a;
+    border-radius: $radius-md;
+    background: #ffffff;
+    font-size: 0.8125rem;
+  }
+
+  .btn-remove-member {
+    display: inline-flex;
+    padding: 0.35rem;
+    border: none;
+    border-radius: $radius-md;
+    background: none;
+    color: $text-muted;
+    cursor: pointer;
+
+    &:hover {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
   }
 }
 

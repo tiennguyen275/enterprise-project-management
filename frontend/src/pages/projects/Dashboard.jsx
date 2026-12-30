@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { matchesSearch } from '../../utils/textSearch';
+import Modal from '../../components/common/Modal';
 import Navbar from '../../components/layout/Navbar';
 import UserAvatar from '../../components/common/UserAvatar';
 import FolderSpecialOutlinedIcon from '@mui/icons-material/FolderSpecialOutlined';
@@ -19,6 +20,7 @@ export default function Dashboard() {
   const isAdmin = user?.systemRole === 'Admin';
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
@@ -33,7 +35,7 @@ export default function Dashboard() {
         if (isMounted) setProjects(res.data);
       })
       .catch((err) => {
-        console.error('Lỗi tải danh sách dự án:', err);
+        if (isMounted) setLoadError(err.response?.data?.message || 'Không kết nối được máy chủ.');
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -196,6 +198,13 @@ export default function Dashboard() {
 
         {loading ? (
           <div className="loading-state">Đang tải dữ liệu dự án...</div>
+        ) : loadError ? (
+          <div className="empty-state">
+            <ErrorOutlineOutlinedIcon style={{ fontSize: 60, color: '#ef4444' }} />
+            <h3>Chưa tải được danh sách dự án</h3>
+            <p>{loadError}</p>
+            <button type="button" onClick={() => window.location.reload()} className="btn-primary">Thử lại</button>
+          </div>
         ) : projects.length === 0 ? (
           <div className="empty-state">
             <FolderSpecialOutlinedIcon style={{ fontSize: 60, color: '#94a3b8' }} />
@@ -292,63 +301,62 @@ export default function Dashboard() {
       </main>
 
       {showCreateModal && (
-        <div className="modal-backdrop">
-          <div className="modal-card">
-            <h2>Khởi tạo dự án mới</h2>
-            <p>Nhập thông tin cơ bản để bắt đầu phân chia công việc</p>
+        <Modal label="Khởi tạo dự án mới" onClose={() => setShowCreateModal(false)}>
+          <h2>Khởi tạo dự án mới</h2>
+          <p>Nhập thông tin cơ bản để bắt đầu phân chia công việc</p>
 
-            {createError && (
-              <div className="alert-error">
-                <ErrorOutlineOutlinedIcon fontSize="small" />
-                <span>{createError}</span>
-              </div>
-            )}
+          {createError && (
+            <div className="alert-error">
+              <ErrorOutlineOutlinedIcon fontSize="small" />
+              <span>{createError}</span>
+            </div>
+          )}
 
-            <form onSubmit={handleCreateProject}>
-              <div className="form-group">
-                <label>Tên dự án *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Ví dụ: Nâng cấp Cổng thông tin Khách hàng"
-                  value={newProject.name}
-                  onChange={(e) => setNewProject({ ...newProject, name: e.target.value })}
-                />
-              </div>
+          <form onSubmit={handleCreateProject}>
+            <div className="form-group">
+              <label>Tên dự án *</label>
+              <input
+                type="text"
+                required
+                data-autofocus
+                placeholder="Ví dụ: Nâng cấp Cổng thông tin Khách hàng"
+                value={newProject.name}
+                onChange={(e) => setNewProject({ ...newProject, name: e.target.value })}
+              />
+            </div>
 
-              <div className="form-group">
-                <label>Mã dự án *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Ví dụ: PRJ, PORTAL, CRM"
-                  value={newProject.code}
-                  onChange={(e) => setNewProject({ ...newProject, code: e.target.value.toUpperCase() })}
-                />
-                <small>Mã này dùng để tự động đánh số công việc (vd: PRJ-1, PRJ-2)</small>
-              </div>
+            <div className="form-group">
+              <label>Mã dự án *</label>
+              <input
+                type="text"
+                required
+                placeholder="Ví dụ: PRJ, PORTAL, CRM"
+                value={newProject.code}
+                onChange={(e) => setNewProject({ ...newProject, code: e.target.value.toUpperCase() })}
+              />
+              <small>Mã này dùng để tự động đánh số công việc (vd: PRJ-1, PRJ-2)</small>
+            </div>
 
-              <div className="form-group">
-                <label>Mô tả mục tiêu</label>
-                <textarea
-                  rows={3}
-                  placeholder="Mô tả phạm vi và mục tiêu chính của dự án..."
-                  value={newProject.description}
-                  onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
-                />
-              </div>
+            <div className="form-group">
+              <label>Mô tả mục tiêu</label>
+              <textarea
+                rows={3}
+                placeholder="Mô tả phạm vi và mục tiêu chính của dự án..."
+                value={newProject.description}
+                onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
+              />
+            </div>
 
-              <div className="modal-actions">
-                <button type="button" onClick={() => setShowCreateModal(false)} className="btn-secondary">
-                  Hủy
-                </button>
-                <button type="submit" className="btn-primary">
-                  Tạo dự án
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="modal-actions">
+              <button type="button" onClick={() => setShowCreateModal(false)} className="btn-secondary">
+                Hủy
+              </button>
+              <button type="submit" className="btn-primary">
+                Tạo dự án
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );
