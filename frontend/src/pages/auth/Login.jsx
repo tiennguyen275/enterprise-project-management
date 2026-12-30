@@ -1,16 +1,12 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
+import AuthShowcase from '../../components/auth/AuthShowcase';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import BoltOutlinedIcon from '@mui/icons-material/BoltOutlined';
-import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
-import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
 import ForgotPasswordModal from '../../components/auth/ForgotPasswordModal';
 
 export default function Login() {
@@ -73,87 +69,16 @@ export default function Login() {
 
   return (
     <div className="auth-split-wrapper">
-      <div className="auth-hero-panel">
-        <div className="hero-brand">
-          <div className="brand-icon-box">
-            <AccountTreeOutlinedIcon fontSize="medium" />
-          </div>
-          <div>
-            <div className="brand-title">EPMS Enterprise</div>
-            <div className="brand-subtitle">Project Management System</div>
-          </div>
-        </div>
-
-        <div className="hero-content">
-          <div className="hero-pill">
-            <ShieldOutlinedIcon style={{ fontSize: 14 }} />
-            <span>PHIÊN BẢN DOANH NGHIỆP 2026</span>
-          </div>
-
-          <h1>
-            Nền Tảng Điều Phối Dự Án <br />
-            <span className="highlight-gradient">Thông Minh & Chuẩn Mực</span>
-          </h1>
-
-          <p className="hero-description">
-            Tối ưu hóa nguồn lực, tự động xác định đường găng CPM, cộng tác thời gian thực
-            qua SignalR và cố vấn tiến độ cùng Trợ lý AI Gemini.
-          </p>
-
-          <div className="hero-features-list">
-            <div className="feature-item">
-              <div className="feature-icon-wrapper">
-                <AccountTreeOutlinedIcon fontSize="small" />
-              </div>
-              <div className="feature-text">
-                <h4>Đường Găng CPM & Biểu Đồ Gantt</h4>
-                <p>Thuật toán 2 lượt Forward/Backward tự động tìm công việc găng có Total Float bằng 0.</p>
-              </div>
-            </div>
-
-            <div className="feature-item">
-              <div className="feature-icon-wrapper">
-                <BoltOutlinedIcon fontSize="small" />
-              </div>
-              <div className="feature-text">
-                <h4>Đồng Bộ Kanban Thời Gian Thực</h4>
-                <p>Cập nhật tức thì không gián đoạn qua SignalR WebSocket khi kéo thả công việc.</p>
-              </div>
-            </div>
-
-            <div className="feature-item">
-              <div className="feature-icon-wrapper">
-                <AutoAwesomeOutlinedIcon fontSize="small" />
-              </div>
-              <div className="feature-text">
-                <h4>Trợ Lý AI Phân Tích Ngữ Cảnh</h4>
-                <p>Đọc trực tiếp số liệu dự án thực tế để cảnh báo điểm nghẽn và đề xuất phân công.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="hero-footer">
-          <div className="badge-check">
-            <CheckCircleOutlineOutlinedIcon style={{ fontSize: 16, color: '#22c55e' }} />
-            <span>Clean Architecture .NET 10</span>
-          </div>
-          <div className="badge-check">
-            <CheckCircleOutlineOutlinedIcon style={{ fontSize: 16, color: '#22c55e' }} />
-            <span>React 19 SPA</span>
-          </div>
-          <div className="badge-check">
-            <CheckCircleOutlineOutlinedIcon style={{ fontSize: 16, color: '#22c55e' }} />
-            <span>Bảo mật JWT</span>
-          </div>
-        </div>
-      </div>
+      <AuthShowcase
+        title="Biết việc nào không được trễ"
+        description="Giao việc trên bảng Kanban, hệ thống tự tính đường găng và báo ngay khi dự án có nguy cơ chậm."
+      />
 
       <div className="auth-form-panel">
         <div className="auth-card-inner">
           <div className="auth-form-header">
-            <h2>Chào Mừng Trở Lại</h2>
-            <p>Đăng nhập vào không gian làm việc của bạn</p>
+            <h2>Đăng nhập</h2>
+            <p>Dùng email công vụ để vào các dự án của bạn.</p>
           </div>
 
           {error && (
@@ -225,12 +150,12 @@ export default function Login() {
             </div>
 
             <button type="submit" className="btn-submit" disabled={loading}>
-              {loading ? 'Đang xác thực...' : 'Đăng Nhập'}
+              {loading ? 'Đang xác thực...' : 'Đăng nhập'}
             </button>
           </form>
 
           <div className="auth-divider">
-            <span>HOẶC TIẾP TỤC VỚI</span>
+            <span>Hoặc tiếp tục với</span>
           </div>
 
           <button

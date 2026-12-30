@@ -14,7 +14,10 @@
 2. **Intentional Color & Semantic Accents (`colorize` & `bolder`):**
    - Không dùng các dải gradient tím/hồng chung chung của AI.
    - Sử dụng hệ màu **Enterprise Royal Blue (`#2563eb`)** kết hợp nền **Cool Alabaster (`#f8fafc`)** và bề mặt thẻ **Pure White (`#ffffff`)**.
-   - Mỗi thẻ công việc (Task Card), thẻ KPI hoặc cảnh báo phải có **dải nhấn ngữ nghĩa (Semantic Left Accent Border 3px–4px)** biểu thị mức độ ưu tiên hoặc trạng thái sức khỏe.
+   - **Không dùng dải màu ở cạnh** thẻ, hàng bảng hoặc khung cảnh báo. Mức ưu tiên và trạng thái thể hiện bằng nhãn có chữ (ví dụ "Khẩn cấp", "Quá hạn"); việc thuộc đường găng có nền đỏ nhạt và nhãn "Đường găng".
+   - Các chỉ số KPI gộp thành **một dải số liền nhau** (`stat-strip`, `stat-cell` trong `_mixins.scss`), không kèm ô biểu tượng. Chỉ tô màu con số cần chú ý, ví dụ quá hạn.
+   - Không dùng gradient, kính mờ (`backdrop-filter`) hoặc quầng sáng màu để trang trí. Chức năng AI dùng cùng màu `$primary` như các nút khác.
+   - Nhãn và tiêu đề viết hoa kiểu câu tiếng Việt ("Thêm công việc"), không Viết Hoa Mọi Chữ và không chèn bản dịch tiếng Anh trong ngoặc.
 
 3. **Tactile Micro-Interactions (`delight` & `animate`):**
    - Mọi tương tác (hover thẻ dự án, kéo thả Kanban, bấm nút, chuyển tab) sử dụng đường cong vật lý mượt mà: `cubic-bezier(0.22, 1, 0.36, 1)`.
@@ -49,7 +52,7 @@
 
 | Cấp độ | Kích thước | Độ đậm | Khoảng cách chữ | Ứng dụng |
 | :--- | :--- | :--- | :--- | :--- |
-| **Display / H1** | `1.75rem` (28px) | `800` | `-0.025em` | Tiêu đề trang lớn (Không Gian Làm Việc, My Tasks) |
+| **Display / H1** | `1.75rem` (28px) | `800` | `-0.025em` | Tiêu đề trang lớn (Không gian làm việc, Không gian cá nhân) |
 | **Title / H2** | `1.375rem` (22px) | `800` | `-0.02em` | Tên dự án ở Header, tiêu đề Modal |
 | **Section / H3** | `1.125rem` (18px) | `700` | `-0.01em` | Tiêu đề thẻ dự án, tiêu đề khối Analytics |
 | **Card Title / H4** | `0.9375rem` (15px) | `700` | `0` | Tên công việc trên thẻ Kanban |
@@ -80,7 +83,7 @@ frontend/src/assets/styles/
 ├── _components.scss     # Buttons, Inputs, Badges, Modals, Empty/Loading states
 ├── _auth.scss           # Trang Đăng nhập & Đăng ký
 ├── _dashboard.scss      # Navbar toàn cục & Không gian danh sách dự án
-├── _kanban.scss         # Bảng Kanban kéo thả, Priority left-stripe cards
+├── _kanban.scss         # Bảng Kanban kéo thả, thẻ công việc và nhãn ưu tiên
 ├── _meeting_notes.scss  # Biên bản cuộc họp & Action items
 ├── _analytics.scss      # Thống kê KPI & Phân bổ tải thành viên
 ├── _discussion.scss     # Modal chi tiết công việc & Luồng bình luận
@@ -96,7 +99,7 @@ Trước khi hoàn thành bất kỳ tính năng Frontend nào, AI Agent bắt b
 
 - [ ] **Contrast Check:** Tiêu đề và số liệu có sử dụng `#0f172a` rõ nét trên nền sáng không?
 - [ ] **Visual Hierarchy:** Nhìn vào màn hình trong 2 giây đầu tiên có phân biệt được ngay vùng thông tin chính (KPI / Kanban) và hành động chính (Primary CTA) không?
-- [ ] **Semantic Accents:** Các thẻ công việc có dải màu phân biệt mức độ ưu tiên (Thấp / Trung bình / Cao / Khẩn cấp) chưa?
+- [ ] **Semantic Accents:** Mức ưu tiên và trạng thái có nhãn chữ rõ ràng, không chỉ dựa vào màu, và không có dải màu ở cạnh thẻ chưa?
 - [ ] **Overflow Hardening:** Nếu tên dự án hoặc tiêu đề công việc dài 120 ký tự, bố cục có bị vỡ hay đã có `line-clamp`?
 - [ ] **Interactive Polish:** Các nút bấm, thẻ card và ô nhập liệu đã có hiệu ứng `:hover` và `:focus-visible` mượt mà chưa?
 - [ ] **Zero-State Readiness:** Khi danh sách rỗng, giao diện có hiển thị khung Empty State thân thiện kèm hướng dẫn không?

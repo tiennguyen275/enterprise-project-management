@@ -20,10 +20,10 @@ export default function ProjectChatTab({
     <div className="project-chat-wrapper">
       <div className="chat-header">
         <div className="chat-header-title">
-          <ForumOutlinedIcon style={{ color: '#4f46e5' }} />
+          <ForumOutlinedIcon style={{ color: '#2563eb' }} />
           <div>
-            <h3>Phòng Trao Đổi Dự Án & Trợ Lý AI Gemini</h3>
-            <p>Trò chuyện thời gian thực qua SignalR và trao đổi thông minh cùng trợ lý AI</p>
+            <h3>Phòng trao đổi dự án & trợ lý AI Gemini</h3>
+            <p>Tin nhắn hiện ngay với cả nhóm. Gõ @ai để hỏi trợ lý.</p>
           </div>
         </div>
         <div className="realtime-status-pill">
@@ -39,7 +39,6 @@ export default function ProjectChatTab({
           className="quick-pill"
           onClick={() => onSendMessage(null, true, '@ai Tóm tắt tiến độ hiện tại và các điểm nghẽn chính')}
         >
-          <AutoAwesomeOutlinedIcon style={{ fontSize: 13 }} />
           <span>@ai Tóm tắt tiến độ</span>
         </button>
         <button
@@ -47,7 +46,6 @@ export default function ProjectChatTab({
           className="quick-pill"
           onClick={() => onSendMessage(null, true, '@ai Rủi ro lớn nhất và giải pháp khắc phục là gì?')}
         >
-          <AutoAwesomeOutlinedIcon style={{ fontSize: 13 }} />
           <span>@ai Phân tích rủi ro</span>
         </button>
         <button
@@ -55,7 +53,6 @@ export default function ProjectChatTab({
           className="quick-pill"
           onClick={() => onSendMessage(null, true, '@ai Đề xuất phân công và giải pháp tăng tốc dự án')}
         >
-          <AutoAwesomeOutlinedIcon style={{ fontSize: 13 }} />
           <span>@ai Gợi ý tăng tốc</span>
         </button>
       </div>

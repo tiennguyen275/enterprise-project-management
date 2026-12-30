@@ -277,7 +277,7 @@ Nghiệp vụ quản lý biên bản cuộc họp và hạng mục hành động
 - Entity `MeetingNote.cs` kế thừa `BaseEntity` (có Soft Delete tự động).
 - `MeetingNoteService.cs` cung cấp CRUD độc lập qua `IMeetingNoteService`.
 - `MeetingNotesController.cs` bảo vệ toàn diện với `[Authorize]`.
-- Frontend tích hợp thành một Tab độc lập `Biên Bản Cuộc Họp` trên màn hình dự án.
+- Frontend tích hợp thành một Tab độc lập `Biên bản cuộc họp` trên màn hình dự án.
 
 
 ---
@@ -374,8 +374,7 @@ frontend/src/assets/styles/
 1. **Tài liệu hóa biến thiết kế (`DESIGN.md`):** Quy định thống nhất bảng màu Slate/Blue, cỡ chữ, khoảng cách lề (`8px grid`) và bán kính bo góc trong `_variables.scss`.
 2. **Kiểu chữ & Số liệu thống kê:** Sử dụng màu chữ đậm `#0f172a` cho toàn bộ tiêu đề và số liệu, kết hợp `font-variant-numeric: tabular-nums` giúp các con số phần trăm và thống kê thẳng hàng.
 3. **Phân biệt màu sắc theo mức độ ưu tiên:**
-   - Mỗi thẻ dự án (`.project-card`) có viền màu xanh phía trên (`border-top: 3.5px solid #2563eb`).
-   - Mỗi thẻ công việc trên bảng Kanban (`.kanban-task-card`) và danh sách cá nhân (`.my-task-row`) có **viền trái đổi màu theo độ ưu tiên (`priority-border-1..4`)** (*Thấp*, *Trung bình*, *Cao*, *Khẩn cấp*).
+   - Thẻ trên bảng Kanban và danh sách cá nhân có nhãn ưu tiên ghi rõ chữ (*Thấp*, *Trung bình*, *Cao*, *Khẩn cấp*) kèm màu, để người khó phân biệt màu vẫn đọc được.
 4. **Chống tràn chữ và vỡ khung:** Áp dụng `-webkit-line-clamp` và `line-clamp` cho các tiêu đề, mô tả dài và thiết kế trạng thái trống (Empty States) cho tất cả các tab.
 
 ---
@@ -418,7 +417,7 @@ frontend/src/assets/styles/
 ### 20.1. Thiết kế theo Clean Architecture
 - `IAiTextGenerator` (tầng Application) là cổng giao tiếp với mô hình ngôn ngữ; `GeminiTextGenerator` (tầng Infrastructure) gọi Gemini API qua `HttpClient`. Đổi nhà cung cấp AI chỉ cần viết lớp mới cài `IAiTextGenerator`, không sửa nghiệp vụ.
 - `AiAssistantService` tự dựng prompt từ dữ liệu thật của dự án (số liệu tiến độ, công việc quá hạn, điểm sức khỏe R/A/G từ `StatusReportService`), không để AI tự bịa số liệu.
-- Lỗi từ dịch vụ AI được gói thành `AiUnavailableException`, Controller trả về `503` kèm thông báo tiếng Việt thay vì làm sập request.
+- Khi chưa có khóa API hoặc dịch vụ AI lỗi, `GeminiTextGenerator` trả về nội dung mẫu soạn sẵn thay vì làm hỏng request. Nhận xét dự án và trả lời trong phòng trao đổi có nhãn `(Chế độ AI Heuristic Nội bộ)`; mô tả công việc và gợi ý việc con chưa có nhãn.
 
 ### 20.2. Bốn chức năng
 | Endpoint | Chức năng | Cần khóa API |
@@ -484,8 +483,8 @@ Mô hình mặc định là `gemini-2.5-flash`, đổi qua mục `Gemini:Model`.
 
 ### 22.3. Trực Quan Hóa Biểu Đồ Gantt (Interactive Gantt Chart)
 - Giao diện cung cấp bảng phân tích chi tiết: Thời lượng ($D$), $ES$, $EF$, $LS$, $LF$, Độ trôi ($Float$) và phân loại trực quan:
-  - Thẻ găng hiển thị viền đỏ nổi bật (Critical Gradient) với độ trôi 0 ngày.
-  - Thẻ dự trữ hiển thị thanh màu xanh tím kèm chỉ số ngày có thể trì hoãn an toàn.
+  - Việc găng có nền đỏ nhạt, thanh tiến độ đỏ và nhãn "Đường găng", độ trôi 0 ngày.
+  - Thẻ dự trữ hiển thị thanh màu xanh dương kèm chỉ số ngày có thể trì hoãn an toàn.
 - Cho phép người dùng trực tiếp thêm/xóa các liên kết Finish-to-Start và cập nhật lại toàn bộ ma trận tiến độ ngay tức thì.
 
 
@@ -508,7 +507,7 @@ Mô hình mặc định là `gemini-2.5-flash`, đổi qua mục `Gemini:Model`.
 
 ### 23.3. Tìm Kiếm Toàn Cục (`Ctrl + K`) & Tiếng Việt Không Dấu
 - `SearchController` (`GET /api/search?q=...`) và `GlobalSearchService` chuẩn hóa chuỗi Unicode (`FormD` + chuyển `đ -> d`) để tìm kiếm không dấu trên 3 nhóm (**Dự án, Công việc, Nhân sự**) đồng thời tuân thủ phân quyền RBAC.
-- Frontend cung cấp **Header 3 cột Glassmorphism** với thanh Spotlight Search trung tâm, điều hướng bàn phím (`↑ ↓ Enter Esc`), lịch sử tìm kiếm gần đây và mở thẳng chi tiết công việc qua `?taskId=`.
+- Frontend cung cấp **Header 3 cột** với thanh Spotlight Search trung tâm, điều hướng bàn phím (`↑ ↓ Enter Esc`), lịch sử tìm kiếm gần đây và mở thẳng chi tiết công việc qua `?taskId=`.
 
 ### 23.4. Chuông Thông Báo Realtime (SignalR) & Nhật Ký Hoạt Động (Audit Log)
 - **Realtime Notification Center**: Bảng `UserNotifications`, `NotificationsController` và `NotificationService` đẩy sự kiện `ReceiveUserNotification` trực tiếp tới nhóm SignalR cá nhân `user-{userId}` trong `ProjectHub` khi có giao việc, bình luận mới hoặc lời mời tham gia dự án.

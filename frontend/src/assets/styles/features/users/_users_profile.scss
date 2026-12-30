@@ -1,4 +1,5 @@
 @use '../../base/variables' as *;
+@use '../../base/mixins' as *;
 
 .epms-avatar {
   display: inline-flex;
@@ -12,6 +13,11 @@
   letter-spacing: -0.02em;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
   user-select: none;
+
+  .epms-avatar-initials {
+    color: #ffffff !important;
+    font-size: inherit !important;
+  }
 
   img {
     width: 100%;
@@ -48,7 +54,6 @@
     width: 96px;
     height: 96px;
     font-size: 2rem;
-    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.22);
   }
 }
 
@@ -98,71 +103,23 @@
 }
 
 .users-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
-  margin-bottom: 1.75rem;
-
-  @media (max-width: 900px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (max-width: 500px) {
-    grid-template-columns: 1fr;
-  }
+  @include stat-strip;
+  margin-bottom: 2rem;
 
   .user-kpi-card {
-    background: #ffffff;
-    border: 1px solid $border-color;
-    border-radius: $radius-lg;
-    padding: 1.25rem 1.5rem;
-    box-shadow: $shadow-xs;
-    display: flex;
-    align-items: center;
-    gap: 1.125rem;
-    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-    }
-
-    &.kpi-total { border-top: 3.5px solid #0284c7; }
-    &.kpi-admin { border-top: 3.5px solid #8b5cf6; }
-    &.kpi-active { border-top: 3.5px solid #10b981; }
-    &.kpi-tasks { border-top: 3.5px solid #6366f1; }
-
-    .kpi-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: $radius-md;
-      flex-shrink: 0;
-
-      &.icon-blue { background: #e0f2fe; color: #0284c7; }
-      &.icon-purple { background: #f5f3ff; color: #8b5cf6; }
-      &.icon-green { background: #ecfdf5; color: #10b981; }
-      &.icon-indigo { background: #eef2ff; color: #6366f1; }
-    }
+    @include stat-cell;
 
     .kpi-info {
       display: flex;
       flex-direction: column;
 
       .kpi-label {
-        font-size: 0.8125rem;
-        font-weight: 600;
-        color: $text-muted;
+        @include stat-label;
       }
 
       .kpi-value {
-        font-size: 1.625rem;
-        font-weight: 800;
-        color: #0f172a;
-        line-height: 1.2;
-        font-variant-numeric: tabular-nums;
+        @include stat-number;
+
       }
     }
   }
@@ -267,7 +224,6 @@
 .user-directory-card {
   background: #ffffff;
   border: 1px solid $border-color;
-  border-top: 3.5px solid #2563eb;
   border-radius: $radius-lg;
   padding: 1.25rem;
   box-shadow: $shadow-xs;
@@ -282,11 +238,9 @@
   }
 
   &.is-admin {
-    border-top-color: #7c3aed;
   }
 
   &.is-inactive {
-    border-top-color: #94a3b8;
     opacity: 0.8;
   }
 
@@ -429,9 +383,9 @@
   border-radius: $radius-full;
 
   &.pill-admin {
-    background: #f5f3ff;
-    color: #6d28d9;
-    border: 1px solid #ddd6fe;
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
   }
 
   &.pill-user {
@@ -467,7 +421,6 @@
 .profile-preview-card {
   background: #ffffff;
   border: 1px solid $border-color;
-  border-top: 3.5px solid #4f46e5;
   border-radius: $radius-lg;
   padding: 2rem 1.5rem;
   box-shadow: $shadow-xs;
@@ -530,7 +483,6 @@
 .profile-form-card {
   background: #ffffff;
   border: 1px solid $border-color;
-  border-top: 3.5px solid #2563eb;
   border-radius: $radius-lg;
   padding: 1.75rem;
   box-shadow: $shadow-xs;

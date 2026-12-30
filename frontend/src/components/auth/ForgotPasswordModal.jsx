@@ -102,9 +102,9 @@ export default function ForgotPasswordModal({ isOpen, onClose }) {
             {step === 3 && <CheckCircleOutlineOutlinedIcon fontSize="medium" />}
           </div>
           <h3>
-            {step === 1 && 'Khôi Phục Mật Khẩu'}
-            {step === 2 && 'Xác Thực Mã OTP'}
-            {step === 3 && 'Đặt Mật Khẩu Mới'}
+            {step === 1 && 'Khôi phục mật khẩu'}
+            {step === 2 && 'Xác thực mã OTP'}
+            {step === 3 && 'Đặt mật khẩu mới'}
           </h3>
           <p>
             {step === 1 && 'Nhập email tài khoản để nhận mã OTP xác thực 6 số.'}
@@ -147,7 +147,7 @@ export default function ForgotPasswordModal({ isOpen, onClose }) {
               />
             </div>
             <button type="submit" className="btn-submit" disabled={loading || !email.trim()}>
-              {loading ? 'Đang gửi mã...' : 'Gửi Mã Xác Thực'}
+              {loading ? 'Đang gửi mã...' : 'Gửi mã xác thực'}
             </button>
           </form>
         )}
@@ -168,13 +168,13 @@ export default function ForgotPasswordModal({ isOpen, onClose }) {
               />
             </div>
             <button type="submit" className="btn-submit" disabled={loading || otp.length < 6}>
-              {loading ? 'Đang xác thực...' : 'Xác Nhận Mã'}
+              {loading ? 'Đang xác thực...' : 'Xác nhận mã'}
             </button>
             <div style={{ textAlign: 'center', marginTop: '0.5rem' }}>
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                style={{ background: 'none', border: 'none', color: '#4f46e5', fontSize: '0.8rem', cursor: 'pointer', fontWeight: 600 }}
+                style={{ background: 'none', border: 'none', color: '#2563eb', fontSize: '0.8rem', cursor: 'pointer', fontWeight: 600 }}
               >
                 Nhập lại email khác
               </button>
@@ -208,7 +208,7 @@ export default function ForgotPasswordModal({ isOpen, onClose }) {
               />
             </div>
             <button type="submit" className="btn-submit" disabled={loading || !newPassword || !confirmPassword}>
-              {loading ? 'Đang cập nhật...' : 'Đổi Mật Khẩu'}
+              {loading ? 'Đang cập nhật...' : 'Đổi mật khẩu'}
             </button>
           </form>
         )}

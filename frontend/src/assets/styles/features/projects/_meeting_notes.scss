@@ -105,19 +105,18 @@
         background: #f8fafc;
         border-radius: $radius-sm;
         padding: 0.75rem 1rem;
-        border-left: 3px solid $primary;
 
         strong {
           display: block;
           font-size: 0.75rem;
           font-weight: 700;
-          text-transform: uppercase;
           color: $primary;
           margin-bottom: 0.35rem;
           letter-spacing: 0.05em;
         }
 
         p {
+          white-space: pre-line;
           font-size: 0.8125rem;
           color: $text-body;
           line-height: 1.5;

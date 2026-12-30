@@ -1,8 +1,8 @@
 const STATUS_LABELS = {
-  1: 'Cần làm (Todo)',
-  2: 'Đang làm (In Progress)',
-  3: 'Chờ duyệt (In Review)',
-  4: 'Hoàn thành (Done)',
+  1: 'Cần làm',
+  2: 'Đang làm',
+  3: 'Chờ duyệt',
+  4: 'Hoàn thành',
 };
 
 const PRIORITY_LABELS = {
@@ -74,7 +74,7 @@ export function exportScheduleToExcelCsv(project, scheduleData) {
     'EF',
     'LS',
     'LF',
-    'Độ trôi (Float)',
+    'Độ trôi',
     'Đường găng (CPM)',
   ];
   const rows = items.map((item) => [
@@ -127,7 +127,7 @@ export function printExecutiveReport(project, tasks = [], healthOverview = null)
 <html lang="vi">
 <head>
   <meta charset="utf-8" />
-  <title>Báo cáo Dự án - ${escapeHtml(project?.name)}</title>
+  <title>Báo cáo dự án - ${escapeHtml(project?.name)}</title>
   <style>
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; padding: 32px; }
     h1 { margin: 0 0 6px; font-size: 22px; }
@@ -143,7 +143,7 @@ export function printExecutiveReport(project, tasks = [], healthOverview = null)
   </style>
 </head>
 <body>
-  <h1>Báo cáo Tổng hợp Dự án: ${escapeHtml(project?.name)} (${escapeHtml(project?.code)})</h1>
+  <h1>Báo cáo tổng hợp dự án: ${escapeHtml(project?.name)} (${escapeHtml(project?.code)})</h1>
   <div class="meta">Xuất ngày: ${new Date().toLocaleDateString('vi-VN')} · ${escapeHtml(project?.description || '')}</div>
   <div class="kpi-row">
     <div class="kpi"><span>Tổng công việc</span><strong>${total}</strong></div>

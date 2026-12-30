@@ -1,7 +1,4 @@
 import React from 'react';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined';
-import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
@@ -16,44 +13,24 @@ export default function CpmGanttTab({
     <div className="gantt-cpm-layout">
       <div className="cpm-summary-grid">
         <div className="cpm-stat-card card-duration">
-          <div className="card-top-header">
-            <span className="stat-title">Tổng Thời Lượng Dự Án</span>
-            <div className="stat-icon-badge badge-duration">
-              <AccessTimeIcon fontSize="small" />
-            </div>
-          </div>
+          <span className="stat-title">Tổng thời lượng dự án</span>
           <strong className="stat-val duration-text">{scheduleData?.totalProjectDays || 0} ngày</strong>
           <span className="stat-hint">Tính từ ngày bắt đầu dự án</span>
         </div>
         <div className="cpm-stat-card card-projected">
-          <div className="card-top-header">
-            <span className="stat-title">Ngày Hoàn Thành Dự Kiến</span>
-            <div className="stat-icon-badge badge-projected">
-              <CalendarTodayOutlinedIcon fontSize="small" />
-            </div>
-          </div>
+          <span className="stat-title">Ngày hoàn thành dự kiến</span>
           <strong className="stat-val projected-text">
             {scheduleData?.projectedEndDate ? new Date(scheduleData.projectedEndDate).toLocaleDateString('vi-VN') : '---'}
           </strong>
           <span className="stat-hint">Thời điểm cán đích theo đường găng</span>
         </div>
         <div className="cpm-stat-card card-critical">
-          <div className="card-top-header">
-            <span className="stat-title">Công Việc Thuộc Đường Găng</span>
-            <div className="stat-icon-badge badge-critical-accent">
-              <WarningAmberOutlinedIcon fontSize="small" />
-            </div>
-          </div>
-          <strong className="stat-val critical-text">{scheduleData?.criticalTasksCount || 0} việc</strong>
-          <span className="stat-hint">Độ trôi (Total Float) = 0 ngày</span>
+          <span className="stat-title">Công việc thuộc đường găng</span>
+          <strong className={`stat-val ${scheduleData?.criticalTasksCount > 0 ? 'critical-text' : ''}`}>{scheduleData?.criticalTasksCount || 0} việc</strong>
+          <span className="stat-hint">Độ trôi = 0 ngày</span>
         </div>
         <div className="cpm-stat-card card-deps">
-          <div className="card-top-header">
-            <span className="stat-title">Số Lượng Ràng Buộc (FS)</span>
-            <div className="stat-icon-badge badge-deps">
-              <AccountTreeOutlinedIcon fontSize="small" />
-            </div>
-          </div>
+          <span className="stat-title">Số lượng ràng buộc (FS)</span>
           <strong className="stat-val deps-text">{scheduleData?.dependencies?.length || 0} liên kết</strong>
           <span className="stat-hint">Quan hệ hoàn thành - bắt đầu</span>
         </div>
@@ -63,11 +40,11 @@ export default function CpmGanttTab({
         <div className="toolbar-info">
           <span className="legend-label">Chú giải:</span>
           <span className="critical-legend">Đường găng (Bắt buộc đúng hạn)</span>
-          <span className="float-legend">Có thời gian dự trữ (Slack)</span>
+          <span className="float-legend">Có thời gian dự trữ</span>
         </div>
         <button type="button" className="btn-add-dep" onClick={onOpenDependencyModal}>
           <AddIcon fontSize="small" />
-          <span>Thêm Ràng Buộc (Finish-to-Start)</span>
+          <span>Thêm ràng buộc</span>
         </button>
       </div>
 
@@ -80,9 +57,9 @@ export default function CpmGanttTab({
               <th className="col-center">Thời lượng</th>
               <th className="col-center">ES / EF</th>
               <th className="col-center">LS / LF</th>
-              <th className="col-center">Độ trôi (Float)</th>
+              <th className="col-center">Độ trôi</th>
               <th className="col-center">Phân loại</th>
-              <th>Biểu đồ tiến độ (Gantt CPM Timeline)</th>
+              <th>Biểu đồ tiến độ</th>
             </tr>
           </thead>
           <tbody>
@@ -155,7 +132,7 @@ export default function CpmGanttTab({
       <div className="dependencies-card">
         <div className="deps-card-header">
           <div>
-            <h4>Danh Sách Ràng Buộc Thứ Tự Thực Hiện (Precedence Relationships)</h4>
+            <h4>Danh sách ràng buộc thứ tự thực hiện</h4>
             <p>Mô hình quan hệ Finish-to-Start (FS): Công việc sau chỉ được bắt đầu sau khi công việc trước đã hoàn tất.</p>
           </div>
           {scheduleData?.dependencies?.length > 0 && (

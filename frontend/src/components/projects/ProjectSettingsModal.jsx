@@ -58,7 +58,7 @@ export default function ProjectSettingsModal({
       <div className="modal-card project-settings-modal">
         <div className="settings-modal-header">
           <div>
-            <h2>Cài Đặt Dự Án ({project.code})</h2>
+            <h2>Cài đặt dự án ({project.code})</h2>
             <p>Cập nhật thông tin chung, trạng thái vận hành hoặc xóa dự án</p>
           </div>
           <button type="button" className="btn-close-icon" onClick={onClose}>
@@ -97,11 +97,11 @@ export default function ProjectSettingsModal({
           <div className="form-group">
             <label>Trạng thái dự án</label>
             <select value={status} onChange={(e) => setStatus(parseInt(e.target.value, 10))}>
-              <option value={1}>Đang lập kế hoạch (Planning)</option>
-              <option value={2}>Đang hoạt động (Active)</option>
-              <option value={3}>Tạm dừng (On Hold)</option>
-              <option value={4}>Đã hoàn thành (Completed)</option>
-              <option value={5}>Lưu trữ (Archived)</option>
+              <option value={1}>Đang lập kế hoạch</option>
+              <option value={2}>Đang hoạt động</option>
+              <option value={3}>Tạm dừng</option>
+              <option value={4}>Đã hoàn thành</option>
+              <option value={5}>Lưu trữ</option>
             </select>
           </div>
 

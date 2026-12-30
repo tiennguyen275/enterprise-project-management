@@ -14,7 +14,7 @@ Hệ thống Quản lý, Điều phối Dự án & Cộng tác Doanh nghiệp th
   - Quản lý danh sách nhân sự, cấp/hạ quyền Admin, khóa/mở tài khoản.
   - Tự cập nhật họ tên, tải ảnh đại diện (tự nén 200×200px), chọn bộ avatar doanh nghiệp hoặc dán URL; hiển thị đồng bộ trên Navbar, cụm Avatar xếp chồng ở Dashboard, thẻ Kanban, dropdown chọn người thực hiện (`AssigneeSelect`), bình luận và Audit Log.
 - **Tìm kiếm Toàn cục (`Ctrl + K`) & Tiếng Việt không dấu**:
-  - Header 3 cột Glassmorphism với thanh Spotlight Search trung tâm, hỗ trợ tìm không dấu (`dien may lanh`, `gia bao`), lọc theo 3 nhóm (**Dự án, Công việc, Nhân sự**), điều hướng bàn phím (`↑ ↓ Enter Esc`) và mở thẳng chi tiết công việc.
+  - Header 3 cột với thanh Spotlight Search trung tâm, hỗ trợ tìm không dấu (`dien may lanh`, `gia bao`), lọc theo 3 nhóm (**Dự án, Công việc, Nhân sự**), điều hướng bàn phím (`↑ ↓ Enter Esc`) và mở thẳng chi tiết công việc.
 - **Không gian Dự án 6 phân hệ**:
   1. **Bảng Kanban kéo thả** & **Modal Chi tiết Công việc 2 cột ngang** (Subtasks/WBS, Time Tracking, Bình luận, AI gợi ý người nhận việc & việc con).
   2. **Tiến độ & Đường găng (CPM Gantt)**: Thuật toán 2 lượt Forward/Backward Pass, phát hiện chu trình (DFS Cycle Detection) và biểu đồ Gantt trực quan.

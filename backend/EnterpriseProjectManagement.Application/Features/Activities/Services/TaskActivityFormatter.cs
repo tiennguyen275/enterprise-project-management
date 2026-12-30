@@ -65,10 +65,10 @@ public static class TaskActivityFormatter
 
     private static string FormatStatus(ProjectTaskStatus status) => status switch
     {
-        ProjectTaskStatus.Todo => "Cần làm (Todo)",
-        ProjectTaskStatus.InProgress => "Đang làm (In Progress)",
-        ProjectTaskStatus.InReview => "Chờ duyệt (In Review)",
-        ProjectTaskStatus.Done => "Hoàn thành (Done)",
+        ProjectTaskStatus.Todo => "Cần làm",
+        ProjectTaskStatus.InProgress => "Đang làm",
+        ProjectTaskStatus.InReview => "Chờ duyệt",
+        ProjectTaskStatus.Done => "Hoàn thành",
         _ => status.ToString()
     };
 

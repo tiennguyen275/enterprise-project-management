@@ -805,8 +805,8 @@
           }
 
           &.tone-indigo {
-            background: #e0e7ff;
-            color: #4338ca;
+            background: #dbeafe;
+            color: #1d4ed8;
           }
 
           &.tone-amber {
@@ -1300,33 +1300,31 @@
   gap: 0.35rem;
   padding: 0.36rem 0.72rem;
   border-radius: 8px;
-  border: 1px solid #d8b4fe;
-  background: linear-gradient(135deg, #faf5ff 0%, #eef2ff 100%);
-  color: #6d28d9;
+  border: 1px solid #bfdbfe;
+  background: #ffffff;
+  color: #2563eb;
   font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  box-shadow: 0 1px 2px rgba(109, 40, 217, 0.08);
   transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
 
   svg {
-    color: #7c3aed;
+    color: #2563eb;
     flex-shrink: 0;
   }
 
   &:hover:not(:disabled) {
-    background: linear-gradient(135deg, #f3e8ff 0%, #e0e7ff 100%);
-    border-color: #c084fc;
-    color: #5b21b6;
-    box-shadow: 0 4px 12px -2px rgba(124, 58, 237, 0.22);
+    background: $primary-light;
+    border-color: $primary;
+    color: #1d4ed8;
     transform: translateY(-1px);
   }
 
   &:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
   }
 
   &:disabled {

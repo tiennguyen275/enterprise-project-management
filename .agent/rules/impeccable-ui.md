@@ -12,8 +12,8 @@ Khi thiết kế, chỉnh sửa hoặc tạo mới bất kỳ mã nguồn nào t
    - Sử dụng `letter-spacing: -0.02em` cho tiêu đề lớn và `tabular-nums` (`font-variant-numeric: tabular-nums`) cho các con số thống kê, phần trăm tiến độ và ngày tháng.
 
 2. **`bolder` & `colorize` (Chống giao diện nhạt nhòa):**
-   - Không tạo các thẻ trắng phẳng lì đơn điệu. Sử dụng dải viền nhấn bên trái (`border-left: 3.5px solid ...`) theo ngữ nghĩa (Priority / Status) hoặc dải viền trên cho các cột Kanban và thẻ KPI.
-   - Các mã công việc (`PRJ-1`) dùng font monospace hoặc badge bo góc sắc nét với nền `#eff6ff` và chữ `#2563eb`.
+   - Tạo thứ bậc bằng cỡ chữ, khoảng cách và nhãn có chữ. Không dùng dải viền màu ở cạnh thẻ, gradient, kính mờ hoặc quầng sáng màu để trang trí; xem `DESIGN.md`.
+   - Các mã công việc (`PRJ-1`) dùng badge bo góc sắc nét với nền `#eff6ff` và chữ `#2563eb`.
 
 3. **`delight` & `animate` (Chuyển động & Vi tương tác):**
    - Sử dụng đường cong chuyển động tự nhiên `cubic-bezier(0.22, 1, 0.36, 1)`.

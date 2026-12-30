@@ -10,12 +10,12 @@ export default function MeetingNotesTab({ notes, onOpenNoteModal, onDeleteNote }
     <div className="notes-layout">
       <div className="notes-header">
         <div>
-          <h3>Nhật Ký & Biên Bản Cuộc Họp Dự Án</h3>
-          <p>Lưu vết các quyết định quan trọng và phân công hành động (Action Items)</p>
+          <h3>Nhật ký & biên bản cuộc họp dự án</h3>
+          <p>Lưu vết các quyết định quan trọng và phân công hành động</p>
         </div>
         <button onClick={onOpenNoteModal} className="btn-primary">
           <AddIcon fontSize="small" />
-          <span>Ghi Biên Bản Mới</span>
+          <span>Ghi biên bản mới</span>
         </button>
       </div>
 
@@ -26,7 +26,7 @@ export default function MeetingNotesTab({ notes, onOpenNoteModal, onDeleteNote }
           <p>Lưu lại nội dung cuộc họp để cả nhóm cùng theo dõi</p>
           <button onClick={onOpenNoteModal} className="btn-primary">
             <AddIcon fontSize="small" />
-            <span>Tạo Biên Bản Đầu Tiên</span>
+            <span>Tạo biên bản đầu tiên</span>
           </button>
         </div>
       ) : (

@@ -32,16 +32,16 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlineOutlin
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 
 const COLUMNS = [
-  { id: 1, title: 'Cần làm (Todo)', color: '#64748b' },
-  { id: 2, title: 'Đang làm (In Progress)', color: '#2563eb' },
-  { id: 3, title: 'Chờ duyệt (In Review)', color: '#eab308' },
-  { id: 4, title: 'Hoàn thành (Done)', color: '#10b981' },
+  { id: 1, title: 'Cần làm', color: '#64748b' },
+  { id: 2, title: 'Đang làm', color: '#2563eb' },
+  { id: 3, title: 'Chờ duyệt', color: '#eab308' },
+  { id: 4, title: 'Hoàn thành', color: '#10b981' },
 ];
 
 const HEALTH_LABELS = {
-  1: 'Đúng tiến độ (On Track)',
-  2: 'Có rủi ro (At Risk)',
-  3: 'Chậm tiến độ (Delayed)',
+  1: 'Đúng tiến độ',
+  2: 'Có rủi ro',
+  3: 'Chậm tiến độ',
 };
 
 export default function ProjectDetail() {
@@ -825,7 +825,7 @@ export default function ProjectDetail() {
       <div className="empty-state">
         <ErrorOutlineOutlinedIcon style={{ fontSize: 60, color: '#ef4444' }} />
         <h3>Không tìm thấy dự án</h3>
-        <Link to="/" className="btn-primary">Về Không Gian Làm Việc</Link>
+        <Link to="/" className="btn-primary">Về không gian làm việc</Link>
       </div>
     );
   }
@@ -864,7 +864,7 @@ export default function ProjectDetail() {
             </div>
             <button onClick={() => setShowMemberModal(true)} className="btn-secondary">
               <PersonAddAlt1OutlinedIcon fontSize="small" />
-              <span>Mời Thành Viên ({project.members?.length || 1})</span>
+              <span>Mời thành viên ({project.members?.length || 1})</span>
             </button>
             <button onClick={() => setShowSettingsModal(true)} className="btn-secondary" title="Cài đặt dự án">
               <SettingsOutlinedIcon fontSize="small" />
@@ -872,7 +872,7 @@ export default function ProjectDetail() {
             </button>
             <button onClick={() => setShowTaskModal(true)} className="btn-primary">
               <AddIcon fontSize="small" />
-              <span>Thêm Công Việc</span>
+              <span>Thêm công việc</span>
             </button>
           </div>
         </div>
@@ -883,7 +883,7 @@ export default function ProjectDetail() {
             onClick={() => setActiveTab('kanban')}
           >
             <ViewKanbanOutlinedIcon fontSize="small" />
-            <span>Bảng Kanban (Kéo Thả)</span>
+            <span>Bảng Kanban</span>
           </button>
           <button 
             className={`tab-btn ${activeTab === 'gantt' ? 'active' : ''}`}
@@ -893,35 +893,35 @@ export default function ProjectDetail() {
             }}
           >
             <AccountTreeOutlinedIcon fontSize="small" />
-            <span>Tiến Độ & Đường Găng (CPM)</span>
+            <span>Tiến độ & đường găng (CPM)</span>
           </button>
           <button 
             className={`tab-btn ${activeTab === 'chat' ? 'active' : ''}`}
             onClick={() => setActiveTab('chat')}
           >
             <ForumOutlinedIcon fontSize="small" />
-            <span>Trao Đổi & Trợ Lý AI {chatMessages.length > 0 ? `(${chatMessages.length})` : ''}</span>
+            <span>Trao đổi & trợ lý AI {chatMessages.length > 0 ? `(${chatMessages.length})` : ''}</span>
           </button>
           <button 
             className={`tab-btn ${activeTab === 'status-reports' ? 'active' : ''}`}
             onClick={() => setActiveTab('status-reports')}
           >
             <AssessmentOutlinedIcon fontSize="small" />
-            <span>Báo Cáo Sức Khỏe ({healthOverview?.reports?.length || 0})</span>
+            <span>Báo cáo sức khỏe ({healthOverview?.reports?.length || 0})</span>
           </button>
           <button 
             className={`tab-btn ${activeTab === 'notes' ? 'active' : ''}`}
             onClick={() => setActiveTab('notes')}
           >
             <DescriptionOutlinedIcon fontSize="small" />
-            <span>Biên Bản Cuộc Họp ({notes.length})</span>
+            <span>Biên bản cuộc họp ({notes.length})</span>
           </button>
           <button 
             className={`tab-btn ${activeTab === 'analytics' ? 'active' : ''}`}
             onClick={() => setActiveTab('analytics')}
           >
             <BarChartOutlinedIcon fontSize="small" />
-            <span>Báo Cáo Phân Bổ (Analytics)</span>
+            <span>Báo cáo phân bổ</span>
           </button>
         </div>
 
@@ -1015,7 +1015,7 @@ export default function ProjectDetail() {
         {showReportModal && (
           <div className="modal-backdrop">
             <div className="modal-card">
-              <h2>Lập Báo Cáo Trạng Thái & Sức Khỏe Dự Án</h2>
+              <h2>Lập báo cáo trạng thái & sức khỏe dự án</h2>
               <p>Ghi nhận đánh giá R/A/G và tự động lưu snapshot số liệu tiến độ hiện tại</p>
 
               {reportError && (
@@ -1067,14 +1067,14 @@ export default function ProjectDetail() {
                 </div>
 
                 <div className="form-group">
-                  <label>Đánh giá sức khỏe dự án (R/A/G Rating)</label>
+                  <label>Đánh giá sức khỏe dự án</label>
                   <select
                     value={newReport.healthRating}
                     onChange={(e) => setNewReport({ ...newReport, healthRating: parseInt(e.target.value) })}
                   >
-                    <option value={1}>Xanh - Đúng tiến độ (On Track)</option>
-                    <option value={2}>Vàng - Có rủi ro cần lưu ý (At Risk)</option>
-                    <option value={3}>Đỏ - Chậm tiến độ / Nguy cấp (Delayed)</option>
+                    <option value={1}>Xanh - Đúng tiến độ</option>
+                    <option value={2}>Vàng - Có rủi ro cần lưu ý</option>
+                    <option value={3}>Đỏ - Chậm tiến độ / Nguy cấp</option>
                   </select>
                 </div>
 
@@ -1100,7 +1100,7 @@ export default function ProjectDetail() {
                 </div>
 
                 <div className="form-group">
-                  <label>Rủi ro & Vướng mắc (Risks / Blockers)</label>
+                  <label>Rủi ro & Vướng mắc</label>
                   <textarea
                     rows={2}
                     placeholder="Các vấn đề kỹ thuật, nhân sự hoặc phụ thuộc cần hỗ trợ..."
@@ -1112,7 +1112,7 @@ export default function ProjectDetail() {
                 <div className="modal-actions">
                   <button type="button" onClick={() => setShowReportModal(false)} className="btn-secondary">Hủy</button>
                   <button type="submit" className="btn-primary">
-                    {needsOutOfRangeConfirm ? 'Xác Nhận Lưu (Bỏ Qua Cảnh Báo)' : 'Lưu Báo Cáo'}
+                    {needsOutOfRangeConfirm ? 'Xác nhận lưu (bỏ qua cảnh báo)' : 'Lưu báo cáo'}
                   </button>
                 </div>
               </form>
@@ -1123,7 +1123,7 @@ export default function ProjectDetail() {
         {showMemberModal && (
           <div className="modal-backdrop">
             <div className="modal-card">
-              <h2>Mời Thành Viên Vào Dự Án</h2>
+              <h2>Mời thành viên vào dự án</h2>
               <p>Nhập email thành viên đã đăng ký tài khoản trên hệ thống</p>
 
               {project.members?.length > 0 && (
@@ -1180,15 +1180,15 @@ export default function ProjectDetail() {
                     value={memberRole} 
                     onChange={(e) => setMemberRole(parseInt(e.target.value))}
                   >
-                    <option value={2}>Quản lý dự án (Project Manager)</option>
-                    <option value={3}>Thành viên thực hiện (Member)</option>
-                    <option value={4}>Người xem / Khách (Viewer)</option>
+                    <option value={2}>Quản lý dự án</option>
+                    <option value={3}>Thành viên thực hiện</option>
+                    <option value={4}>Người xem / khách</option>
                   </select>
                 </div>
 
                 <div className="modal-actions">
                   <button type="button" onClick={() => setShowMemberModal(false)} className="btn-secondary">Hủy</button>
-                  <button type="submit" className="btn-primary">Thêm Thành Viên</button>
+                  <button type="submit" className="btn-primary">Thêm thành viên</button>
                 </div>
               </form>
             </div>
@@ -1198,7 +1198,7 @@ export default function ProjectDetail() {
         {showDependencyModal && (
           <div className="modal-backdrop">
             <div className="modal-card">
-              <h2>Thêm Ràng Buộc Thứ Tự Công Việc</h2>
+              <h2>Thêm ràng buộc thứ tự công việc</h2>
               <p>Thiết lập quan hệ Finish-to-Start (FS) nhằm tự động cập nhật tiến độ và đường găng (CPM).</p>
 
               {depError && (
@@ -1210,7 +1210,7 @@ export default function ProjectDetail() {
 
               <form onSubmit={handleAddDependency}>
                 <div className="form-group">
-                  <label>Công việc đi trước (Predecessor) *</label>
+                  <label>Công việc đi trước *</label>
                   <select
                     required
                     value={newDep.predecessorTaskId}
@@ -1226,7 +1226,7 @@ export default function ProjectDetail() {
                 </div>
 
                 <div className="form-group">
-                  <label>Công việc đi sau (Successor) *</label>
+                  <label>Công việc đi sau *</label>
                   <select
                     required
                     value={newDep.successorTaskId}
@@ -1244,7 +1244,7 @@ export default function ProjectDetail() {
                 </div>
 
                 <div className="form-group">
-                  <label>Độ trễ cách ngày (Lag Days)</label>
+                  <label>Độ trễ cách ngày</label>
                   <input
                     type="number"
                     min="0"
@@ -1278,7 +1278,7 @@ export default function ProjectDetail() {
         {showTaskModal && (
           <div className="modal-backdrop">
             <div className="modal-card">
-              <h2>Tạo Công Việc Mới</h2>
+              <h2>Tạo công việc mới</h2>
               <form onSubmit={handleCreateTask}>
                 <div className="form-group">
                   <label>Tiêu đề công việc *</label>
@@ -1292,12 +1292,12 @@ export default function ProjectDetail() {
                 </div>
 
                 <div className="form-group">
-                  <label>Người thực hiện (Assignee)</label>
+                  <label>Người thực hiện</label>
                   <AssigneeSelect
                     members={project.members || []}
                     value={newTask.assigneeId || ''}
                     onChange={(val) => setNewTask({ ...newTask, assigneeId: val })}
-                    placeholder="-- Chưa chỉ định (Unassigned) --"
+                    placeholder="-- Chưa chỉ định --"
                   />
                 </div>
 
@@ -1335,7 +1335,7 @@ export default function ProjectDetail() {
                 </div>
 
                 <div className="form-group">
-                  <label>Số giờ ước lượng (Estimated Hours)</label>
+                  <label>Số giờ ước lượng</label>
                   <input
                     type="number"
                     min="0"
@@ -1348,7 +1348,7 @@ export default function ProjectDetail() {
 
                 <div className="modal-actions">
                   <button type="button" onClick={() => setShowTaskModal(false)} className="btn-secondary">Hủy</button>
-                  <button type="submit" className="btn-primary">Tạo Công Việc</button>
+                  <button type="submit" className="btn-primary">Tạo công việc</button>
                 </div>
               </form>
             </div>
@@ -1358,7 +1358,7 @@ export default function ProjectDetail() {
         {showNoteModal && (
           <div className="modal-backdrop">
             <div className="modal-card">
-              <h2>Ghi Biên Bản Cuộc Họp</h2>
+              <h2>Ghi biên bản cuộc họp</h2>
               <p>Lưu lại nội dung trao đổi, kết luận và phân công sau buổi họp</p>
 
               <form onSubmit={handleCreateNote}>
@@ -1406,7 +1406,7 @@ export default function ProjectDetail() {
                 </div>
 
                 <div className="form-group">
-                  <label>Hạng mục hành động (Action Items)</label>
+                  <label>Hạng mục hành động</label>
                   <textarea 
                     rows={2} 
                     placeholder="Ai làm gì, deadline khi nào..."
@@ -1417,7 +1417,7 @@ export default function ProjectDetail() {
 
                 <div className="modal-actions">
                   <button type="button" onClick={() => setShowNoteModal(false)} className="btn-secondary">Hủy</button>
-                  <button type="submit" className="btn-primary">Lưu Biên Bản</button>
+                  <button type="submit" className="btn-primary">Lưu biên bản</button>
                 </div>
               </form>
             </div>

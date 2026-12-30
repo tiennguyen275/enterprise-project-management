@@ -27,7 +27,7 @@ public class TaskActivityAndAiDescriptionTests
         };
 
         Assert.Equal(
-            "Đổi trạng thái: Cần làm (Todo) → Đang làm (In Progress); Đổi hạn hoàn thành: 15/01/2026 → 20/01/2026; Đổi giờ ước lượng: 4h → 8h",
+            "Đổi trạng thái: Cần làm → Đang làm; Đổi hạn hoàn thành: 15/01/2026 → 20/01/2026; Đổi giờ ước lượng: 4h → 8h",
             TaskActivityFormatter.DescribeTaskUpdate(BaseTask, updated));
         Assert.Equal("Lưu cập nhật công việc \"Viết API\"", TaskActivityFormatter.DescribeTaskUpdate(BaseTask, BaseTask));
     }

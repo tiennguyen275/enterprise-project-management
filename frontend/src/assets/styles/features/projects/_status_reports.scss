@@ -16,22 +16,20 @@
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  border-left-width: 5px;
-  border-left-style: solid;
 
   &.health-rating-1 {
-    border-left-color: $success;
-    background: linear-gradient(90deg, rgba(16, 185, 129, 0.05) 0%, $bg-surface 40%);
+    border-color: $success-border;
+    background: $success-bg;
   }
 
   &.health-rating-2 {
-    border-left-color: $warning;
-    background: linear-gradient(90deg, rgba(245, 158, 11, 0.06) 0%, $bg-surface 40%);
+    border-color: $warning-border;
+    background: $warning-bg;
   }
 
   &.health-rating-3 {
-    border-left-color: $danger;
-    background: linear-gradient(90deg, rgba(239, 68, 68, 0.06) 0%, $bg-surface 40%);
+    border-color: $danger-border;
+    background: $danger-bg;
   }
 
   @media (max-width: 768px) {
@@ -105,11 +103,6 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    padding: 8px 14px;
-    background: $bg-subtle;
-    border: 1px solid $border-light;
-    border-radius: $radius-md;
-    min-width: 110px;
 
     span {
       font-size: 0.75rem;
@@ -125,11 +118,11 @@
     }
 
     &.danger strong {
-      color: $danger;
+      color: #b91c1c;
     }
 
     &.success strong {
-      color: $success;
+      color: #047857;
     }
   }
 }
@@ -200,26 +193,25 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  transition: transform 0.2s $ease-out-expo, box-shadow 0.2s $ease-out-expo, border-color 0.2s $ease-out-expo;
-  border-left-width: 4px;
-  border-left-style: solid;
 
-  &.rating-border-1 {
-    border-left-color: $success;
-  }
+  .btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+    transition: $transition-fast;
 
-  &.rating-border-2 {
-    border-left-color: $warning;
-  }
-
-  &.rating-border-3 {
-    border-left-color: $danger;
-  }
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: $shadow-md;
-    border-color: #93c5fd;
+    &:hover {
+      background: $danger-bg;
+      color: $danger-text;
+    }
   }
 
   .report-card-header {
@@ -298,7 +290,6 @@
       font-size: 0.8rem;
       font-weight: 700;
       color: $text-secondary;
-      text-transform: uppercase;
       letter-spacing: 0.03em;
     }
 
