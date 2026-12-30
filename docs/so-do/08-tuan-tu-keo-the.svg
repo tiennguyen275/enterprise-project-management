@@ -50,8 +50,8 @@
 <rect x="394.7" y="199" width="116.6" height="18" fill="#fff"/><text x="453" y="212" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">vai trò trong dự án</text>
 <rect x="24" y="249" width="156.25" height="20" fill="#fff"/>
 <rect x="24" y="249" width="154.25" height="19" fill="#fff"/><text x="28" y="263" font-size="13" fill="#475569" font-weight="400" text-anchor="start">alt  [được sửa công việc]</text>
-<rect x="24" y="644" width="299.12" height="20" fill="#fff"/>
-<rect x="24" y="644" width="297.12" height="19" fill="#fff"/><text x="28" y="658" font-size="13" fill="#475569" font-weight="400" text-anchor="start">[không có quyền: Viewer hoặc người ngoài dự án]</text>
+<rect x="24" y="644" width="136.75" height="20" fill="#fff"/>
+<rect x="24" y="644" width="134.75" height="19" fill="#fff"/><text x="28" y="658" font-size="13" fill="#475569" font-weight="400" text-anchor="start">[không có quyền sửa]</text>
 <path d="M453 300L444 295.5L444 304.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
 <rect x="307.31" y="279" width="117.38" height="18" fill="#fff"/><text x="366" y="292" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">UpdateTaskStatus</text>
 <path d="M627 335L618 330.5L618 339.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
@@ -74,5 +74,6 @@
 <path d="M105 719L114 723.5L114 714.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
 <rect x="141" y="695" width="165.95" height="20" fill="#fff"/>
 <rect x="141" y="699" width="165.95" height="19" fill="#fff"/><text x="145" y="713" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">trả thẻ về cột cũ và báo lỗi</text>
+<rect x="326" y="676" width="415.16" height="19" fill="#fff"/><text x="330" y="690" font-size="13" fill="#475569" font-weight="400" text-anchor="start">Giao diện đã khóa kéo thẻ với người xem; API vẫn kiểm tra lại quyền.</text>
 <rect x="276" y="586" width="469.11" height="19" fill="#fff"/><text x="280" y="600" font-size="13" fill="#475569" font-weight="400" text-anchor="start">Các bước ghi nhật ký và phát sự kiện chỉ chạy khi trạng thái thực sự thay đổi.</text>
 </svg>

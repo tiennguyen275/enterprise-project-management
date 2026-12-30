@@ -46,8 +46,8 @@
 <rect x="536" y="242" width="193.51" height="19" fill="#fff"/><text x="540" y="256" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">BCrypt.Verify, kiểm tra IsActive</text>
 <rect x="24" y="289" width="124.4" height="20" fill="#fff"/>
 <rect x="24" y="289" width="122.4" height="19" fill="#fff"/><text x="28" y="303" font-size="13" fill="#475569" font-weight="400" text-anchor="start">alt  [thông tin đúng]</text>
-<rect x="24" y="494" width="233.21" height="20" fill="#fff"/>
-<rect x="24" y="494" width="231.21" height="19" fill="#fff"/><text x="28" y="508" font-size="13" fill="#475569" font-weight="400" text-anchor="start">[sai mật khẩu hoặc tài khoản bị khóa]</text>
+<rect x="24" y="494" width="293.27" height="20" fill="#fff"/>
+<rect x="24" y="494" width="291.27" height="19" fill="#fff"/><text x="28" y="508" font-size="13" fill="#475569" font-weight="400" text-anchor="start">[sai email, sai mật khẩu hoặc tài khoản bị khóa]</text>
 <path d="M890 335L881 330.5L881 339.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
 <rect x="629.29" y="314" width="131.42" height="18" fill="#fff"/><text x="695" y="327" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">GenerateToken(user)</text>
 <path d="M500 370L509 374.5L509 365.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
