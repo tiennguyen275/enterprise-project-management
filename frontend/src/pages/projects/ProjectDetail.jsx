@@ -15,6 +15,7 @@ import HealthReportsTab from '../../components/projects/HealthReportsTab';
 import MeetingNotesTab from '../../components/projects/MeetingNotesTab';
 import AnalyticsAuditTab from '../../components/projects/AnalyticsAuditTab';
 import TaskDetailModal from '../../components/projects/TaskDetailModal';
+import { deleteIfExists } from '../../utils/apiDelete';
 import { mergeTaskForm, toTaskForm } from '../../utils/taskForm';
 import ProjectSettingsModal from '../../components/projects/ProjectSettingsModal';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -339,10 +340,10 @@ export default function ProjectDetail() {
 
   const handleDeleteDependency = async (depId) => {
     try {
-      await api.delete(`/projects/${id}/dependencies/${depId}`);
+      await deleteIfExists(`/projects/${id}/dependencies/${depId}`);
       fetchScheduleData();
     } catch (err) {
-      console.error('Loi xoa rang buoc:', err);
+      alert('Không thể xóa ràng buộc: ' + (err.response?.data?.message || err.message));
     }
   };
 
@@ -512,7 +513,7 @@ export default function ProjectDetail() {
   const handleDeleteNote = async (noteId) => {
     if (!window.confirm('Bạn có chắc chắn muốn xóa biên bản cuộc họp này?')) return;
     try {
-      await api.delete(`/meetingnotes/${noteId}`);
+      await deleteIfExists(`/meetingnotes/${noteId}`);
       setNotes(prev => prev.filter(n => n.id !== noteId));
     } catch (err) {
       console.error('Lỗi xóa biên bản:', err);
@@ -579,7 +580,7 @@ export default function ProjectDetail() {
   const handleDeleteReport = async (reportId) => {
     if (!window.confirm('Bạn có chắc chắn muốn xóa báo cáo trạng thái này?')) return;
     try {
-      await api.delete(`/status-reports/${reportId}`);
+      await deleteIfExists(`/status-reports/${reportId}`);
       fetchHealthOverview(timeframeFilter.startDate, timeframeFilter.endDate);
     } catch (err) {
       console.error('Lỗi xóa báo cáo:', err);
@@ -681,7 +682,7 @@ export default function ProjectDetail() {
     if (!selectedTask) return;
     if (!window.confirm(`Bạn có chắc chắn muốn xóa công việc "${selectedTask.taskCode}: ${selectedTask.title}"?`)) return;
     try {
-      await api.delete(`/tasks/${selectedTask.id}`);
+      await deleteIfExists(`/tasks/${selectedTask.id}`);
       latestTasksRef.current.delete(selectedTask.id);
       setSelectedTask(null);
       fetchProjectData();
@@ -691,6 +692,7 @@ export default function ProjectDetail() {
   };
 
   const createSubtask = async (title) => {
+    const parentAssigneeIsMember = project?.members?.some((m) => m.userId === selectedTask.assigneeId);
     await api.post('/tasks', {
       projectId: id,
       title,
@@ -698,7 +700,7 @@ export default function ProjectDetail() {
       priority: 2,
       dueDate: null,
       estimatedHours: null,
-      assigneeId: selectedTask.assigneeId || null,
+      assigneeId: parentAssigneeIsMember ? selectedTask.assigneeId : null,
       parentTaskId: selectedTask.id
     });
     const refreshed = await api.get(`/tasks/${selectedTask.id}`);
@@ -792,7 +794,7 @@ export default function ProjectDetail() {
   const handleDeleteSubtask = async (subTaskId) => {
     if (!selectedTask) return;
     try {
-      await api.delete(`/tasks/${subTaskId}`);
+      await deleteIfExists(`/tasks/${subTaskId}`);
       const refreshed = await api.get(`/tasks/${selectedTask.id}`);
       setSelectedTask(refreshed.data);
       setTasks(prev => prev.map(t => t.id === selectedTask.id ? refreshed.data : t));

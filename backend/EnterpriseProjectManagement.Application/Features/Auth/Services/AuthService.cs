@@ -120,6 +120,7 @@ public class AuthService : IAuthService
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
         user.UpdatedAt = DateTime.UtcNow;
 
+        await _userRepository.UpdateAsync(user, cancellationToken);
         _otpService.InvalidateOtp(request.Email);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return true;
