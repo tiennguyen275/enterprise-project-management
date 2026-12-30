@@ -374,8 +374,7 @@ frontend/src/assets/styles/
 1. **Tài liệu hóa biến thiết kế (`DESIGN.md`):** Quy định thống nhất bảng màu Slate/Blue, cỡ chữ, khoảng cách lề (`8px grid`) và bán kính bo góc trong `_variables.scss`.
 2. **Kiểu chữ & Số liệu thống kê:** Sử dụng màu chữ đậm `#0f172a` cho toàn bộ tiêu đề và số liệu, kết hợp `font-variant-numeric: tabular-nums` giúp các con số phần trăm và thống kê thẳng hàng.
 3. **Phân biệt màu sắc theo mức độ ưu tiên:**
-   - Mỗi thẻ dự án (`.project-card`) có viền màu xanh phía trên (`border-top: 3.5px solid #2563eb`).
-   - Mỗi thẻ công việc trên bảng Kanban (`.kanban-task-card`) và danh sách cá nhân (`.my-task-row`) có **viền trái đổi màu theo độ ưu tiên (`priority-border-1..4`)** (*Thấp*, *Trung bình*, *Cao*, *Khẩn cấp*).
+   - Thẻ trên bảng Kanban và danh sách cá nhân có nhãn ưu tiên ghi rõ chữ (*Thấp*, *Trung bình*, *Cao*, *Khẩn cấp*) kèm màu, để người khó phân biệt màu vẫn đọc được.
 4. **Chống tràn chữ và vỡ khung:** Áp dụng `-webkit-line-clamp` và `line-clamp` cho các tiêu đề, mô tả dài và thiết kế trạng thái trống (Empty States) cho tất cả các tab.
 
 ---

@@ -795,15 +795,6 @@
             cursor: grabbing;
           }
 
-          $priority-accents: (1: #94a3b8, 2: #2563eb, 3: #ea580c, 4: #dc2626);
-
-          @each $level, $accent in $priority-accents {
-            &.priority-accent-#{$level},
-            &.priority-accent-#{$level}:hover {
-              border-left: 3.5px solid $accent;
-            }
-          }
-
           &.is-dragging {
             opacity: 0.45;
             transform: scale(0.98);

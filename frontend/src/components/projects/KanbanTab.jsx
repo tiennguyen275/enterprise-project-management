@@ -208,7 +208,7 @@ export default function KanbanTab({
                       return (
                         <div
                           key={task.id}
-                          className={`kanban-task-card priority-accent-${task.priority} ${draggedTaskId === task.id ? 'is-dragging' : ''}`}
+                          className={`kanban-task-card ${draggedTaskId === task.id ? 'is-dragging' : ''}`}
                           draggable
                           onDragStart={(e) => onDragStart(e, task.id)}
                           onClick={() => onOpenTaskDetail(task.id)}
