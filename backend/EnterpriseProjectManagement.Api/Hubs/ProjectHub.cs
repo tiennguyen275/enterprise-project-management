@@ -9,10 +9,12 @@ namespace EnterpriseProjectManagement.Api.Hubs;
 public class ProjectHub : Hub
 {
     private readonly IProjectService _projectService;
+    private readonly ProjectConnectionTracker _connectionTracker;
 
-    public ProjectHub(IProjectService projectService)
+    public ProjectHub(IProjectService projectService, ProjectConnectionTracker connectionTracker)
     {
         _projectService = projectService;
+        _connectionTracker = connectionTracker;
     }
 
     private Guid? GetCurrentUserId()
@@ -27,10 +29,17 @@ public class ProjectHub : Hub
         var userId = GetCurrentUserId();
         if (userId.HasValue)
         {
+            _connectionTracker.Add(Context.ConnectionId, userId.Value);
             await Groups.AddToGroupAsync(Context.ConnectionId, $"user-{userId.Value}");
         }
 
         await base.OnConnectedAsync();
+    }
+
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        _connectionTracker.Remove(Context.ConnectionId);
+        await base.OnDisconnectedAsync(exception);
     }
 
     public async Task JoinProject(string projectId)

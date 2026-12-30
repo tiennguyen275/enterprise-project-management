@@ -35,7 +35,7 @@
      - Cột trái: lưới thuộc tính **tự lưu** (Trạng thái, Người thực hiện có Avatar + nút *Gợi ý* người nhận việc theo khối lượng đang mở, Độ ưu tiên, Hạn, Giờ ước lượng / thực tế), **Mô tả** (có nút *Dùng AI*), **Subtasks / WBS** (có gợi ý việc con bằng AI), **Tệp đính kèm** (PDF/Ảnh/Excel tối đa 10 MB).
      - Cột phải: tab **Thảo luận** (bình luận, kèm tệp) và tab **Nhật ký** (ai đổi gì, lúc nào trên công việc này).
    - Bấm **Danh sách** ở góc phải thanh lọc để xem công việc dạng bảng, gom nhóm theo trạng thái.
-   - Bấm nút **Cài đặt** & **Mời Thành Viên** để minh họa đầy đủ CRUD dự án và thêm/gỡ thành viên.
+   - Bấm nút **Cài đặt** & **Thành viên** để minh họa đầy đủ CRUD dự án, thêm/gỡ thành viên và đổi vai trò (Người xem chỉ đọc).
 
 ### Phút 4:00 – 5:30 | Điểm Nhấn Kỹ Thuật: Đường Găng CPM Gantt & Trợ Lý AI
 1. Chuyển tab **Tiến độ & đường găng (CPM)**:

@@ -6,7 +6,6 @@ import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
 
 export default function ProjectChatTab({
   currentUser,
-  signalRConnected,
   chatLoading,
   chatMessages,
   aiThinking,
@@ -25,10 +24,6 @@ export default function ProjectChatTab({
             <h3>Phòng trao đổi dự án & trợ lý AI Gemini</h3>
             <p>Tin nhắn hiện ngay với cả nhóm. Gõ @ai để hỏi trợ lý.</p>
           </div>
-        </div>
-        <div className="realtime-status-pill">
-          <span className="pulse-dot" />
-          <span>{signalRConnected ? 'Kết nối SignalR trực tuyến' : 'Đang kết nối...'}</span>
         </div>
       </div>
 
@@ -68,7 +63,7 @@ export default function ProjectChatTab({
           </div>
         ) : (
           chatMessages.map((m) => {
-            const isSelf = currentUser && m.senderId === currentUser.id;
+            const isSelf = currentUser && m.senderId === currentUser.userId;
             const rowClass = m.isAiGenerated
               ? 'ai-message'
               : isSelf
@@ -89,7 +84,7 @@ export default function ProjectChatTab({
                     <span>{m.senderName}</span>
                     {m.isAiGenerated && (
                       <span className="ai-badge">
-                        <AutoAwesomeOutlinedIcon style={{ fontSize: 11 }} /> AI Assistant
+                        <AutoAwesomeOutlinedIcon style={{ fontSize: 11 }} /> Trợ lý AI
                       </span>
                     )}
                     <span className="time-label">

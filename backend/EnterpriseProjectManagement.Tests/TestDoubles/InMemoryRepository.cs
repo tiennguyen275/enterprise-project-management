@@ -28,6 +28,12 @@ public class InMemoryRepository<T> : IRepository<T> where T : BaseEntity
         return Task.FromResult<IReadOnlyList<T>>(_items.Where(x => !x.IsDeleted && compiled(x)).ToList());
     }
 
+    public Task<IReadOnlyList<T>> FindDeletedAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
+    {
+        var compiled = predicate.Compile();
+        return Task.FromResult<IReadOnlyList<T>>(_items.Where(x => x.IsDeleted && compiled(x)).ToList());
+    }
+
     public Task<T> AddAsync(T entity, CancellationToken cancellationToken = default)
     {
         _items.Add(entity);

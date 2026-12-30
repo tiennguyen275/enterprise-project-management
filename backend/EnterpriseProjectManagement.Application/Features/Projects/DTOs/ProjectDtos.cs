@@ -18,6 +18,8 @@ public record UpdateProjectRequestDto(
     DateTime? EndDate
 );
 
+public record UpdateMemberRoleRequestDto(ProjectRole Role);
+
 public record ProjectMemberDto(
     Guid UserId,
     string FullName,

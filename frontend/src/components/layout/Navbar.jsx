@@ -41,7 +41,6 @@ export default function Navbar() {
             </div>
             <div className="brand-text-group">
               <span className="brand-name">EPMS</span>
-              <span className="brand-version-badge">v2026</span>
             </div>
           </Link>
 

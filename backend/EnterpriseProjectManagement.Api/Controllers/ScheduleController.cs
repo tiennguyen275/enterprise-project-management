@@ -1,4 +1,5 @@
 using EnterpriseProjectManagement.Api.Authorization;
+using EnterpriseProjectManagement.Application.Common.Interfaces;
 using EnterpriseProjectManagement.Application.Features.Projects.Services;
 using EnterpriseProjectManagement.Application.Features.Schedule.DTOs;
 using EnterpriseProjectManagement.Application.Features.Schedule.Services;
@@ -13,10 +14,12 @@ namespace EnterpriseProjectManagement.Api.Controllers;
 public class ScheduleController : ControllerBase
 {
     private readonly IScheduleService _scheduleService;
+    private readonly IRealtimeNotificationService _realtimeNotificationService;
 
-    public ScheduleController(IScheduleService scheduleService)
+    public ScheduleController(IScheduleService scheduleService, IRealtimeNotificationService realtimeNotificationService)
     {
         _scheduleService = scheduleService;
+        _realtimeNotificationService = realtimeNotificationService;
     }
 
     [HttpGet("schedule")]
@@ -43,12 +46,13 @@ public class ScheduleController : ControllerBase
     }
 
     [HttpPost("dependencies")]
-    [ProjectAccess(ProjectResource.Project, "projectId")]
+    [ProjectAccess(ProjectResource.Project, "projectId", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> AddDependency([FromRoute] Guid projectId, [FromBody] CreateTaskDependencyRequestDto request, CancellationToken cancellationToken)
     {
         try
         {
             var dependency = await _scheduleService.AddDependencyAsync(projectId, request, cancellationToken);
+            await _realtimeNotificationService.NotifyProjectDataChangedAsync(projectId, "schedule", cancellationToken);
             return Ok(dependency);
         }
         catch (KeyNotFoundException ex)
@@ -62,12 +66,13 @@ public class ScheduleController : ControllerBase
     }
 
     [HttpDelete("dependencies/{dependencyId:guid}")]
-    [ProjectAccess(ProjectResource.Project, "projectId")]
+    [ProjectAccess(ProjectResource.Project, "projectId", Level = ProjectAccessLevel.Contributor)]
     public async Task<IActionResult> RemoveDependency([FromRoute] Guid projectId, [FromRoute] Guid dependencyId, CancellationToken cancellationToken)
     {
         try
         {
             await _scheduleService.RemoveDependencyAsync(projectId, dependencyId, cancellationToken);
+            await _realtimeNotificationService.NotifyProjectDataChangedAsync(projectId, "schedule", cancellationToken);
             return NoContent();
         }
         catch (KeyNotFoundException ex)

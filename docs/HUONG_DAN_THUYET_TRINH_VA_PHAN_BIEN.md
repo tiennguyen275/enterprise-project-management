@@ -54,7 +54,7 @@ Tuyệt đối **không click chuột lung tung**. Hãy dẫn dắt người ngh
 ### Bước 3: Bảng Kanban & Tương tác kéo thả (2 phút)
 - Chọn một dự án để vào màn hình chi tiết (`ProjectDetail.jsx`).
 - **Thực hiện kéo thả 1 Task** từ **Cần làm** sang **Đang làm**:
-  - Giải thích: Sử dụng **HTML5 Drag and Drop API native**, có hiệu ứng viền đứt đoạn đổi màu khi rê chuột, cập nhật giao diện ngay lập tức (Optimistic UI) và gửi API `PUT /api/tasks/{id}` đồng bộ xuống cơ sở dữ liệu.
+  - Giải thích: Sử dụng **HTML5 Drag and Drop API native**, có hiệu ứng viền đứt đoạn đổi màu khi rê chuột, cập nhật giao diện ngay lập tức (Optimistic UI) và gửi API `PATCH /api/tasks/{id}/status` đồng bộ xuống cơ sở dữ liệu. API này chỉ đổi trạng thái nên không ghi đè các trường người khác vừa sửa.
 - Mở chi tiết 1 Task: Chỉ ra phân hệ **Thảo luận (Comments)** và **Subtasks** dạng cây.
 
 ### Bước 4: Biên bản cuộc họp (Meeting Notes) & Phân bổ tải (Workload) (1.5 phút)
@@ -224,15 +224,17 @@ Khi hội đồng hỏi: *"Em đã áp dụng 5 nguyên tắc SOLID như thế n
 ### 7.2. Tối ưu hóa tải song song (`Promise.all`)
 Trong file `ProjectDetail.jsx`:
 ```javascript
-const [projRes, tasksRes, analyticsRes, notesRes, healthRes] = await Promise.all([
+const [projRes, tasksRes, analyticsRes, notesRes, healthRes, scheduleRes, activitiesRes] = await Promise.all([
   api.get(`/projects/${id}`),
   api.get(`/tasks/project/${id}`),
   api.get(`/projects/${id}/analytics`),
-  api.get(`/meeting-notes/project/${id}`),
-  api.get(`/status-reports/health-and-reports/${id}`)
+  api.get(`/meetingnotes/project/${id}`),
+  api.get(`/status-reports/project/${id}${healthQuery}`),
+  api.get(`/projects/${id}/schedule`),
+  api.get(`/projects/${id}/activities`)
 ]);
 ```
-- **Ý nghĩa:** Thay vì gọi lần lượt 5 API mất 5 khoảng thời gian chờ (Tuần tự), ta bắn cả 5 API cùng một lúc (Song song), giúp màn hình tải nhanh gấp 3–4 lần.
+- **Ý nghĩa:** Thay vì gọi lần lượt 7 API và chờ từng cái (Tuần tự), ta gọi cả 7 API cùng một lúc (Song song), nên thời gian chờ gần bằng API chậm nhất.
 
 ### 7.3. Tự động hóa kết nối qua `api.js` (Axios Interceptors)
 - **Request Interceptor:** Tự động đọc Token từ `localStorage` và gắn `Authorization: Bearer <token>` vào mọi yêu cầu.
@@ -255,7 +257,7 @@ const [projRes, tasksRes, analyticsRes, notesRes, healthRes] = await Promise.all
 > **Trả lời:** *"Dạ, em dùng trực tiếp HTML5 Drag and Drop API native của trình duyệt:
 > 1. Sự kiện `onDragStart`: Lưu `taskId` của thẻ đang kéo.
 > 2. Sự kiện `onDragOver`: Hiển thị viền đứt đoạn đổi màu xanh cho cột đích để tạo phản hồi thị giác.
-> 3. Sự kiện `onDrop`: Lấy mã trạng thái của cột đích, cập nhật ngay State ở giao diện (Optimistic UI) để người dùng thấy mượt mà, đồng thời gọi API `PUT /api/tasks/{id}` với trạng thái mới để cập nhật xuống DB."*
+> 3. Sự kiện `onDrop`: Lấy mã trạng thái của cột đích, cập nhật ngay State ở giao diện (Optimistic UI) để người dùng thấy mượt mà, đồng thời gọi API `PATCH /api/tasks/{id}/status` để cập nhật riêng trạng thái xuống DB, không ghi đè các trường người khác vừa sửa."*
 
 ### Câu 5: DTO là gì? Tại sao không trả thẳng Entity từ Database ra cho React?
 > **Trả lời:** *"Dạ, có 3 lý do:
@@ -304,7 +306,7 @@ const [projRes, tasksRes, analyticsRes, notesRes, healthRes] = await Promise.all
 > 3. **Ý nghĩa thực tế:** Giúp người quản lý dự án (PM) biết chính xác những công việc nào tuyệt đối không được trễ hạn (vì trễ 1 ngày là cả dự án trễ 1 ngày), và những công việc nào có thể linh hoạt dời ngày (có Slack) để điều phối nhân sự tối ưu."*
 
 ### Câu 16: Người dùng đã đăng nhập nhưng không thuộc dự án, nếu gọi thẳng API bằng Postman thì có xem được dữ liệu không?
-> **Trả lời:** *"Dạ không. Đăng nhập chỉ chứng minh người dùng là ai, còn quyền trên từng dự án được kiểm tra riêng ở backend. Mỗi endpoint thuộc dự án khai báo `[ProjectAccess]`; bộ lọc này gọi `ProjectAccessService` để tìm dự án chứa tài nguyên rồi đối chiếu bảng `ProjectMembers`. Người ngoài dự án nhận mã `403`, tài nguyên không tồn tại nhận `404`. Các thao tác như sửa, xóa dự án hay thêm, gỡ thành viên cần mức `Manager`. Vì quyền được đọc từ database ở mỗi request nên khi bị gỡ khỏi dự án, người dùng mất quyền gọi API ngay mà không phải chờ token hết hạn. Em cũng viết một unit test quét toàn bộ Controller, endpoint mới quên khai báo quyền sẽ làm test thất bại."*
+> **Trả lời:** *"Dạ không. Đăng nhập chỉ chứng minh người dùng là ai, còn quyền trên từng dự án được kiểm tra riêng ở backend. Mỗi endpoint thuộc dự án khai báo `[ProjectAccess]`; bộ lọc này gọi `ProjectAccessService` để tìm dự án chứa tài nguyên rồi đối chiếu bảng `ProjectMembers`. Người ngoài dự án nhận mã `403`, tài nguyên không tồn tại nhận `404`. Thao tác ghi cần mức `Contributor`, nên Người xem chỉ đọc và bình luận; sửa, xóa dự án hay thêm, gỡ thành viên cần mức `Manager`. Vì quyền được đọc từ database ở mỗi request nên khi bị gỡ khỏi dự án, người dùng mất quyền gọi API ngay mà không phải chờ token hết hạn. Em cũng viết một unit test quét toàn bộ Controller, endpoint mới quên khai báo quyền sẽ làm test thất bại."*
 
 ### Câu 17: Đăng nhập Google và mã OTP trong đồ án hoạt động thật đến mức nào?
 > **Trả lời:** *"Dạ, đây là hai luồng mô phỏng để demo: đăng nhập Google chưa xác minh ID token với Google, còn mã OTP hiển thị ngay trên màn hình vì hệ thống chưa kết nối dịch vụ gửi email. Vì vậy em đánh dấu `[DevelopmentOnly]` để hai endpoint này chỉ chạy ở môi trường Development, môi trường khác trả về `503`. Hướng phát triển là xác minh ID token ở backend và gửi OTP qua email."*

@@ -14,6 +14,7 @@ public enum ProjectResource
 public enum ProjectAccessLevel
 {
     Member,
+    Contributor,
     Manager
 }
 
@@ -62,15 +63,21 @@ public class ProjectAccessService : IProjectAccessService
             throw new KeyNotFoundException("Không tìm thấy dự án.");
         }
 
-        var allowed = level == ProjectAccessLevel.Manager
-            ? await _projectService.CanUserManageProjectAsync(projectId, userId, cancellationToken)
-            : await _projectService.CanUserAccessProjectAsync(projectId, userId, cancellationToken);
+        var allowed = level switch
+        {
+            ProjectAccessLevel.Manager => await _projectService.CanUserManageProjectAsync(projectId, userId, cancellationToken),
+            ProjectAccessLevel.Contributor => await _projectService.CanUserContributeAsync(projectId, userId, cancellationToken),
+            _ => await _projectService.CanUserAccessProjectAsync(projectId, userId, cancellationToken)
+        };
 
         if (!allowed)
         {
-            throw new UnauthorizedAccessException(level == ProjectAccessLevel.Manager
-                ? "Chỉ Quản trị viên hoặc Quản lý dự án mới có quyền thực hiện thao tác này."
-                : "Bạn không có quyền truy cập dự án này.");
+            throw new UnauthorizedAccessException(level switch
+            {
+                ProjectAccessLevel.Manager => "Chỉ Quản trị viên hoặc Quản lý dự án mới có quyền thực hiện thao tác này.",
+                ProjectAccessLevel.Contributor => "Bạn không có quyền chỉnh sửa trong dự án này.",
+                _ => "Bạn không có quyền truy cập dự án này."
+            });
         }
     }
 

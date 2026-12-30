@@ -6,6 +6,7 @@ import CloseIcon from '@mui/icons-material/Close';
 export default function CpmGanttTab({
   scheduleData,
   scheduleLoading,
+  canEdit,
   onOpenDependencyModal,
   onDeleteDependency,
 }) {
@@ -42,10 +43,12 @@ export default function CpmGanttTab({
           <span className="critical-legend">Đường găng (Bắt buộc đúng hạn)</span>
           <span className="float-legend">Có thời gian dự trữ</span>
         </div>
-        <button type="button" className="btn-add-dep" onClick={onOpenDependencyModal}>
-          <AddIcon fontSize="small" />
-          <span>Thêm ràng buộc</span>
-        </button>
+        {canEdit && (
+          <button type="button" className="btn-add-dep" onClick={onOpenDependencyModal}>
+            <AddIcon fontSize="small" />
+            <span>Thêm ràng buộc</span>
+          </button>
+        )}
       </div>
 
       <div className="cpm-table-wrapper">
@@ -135,7 +138,7 @@ export default function CpmGanttTab({
             <h4>Danh sách ràng buộc thứ tự thực hiện</h4>
             <p>Mô hình quan hệ Finish-to-Start (FS): Công việc sau chỉ được bắt đầu sau khi công việc trước đã hoàn tất.</p>
           </div>
-          {scheduleData?.dependencies?.length > 0 && (
+          {canEdit && scheduleData?.dependencies?.length > 0 && (
             <button type="button" className="btn-add-dep-mini" onClick={onOpenDependencyModal}>
               <AddIcon fontSize="small" />
               <span>Thêm ràng buộc</span>
@@ -150,10 +153,12 @@ export default function CpmGanttTab({
             <div className="empty-deps-desc">
               Tạo quan hệ Finish-to-Start (FS) để hệ thống tự động tính toán đường găng (CPM) và ngày hoàn thành dự án.
             </div>
-            <button type="button" className="btn-add-dep-empty" onClick={onOpenDependencyModal}>
-              <AddIcon fontSize="small" />
-              <span>Thêm ràng buộc đầu tiên</span>
-            </button>
+            {canEdit && (
+              <button type="button" className="btn-add-dep-empty" onClick={onOpenDependencyModal}>
+                <AddIcon fontSize="small" />
+                <span>Thêm ràng buộc đầu tiên</span>
+              </button>
+            )}
           </div>
         ) : (
           <div className="dep-list">
@@ -163,14 +168,16 @@ export default function CpmGanttTab({
                 <span className="dep-arrow">➔</span>
                 <span className="chip-code">{dep.successorCode}</span>
                 {dep.lagDays > 0 && <span className="chip-lag">+{dep.lagDays} ngày</span>}
-                <button
-                  type="button"
-                  className="btn-del-dep"
-                  title="Xóa ràng buộc này"
-                  onClick={() => onDeleteDependency(dep.id)}
-                >
-                  <CloseIcon style={{ fontSize: 14 }} />
-                </button>
+                {canEdit && (
+                  <button
+                    type="button"
+                    className="btn-del-dep"
+                    title="Xóa ràng buộc này"
+                    onClick={() => onDeleteDependency(dep.id)}
+                  >
+                    <CloseIcon style={{ fontSize: 14 }} />
+                  </button>
+                )}
               </div>
             ))}
           </div>

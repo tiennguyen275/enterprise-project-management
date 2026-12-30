@@ -5,7 +5,7 @@ import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined
 import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined';
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined';
 
-export default function MeetingNotesTab({ notes, onOpenNoteModal, onDeleteNote }) {
+export default function MeetingNotesTab({ notes, canEdit, onOpenNoteModal, onDeleteNote }) {
   return (
     <div className="notes-layout">
       <div className="notes-header">
@@ -13,10 +13,12 @@ export default function MeetingNotesTab({ notes, onOpenNoteModal, onDeleteNote }
           <h3>Nhật ký & biên bản cuộc họp dự án</h3>
           <p>Lưu vết các quyết định quan trọng và phân công hành động</p>
         </div>
-        <button onClick={onOpenNoteModal} className="btn-primary">
-          <AddIcon fontSize="small" />
-          <span>Ghi biên bản mới</span>
-        </button>
+        {canEdit && (
+          <button onClick={onOpenNoteModal} className="btn-primary">
+            <AddIcon fontSize="small" />
+            <span>Ghi biên bản mới</span>
+          </button>
+        )}
       </div>
 
       {notes.length === 0 ? (
@@ -24,10 +26,12 @@ export default function MeetingNotesTab({ notes, onOpenNoteModal, onDeleteNote }
           <DescriptionOutlinedIcon style={{ fontSize: 60, color: '#94a3b8' }} />
           <h3>Chưa có biên bản cuộc họp nào</h3>
           <p>Lưu lại nội dung cuộc họp để cả nhóm cùng theo dõi</p>
-          <button onClick={onOpenNoteModal} className="btn-primary">
-            <AddIcon fontSize="small" />
-            <span>Tạo biên bản đầu tiên</span>
-          </button>
+          {canEdit && (
+            <button onClick={onOpenNoteModal} className="btn-primary">
+              <AddIcon fontSize="small" />
+              <span>Tạo biên bản đầu tiên</span>
+            </button>
+          )}
         </div>
       ) : (
         <div className="notes-grid">
@@ -35,9 +39,11 @@ export default function MeetingNotesTab({ notes, onOpenNoteModal, onDeleteNote }
             <div key={note.id} className="note-card">
               <div className="note-card-header">
                 <h4>{note.title}</h4>
-                <button onClick={() => onDeleteNote(note.id)} className="btn-delete" title="Xóa">
-                  <DeleteOutlineOutlinedIcon fontSize="small" />
-                </button>
+                {canEdit && (
+                  <button onClick={() => onDeleteNote(note.id)} className="btn-delete" title="Xóa biên bản" aria-label="Xóa biên bản">
+                    <DeleteOutlineOutlinedIcon fontSize="small" />
+                  </button>
+                )}
               </div>
               <div className="note-meta">
                 <span><CalendarTodayOutlinedIcon style={{ fontSize: 14 }} /> {new Date(note.meetingDate).toLocaleDateString('vi-VN')}</span>

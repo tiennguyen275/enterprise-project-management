@@ -32,6 +32,11 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
         return await _dbSet.AsNoTracking().Where(predicate).ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<T>> FindDeletedAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
+    {
+        return await _dbSet.IgnoreQueryFilters().AsNoTracking().Where(e => e.IsDeleted).Where(predicate).ToListAsync(cancellationToken);
+    }
+
     public async Task<T> AddAsync(T entity, CancellationToken cancellationToken = default)
     {
         await _dbSet.AddAsync(entity, cancellationToken);

@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { matchesSearch } from '../../utils/textSearch';
+import Modal from '../../components/common/Modal';
+import { useFeedback } from '../../context/FeedbackContext';
+import { toDateInput } from '../../utils/dates';
 import Navbar from '../../components/layout/Navbar';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
@@ -25,7 +28,9 @@ export default function MyTasks() {
   const [selectedProject, setSelectedProject] = useState('all');
   const [selectedTask, setSelectedTask] = useState(null);
   const [commentText, setCommentText] = useState('');
-  const [todayStr] = useState(() => new Date().toISOString().substring(0, 10));
+  const [todayStr] = useState(() => toDateInput());
+  const [loadError, setLoadError] = useState('');
+  const { notifyError } = useFeedback();
 
   useEffect(() => {
     let isMounted = true;
@@ -34,7 +39,7 @@ export default function MyTasks() {
         if (isMounted) setTasks(res.data);
       })
       .catch((err) => {
-        console.error('Lỗi tải công việc cá nhân:', err);
+        if (isMounted) setLoadError(err.response?.data?.message || 'Không kết nối được máy chủ.');
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -46,24 +51,11 @@ export default function MyTasks() {
 
   const handleUpdateStatus = async (taskId, newStatus) => {
     try {
-      const taskToUpdate = tasks.find(t => t.id === taskId);
-      if (!taskToUpdate) return;
-
-      await api.put(`/tasks/${taskId}`, {
-        title: taskToUpdate.title,
-        description: taskToUpdate.description,
-        status: newStatus,
-        priority: taskToUpdate.priority,
-        dueDate: taskToUpdate.dueDate,
-        estimatedHours: taskToUpdate.estimatedHours,
-        actualHours: taskToUpdate.actualHours,
-        assigneeId: taskToUpdate.assigneeId
-      });
-
-      setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: newStatus } : t));
+      const { data } = await api.patch(`/tasks/${taskId}/status`, { status: newStatus });
+      const isOverdue = Boolean(data.dueDate) && data.dueDate.substring(0, 10) < todayStr && data.status !== 4;
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: data.status, isOverdue } : t)));
     } catch (err) {
-      console.error('Lỗi cập nhật trạng thái:', err);
-      alert('Không thể cập nhật trạng thái công việc.');
+      notifyError(err, 'Không thể cập nhật trạng thái công việc.');
     }
   };
 
@@ -72,7 +64,7 @@ export default function MyTasks() {
       const res = await api.get(`/tasks/${taskId}`);
       setSelectedTask(res.data);
     } catch (err) {
-      console.error('Lỗi tải chi tiết task:', err);
+      notifyError(err, 'Không mở được công việc.');
     }
   };
 
@@ -88,8 +80,7 @@ export default function MyTasks() {
       setCommentText('');
       setTasks(prev => prev.map(t => t.id === selectedTask.id ? { ...t, commentCount: t.commentCount + 1 } : t));
     } catch (err) {
-      console.error('Lỗi gửi bình luận:', err);
-      alert('Không thể gửi bình luận.');
+      notifyError(err, 'Không thể gửi bình luận.');
     }
   };
 
@@ -232,6 +223,13 @@ export default function MyTasks() {
 
         {loading ? (
           <div className="loading-state">Đang tải danh sách công việc cá nhân...</div>
+        ) : loadError ? (
+          <div className="empty-state">
+            <WarningAmberOutlinedIcon style={{ fontSize: 52, color: '#b91c1c' }} />
+            <h3>Chưa tải được công việc</h3>
+            <p>{loadError}</p>
+            <button type="button" className="btn-primary" onClick={() => window.location.reload()}>Thử lại</button>
+          </div>
         ) : filteredTasks.length === 0 ? (
           <div className="empty-state">
             <AssignmentOutlinedIcon style={{ fontSize: 60, color: '#94a3b8' }} />
@@ -286,6 +284,8 @@ export default function MyTasks() {
                     <label>Trạng thái</label>
                     <select
                       value={task.status}
+                      disabled={!task.canEdit}
+                      title={task.canEdit ? undefined : 'Bạn chỉ có quyền xem trong dự án này'}
                       onChange={(e) => handleUpdateStatus(task.id, parseInt(e.target.value))}
                       className={`status-select status-${task.status}`}
                     >
@@ -304,47 +304,45 @@ export default function MyTasks() {
       </main>
 
       {selectedTask && (
-        <div className="modal-backdrop">
-          <div className="modal-card task-detail-modal">
-            <div className="detail-modal-header">
-              <div>
-                <span className="task-code">{selectedTask.taskCode}</span>
-                <h2>{selectedTask.title}</h2>
-              </div>
-              <button onClick={() => setSelectedTask(null)} className="btn-close">
-                <CloseIcon fontSize="small" />
-              </button>
+        <Modal label={`Công việc ${selectedTask.taskCode}`} className="task-detail-modal" onClose={() => setSelectedTask(null)}>
+          <div className="detail-modal-header">
+            <div>
+              <span className="task-code">{selectedTask.taskCode}</span>
+              <h2>{selectedTask.title}</h2>
             </div>
-
-            <p className="detail-desc">{selectedTask.description || 'Chưa có mô tả chi tiết.'}</p>
-
-            <div className="comments-section">
-              <h3><ChatBubbleOutlineOutlinedIcon fontSize="small" /> Thảo luận & ghi chú ({selectedTask.comments?.length || 0})</h3>
-              
-              <div className="comments-list">
-                {selectedTask.comments?.map(c => (
-                  <div key={c.id} className="comment-item">
-                    <div className="comment-user">
-                      <strong>{c.userFullName}</strong>
-                      <span>{new Date(c.createdAt).toLocaleTimeString('vi-VN')} {new Date(c.createdAt).toLocaleDateString('vi-VN')}</span>
-                    </div>
-                    <p className="comment-body">{c.content}</p>
-                  </div>
-                ))}
-              </div>
-
-              <form onSubmit={handleAddComment} className="comment-form">
-                <input 
-                  type="text" 
-                  placeholder="Viết bình luận, phản hồi công việc..."
-                  value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
-                />
-                <button type="submit" className="btn-primary">Gửi</button>
-              </form>
-            </div>
+            <button onClick={() => setSelectedTask(null)} className="btn-close" aria-label="Đóng">
+              <CloseIcon fontSize="small" />
+            </button>
           </div>
-        </div>
+
+          <p className="detail-desc">{selectedTask.description || 'Chưa có mô tả chi tiết.'}</p>
+
+          <div className="comments-section">
+            <h3><ChatBubbleOutlineOutlinedIcon fontSize="small" /> Thảo luận & ghi chú ({selectedTask.comments?.length || 0})</h3>
+            
+            <div className="comments-list">
+              {selectedTask.comments?.map(c => (
+                <div key={c.id} className="comment-item">
+                  <div className="comment-user">
+                    <strong>{c.userFullName}</strong>
+                    <span>{new Date(c.createdAt).toLocaleTimeString('vi-VN')} {new Date(c.createdAt).toLocaleDateString('vi-VN')}</span>
+                  </div>
+                  <p className="comment-body">{c.content}</p>
+                </div>
+              ))}
+            </div>
+
+            <form onSubmit={handleAddComment} className="comment-form">
+              <input 
+                type="text" 
+                placeholder="Viết bình luận, phản hồi công việc..."
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+              />
+              <button type="submit" className="btn-primary">Gửi</button>
+            </form>
+          </div>
+        </Modal>
       )}
     </div>
   );

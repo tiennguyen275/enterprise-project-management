@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api from '../../services/api';
+import Modal from '../common/Modal';
+import { useFeedback } from '../../context/FeedbackContext';
+import { getAssignableMembers } from '../../utils/projectRoles';
 import UserAvatar from '../common/UserAvatar';
 import AssigneeSelect from '../common/AssigneeSelect';
 import { normalizeHours, toTaskForm } from '../../utils/taskForm';
@@ -56,6 +59,7 @@ function getActionMeta(action) {
 
 export default function TaskDetailModal({
   selectedTask,
+  canEdit,
   project,
   columns,
   taskEditForm,
@@ -79,6 +83,7 @@ export default function TaskDetailModal({
   onAddSuggestedSubtask,
   onAddComment,
 }) {
+  const { notify, confirm } = useFeedback();
   const fileInputRef = useRef(null);
   const commentFileInputRef = useRef(null);
   const commentImageInputRef = useRef(null);
@@ -167,7 +172,7 @@ export default function TaskDetailModal({
 
   const showToast = (type, text, durationMs = 2600) => {
     if (!isMountedRef.current) {
-      if (type === 'error') window.alert(`${selectedTask.taskCode}: ${text}`);
+      if (type === 'error') notify('error', `${selectedTask.taskCode}: ${text}`);
       return;
     }
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -434,268 +439,284 @@ export default function TaskDetailModal({
   const subPct = subList.length > 0 ? Math.round((doneCount / subList.length) * 100) : 0;
   const isDescriptionDirty = (taskEditForm.description || '') !== (selectedTask.description || '');
 
+  const handleClose = async () => {
+    if (isDescriptionDirty) {
+      const accepted = await confirm({
+        title: 'Bỏ mô tả chưa lưu?',
+        message: 'Phần mô tả bạn vừa sửa chưa được lưu và sẽ mất khi đóng.',
+        confirmLabel: 'Đóng và bỏ thay đổi',
+      });
+      if (!accepted) return;
+    }
+    onClose();
+  };
+
   return (
-    <div className="modal-backdrop">
-      <div className="modal-card task-detail-modal is-split">
-        <div className="detail-modal-header clickup-header">
-          <div className="clickup-breadcrumb">
-            <span className="breadcrumb-project">
-              <span className="project-dot" />
-              {project?.code || 'PROJECT'}
-            </span>
-            <span className="breadcrumb-sep">|</span>
-            <span className="breadcrumb-type">
-              <CheckCircleOutlineIcon style={{ fontSize: 15 }} />
-              Task
-            </span>
-            <span className="breadcrumb-sep">|</span>
-            <span className="breadcrumb-task-code">
-              <span className="code-dot" />
-              {selectedTask.taskCode}
-            </span>
-          </div>
-          <div className="detail-header-actions">
+    <Modal label={`Công việc ${selectedTask.taskCode}`} className="task-detail-modal is-split" onClose={handleClose}>
+      <div className="detail-modal-header clickup-header">
+        <div className="clickup-breadcrumb">
+          <span className="breadcrumb-project">
+            <span className="project-dot" />
+            {project?.code || 'PROJECT'}
+          </span>
+          <span className="breadcrumb-sep">|</span>
+          <span className="breadcrumb-type">
+            <CheckCircleOutlineIcon style={{ fontSize: 15 }} />
+            Công việc
+          </span>
+          <span className="breadcrumb-sep">|</span>
+          <span className="breadcrumb-task-code">
+            <span className="code-dot" />
+            {selectedTask.taskCode}
+          </span>
+        </div>
+        <div className="detail-header-actions">
+          {canEdit && (
             <button type="button" onClick={onDeleteTask} className="btn-delete-task">
               <DeleteOutlineOutlinedIcon style={{ fontSize: 16 }} />
               <span>Xóa công việc</span>
             </button>
-            <button type="button" onClick={onClose} className="btn-close" aria-label="Đóng">
-              <CloseIcon fontSize="small" />
-            </button>
-          </div>
+          )}
+          <button type="button" onClick={handleClose} className="btn-close" aria-label="Đóng">
+            <CloseIcon fontSize="small" />
+          </button>
         </div>
+      </div>
 
-        <div className="detail-modal-split clickup-split">
-          <div className="detail-main-pane">
-            <h2 className="detail-task-title">{selectedTask.title}</h2>
+      <div className="detail-modal-split clickup-split">
+        <div className="detail-main-pane">
+          <h2 className="detail-task-title">{selectedTask.title}</h2>
 
-            <div className="clickup-meta-form">
-              <div className="clickup-prop-grid">
-                <div className="prop-row">
-                  <label className="prop-label">Trạng thái</label>
-                  <div className="prop-control">
-                    <select
-                      className={`status-select-pill status-val-${taskEditForm.status}`}
-                      value={taskEditForm.status}
-                      onChange={handleStatusChange}
-                    >
-                      {columns.map((c) => (
-                        <option key={c.id} value={c.id}>{c.title}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="prop-row">
-                  <label className="prop-label">Người thực hiện</label>
-                  <div className="prop-control prop-assignee-control">
-                    <AssigneeSelect
-                      members={project.members || []}
-                      value={taskEditForm.assigneeId}
-                      onChange={handleAssigneeChange}
-                      placeholder="-- Chưa chỉ định --"
-                    />
-                    <button
-                      type="button"
-                      className="btn-ai-magic"
-                      title="Gợi ý người nhận việc theo khối lượng đang mở"
-                      aria-label="Gợi ý người nhận việc"
-                      onClick={onSuggestAssignees}
-                    >
-                      <AutoAwesomeOutlinedIcon style={{ fontSize: 15 }} />
-                      <span>Gợi ý</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="prop-row">
-                  <label className="prop-label">Độ ưu tiên</label>
-                  <div className="prop-control">
-                    <select
-                      value={taskEditForm.priority}
-                      onChange={handlePriorityChange}
-                    >
-                      <option value={1}>Thấp</option>
-                      <option value={2}>Trung bình</option>
-                      <option value={3}>Cao</option>
-                      <option value={4}>Khẩn cấp</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="prop-row">
-                  <label className="prop-label">Hạn hoàn thành</label>
-                  <div className="prop-control">
-                    <input
-                      type="date"
-                      value={taskEditForm.dueDate}
-                      onChange={handleFieldInput('dueDate')}
-                      onBlur={handleDueDateBlur}
-                      onKeyDown={handleCommitKeyDown}
-                    />
-                  </div>
-                </div>
-
-                <div className="prop-row">
-                  <label className="prop-label">Giờ ước lượng (h)</label>
-                  <div className="prop-control">
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.5"
-                      placeholder="0"
-                      value={taskEditForm.estimatedHours}
-                      onChange={handleFieldInput('estimatedHours')}
-                      onBlur={(e) => handleHoursBlur(e, 'estimatedHours', 'giờ ước lượng')}
-                      onKeyDown={handleCommitKeyDown}
-                    />
-                  </div>
-                </div>
-
-                <div className="prop-row">
-                  <label className="prop-label">Giờ thực tế (h)</label>
-                  <div className="prop-control">
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.5"
-                      placeholder="0"
-                      value={taskEditForm.actualHours}
-                      onChange={handleFieldInput('actualHours')}
-                      onBlur={(e) => handleHoursBlur(e, 'actualHours', 'giờ thực tế')}
-                      onKeyDown={handleCommitKeyDown}
-                    />
-                  </div>
+          <fieldset className="clickup-meta-form" disabled={!canEdit}>
+            <div className="clickup-prop-grid">
+              <div className="prop-row">
+                <label className="prop-label">Trạng thái</label>
+                <div className="prop-control">
+                  <select
+                    className={`status-select-pill status-val-${taskEditForm.status}`}
+                    value={taskEditForm.status}
+                    onChange={handleStatusChange}
+                  >
+                    {columns.map((c) => (
+                      <option key={c.id} value={c.id}>{c.title}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
-              {assigneeSuggestions.length > 0 && (
-                <div className="ai-assignee-list inline-suggestions">
-                  {assigneeSuggestions.map((s) => {
-                    const suggestedMember = project.members?.find((m) => m.userId === s.userId);
-                    return (
-                      <button
-                        type="button"
-                        key={s.userId}
-                        className={`ai-assignee-chip ${s.isRecommended ? 'recommended' : ''}`}
-                        onClick={() => handleAssigneeChange(s.userId)}
-                      >
-                        <span className="ai-assignee-head">
-                          <UserAvatar
-                            name={s.fullName}
-                            email={suggestedMember?.email}
-                            avatarUrl={suggestedMember?.avatarUrl}
-                            size="xs"
-                          />
-                          <strong>{s.fullName}</strong>
-                        </span>
-                        <span>{s.openTasks} việc mở, {s.openEstimatedHours}h</span>
-                        {s.isRecommended && <em>Ít việc nhất</em>}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {(taskEditForm.estimatedHours !== '' || taskEditForm.actualHours !== '') && (() => {
-                const est = parseFloat(taskEditForm.estimatedHours) || 0;
-                const act = parseFloat(taskEditForm.actualHours) || 0;
-                const isOver = est > 0 && act > est;
-                const pct = est > 0 ? Math.min(Math.round((act / est) * 100), 100) : (act > 0 ? 100 : 0);
-
-                return (
-                  <div className="time-tracking-bar-box">
-                    <div className="time-bar-header">
-                      <span>Thực tế {act}h / Ước lượng {est}h</span>
-                      <span className={`time-status-tag ${isOver ? 'over-budget' : 'within-budget'}`}>
-                        {isOver ? `Vượt +${(act - est).toFixed(1)}h` : 'Trong định mức'}
-                      </span>
-                    </div>
-                    <div className="time-bar-track">
-                      <div
-                        className={`time-bar-fill ${isOver ? 'over-budget' : 'within-budget'}`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })()}
-
-              <form onSubmit={handleSaveDescription} className="desc-editor-card">
-                <div className="desc-header-row">
-                  <div className="desc-label-wrap">
-                    <label htmlFor="task-detail-desc">Mô tả</label>
-                    {isDescriptionDirty && <span className="desc-unsaved-badge">Chưa lưu</span>}
-                  </div>
+              <div className="prop-row">
+                <label className="prop-label">Người thực hiện</label>
+                <div className="prop-control prop-assignee-control">
+                  <AssigneeSelect
+                    members={getAssignableMembers(project, taskEditForm.assigneeId)}
+                    value={taskEditForm.assigneeId}
+                    onChange={handleAssigneeChange}
+                    placeholder="-- Chưa chỉ định --"
+                  />
                   <button
                     type="button"
                     className="btn-ai-magic"
-                    disabled={aiDescLoading}
-                    onClick={handleGenerateAiDescription}
+                    title="Gợi ý người nhận việc theo khối lượng đang mở"
+                    aria-label="Gợi ý người nhận việc"
+                    onClick={onSuggestAssignees}
                   >
                     <AutoAwesomeOutlinedIcon style={{ fontSize: 15 }} />
-                    <span>{aiDescLoading ? 'AI đang viết...' : 'Dùng AI'}</span>
+                    <span>Gợi ý</span>
                   </button>
                 </div>
-                <textarea
-                  id="task-detail-desc"
-                  rows={4}
-                  placeholder="Nhập mô tả chi tiết yêu cầu công việc..."
-                  value={taskEditForm.description}
-                  readOnly={aiDescLoading}
-                  onChange={(e) => setTaskEditForm((prev) => ({ ...prev, description: e.target.value }))}
-                />
-                <div className="clickup-save-bar">
-                  <button
-                    type="submit"
-                    className="btn-primary btn-save-desc"
-                    disabled={savingDesc || !isDescriptionDirty}
+              </div>
+
+              <div className="prop-row">
+                <label className="prop-label">Độ ưu tiên</label>
+                <div className="prop-control">
+                  <select
+                    value={taskEditForm.priority}
+                    onChange={handlePriorityChange}
                   >
-                    {savingDesc ? 'Đang lưu...' : 'Lưu mô tả'}
-                  </button>
+                    <option value={1}>Thấp</option>
+                    <option value={2}>Trung bình</option>
+                    <option value={3}>Cao</option>
+                    <option value={4}>Khẩn cấp</option>
+                  </select>
                 </div>
-              </form>
+              </div>
+
+              <div className="prop-row">
+                <label className="prop-label">Hạn hoàn thành</label>
+                <div className="prop-control">
+                  <input
+                    type="date"
+                    value={taskEditForm.dueDate}
+                    onChange={handleFieldInput('dueDate')}
+                    onBlur={handleDueDateBlur}
+                    onKeyDown={handleCommitKeyDown}
+                  />
+                </div>
+              </div>
+
+              <div className="prop-row">
+                <label className="prop-label">Giờ ước lượng (h)</label>
+                <div className="prop-control">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    placeholder="0"
+                    value={taskEditForm.estimatedHours}
+                    onChange={handleFieldInput('estimatedHours')}
+                    onBlur={(e) => handleHoursBlur(e, 'estimatedHours', 'giờ ước lượng')}
+                    onKeyDown={handleCommitKeyDown}
+                  />
+                </div>
+              </div>
+
+              <div className="prop-row">
+                <label className="prop-label">Giờ thực tế (h)</label>
+                <div className="prop-control">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    placeholder="0"
+                    value={taskEditForm.actualHours}
+                    onChange={handleFieldInput('actualHours')}
+                    onBlur={(e) => handleHoursBlur(e, 'actualHours', 'giờ thực tế')}
+                    onKeyDown={handleCommitKeyDown}
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="subtasks-section">
-              <div className="subtasks-header">
-                <h3>
-                  <CheckCircleOutlineIcon fontSize="small" />
-                  <span>Công việc con ({doneCount}/{subList.length})</span>
-                </h3>
-                <span className="subtask-progress-label">{subPct}% hoàn thành</span>
-              </div>
-
-              <div className="subtask-progress-track">
-                <div className="subtask-progress-fill" style={{ width: `${subPct}%` }} />
-              </div>
-
-              {subList.length > 0 && (
-                <div className="subtasks-list">
-                  {subList.map((sub) => (
-                    <div key={sub.id} className={`subtask-item ${sub.status === 4 ? 'subtask-done' : ''}`}>
-                      <label className="subtask-left">
-                        <input
-                          type="checkbox"
-                          checked={sub.status === 4}
-                          onChange={() => onToggleSubtask(sub)}
+            {assigneeSuggestions.length > 0 && (
+              <div className="ai-assignee-list inline-suggestions">
+                {assigneeSuggestions.map((s) => {
+                  const suggestedMember = project.members?.find((m) => m.userId === s.userId);
+                  return (
+                    <button
+                      type="button"
+                      key={s.userId}
+                      className={`ai-assignee-chip ${s.isRecommended ? 'recommended' : ''}`}
+                      onClick={() => handleAssigneeChange(s.userId)}
+                    >
+                      <span className="ai-assignee-head">
+                        <UserAvatar
+                          name={s.fullName}
+                          email={suggestedMember?.email}
+                          avatarUrl={suggestedMember?.avatarUrl}
+                          size="xs"
                         />
-                        <span className="subtask-code">{sub.taskCode}</span>
-                        <span className="subtask-title">{sub.title}</span>
-                      </label>
+                        <strong>{s.fullName}</strong>
+                      </span>
+                      <span>{s.openTasks} việc mở, {s.openEstimatedHours}h</span>
+                      {s.isRecommended && <em>Ít việc nhất</em>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {(taskEditForm.estimatedHours !== '' || taskEditForm.actualHours !== '') && (() => {
+              const est = parseFloat(taskEditForm.estimatedHours) || 0;
+              const act = parseFloat(taskEditForm.actualHours) || 0;
+              const isOver = est > 0 && act > est;
+              const pct = est > 0 ? Math.min(Math.round((act / est) * 100), 100) : (act > 0 ? 100 : 0);
+
+              return (
+                <div className="time-tracking-bar-box">
+                  <div className="time-bar-header">
+                    <span>Thực tế {act}h / Ước lượng {est}h</span>
+                    <span className={`time-status-tag ${isOver ? 'over-budget' : 'within-budget'}`}>
+                      {isOver ? `Vượt +${(act - est).toFixed(1)}h` : 'Trong định mức'}
+                    </span>
+                  </div>
+                  <div className="time-bar-track">
+                    <div
+                      className={`time-bar-fill ${isOver ? 'over-budget' : 'within-budget'}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
+
+            <form onSubmit={handleSaveDescription} className="desc-editor-card">
+              <div className="desc-header-row">
+                <div className="desc-label-wrap">
+                  <label htmlFor="task-detail-desc">Mô tả</label>
+                  {isDescriptionDirty && <span className="desc-unsaved-badge">Chưa lưu</span>}
+                </div>
+                <button
+                  type="button"
+                  className="btn-ai-magic"
+                  disabled={aiDescLoading}
+                  onClick={handleGenerateAiDescription}
+                >
+                  <AutoAwesomeOutlinedIcon style={{ fontSize: 15 }} />
+                  <span>{aiDescLoading ? 'AI đang viết...' : 'Dùng AI'}</span>
+                </button>
+              </div>
+              <textarea
+                id="task-detail-desc"
+                rows={4}
+                placeholder="Nhập mô tả chi tiết yêu cầu công việc..."
+                value={taskEditForm.description}
+                readOnly={aiDescLoading}
+                onChange={(e) => setTaskEditForm((prev) => ({ ...prev, description: e.target.value }))}
+              />
+              <div className="clickup-save-bar">
+                <button
+                  type="submit"
+                  className="btn-primary btn-save-desc"
+                  disabled={savingDesc || !isDescriptionDirty}
+                >
+                  {savingDesc ? 'Đang lưu...' : 'Lưu mô tả'}
+                </button>
+              </div>
+            </form>
+          </fieldset>
+
+          <fieldset className="subtasks-section" disabled={!canEdit}>
+            <div className="subtasks-header">
+              <h3>
+                <CheckCircleOutlineIcon fontSize="small" />
+                <span>Công việc con ({doneCount}/{subList.length})</span>
+              </h3>
+              <span className="subtask-progress-label">{subPct}% hoàn thành</span>
+            </div>
+
+            <div className="subtask-progress-track">
+              <div className="subtask-progress-fill" style={{ width: `${subPct}%` }} />
+            </div>
+
+            {subList.length > 0 && (
+              <div className="subtasks-list">
+                {subList.map((sub) => (
+                  <div key={sub.id} className={`subtask-item ${sub.status === 4 ? 'subtask-done' : ''}`}>
+                    <label className="subtask-left">
+                      <input
+                        type="checkbox"
+                        checked={sub.status === 4}
+                        onChange={() => onToggleSubtask(sub)}
+                      />
+                      <span className="subtask-code">{sub.taskCode}</span>
+                      <span className="subtask-title">{sub.title}</span>
+                    </label>
+                    {canEdit && (
                       <button
                         type="button"
                         className="btn-remove-subtask"
                         title="Xóa công việc con"
-                        onClick={() => onDeleteSubtask(sub.id)}
+                        onClick={() => onDeleteSubtask(sub)}
                       >
                         <DeleteOutlineOutlinedIcon style={{ fontSize: 16 }} />
                       </button>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
 
+            {canEdit && (
               <form onSubmit={onAddSubtask} className="subtask-add-form">
                 <input
                   type="text"
@@ -705,7 +726,9 @@ export default function TaskDetailModal({
                 />
                 <button type="submit" className="btn-secondary">+ Thêm việc con</button>
               </form>
+            )}
 
+            {canEdit && (
               <div className="ai-subtask-box">
                 <button
                   type="button"
@@ -730,20 +753,22 @@ export default function TaskDetailModal({
                   </ul>
                 )}
               </div>
-            </div>
+            )}
+          </fieldset>
 
-            <div className="attachments-section">
-              <div className="attachments-header">
-                <h3>
-                  <AttachFileOutlinedIcon fontSize="small" />
-                  <span>Tệp đính kèm ({attachments.length})</span>
-                </h3>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  style={{ display: 'none' }}
-                  onChange={handleUploadAttachment}
-                />
+          <div className="attachments-section">
+            <div className="attachments-header">
+              <h3>
+                <AttachFileOutlinedIcon fontSize="small" />
+                <span>Tệp đính kèm ({attachments.length})</span>
+              </h3>
+              <input
+                ref={fileInputRef}
+                type="file"
+                style={{ display: 'none' }}
+                onChange={handleUploadAttachment}
+              />
+              {canEdit && (
                 <button
                   type="button"
                   className="btn-upload-attachment"
@@ -753,27 +778,29 @@ export default function TaskDetailModal({
                   <AttachFileOutlinedIcon style={{ fontSize: 15 }} />
                   <span>{uploadingFile ? 'Đang tải lên...' : '+ Đính kèm tệp'}</span>
                 </button>
-              </div>
+              )}
+            </div>
 
-              {attachments.length === 0 ? (
-                <p className="attachments-empty">Chưa có tệp đính kèm nào (hỗ trợ PDF, ảnh, Word, Excel, ZIP tối đa 10 MB).</p>
-              ) : (
-                <div className="attachments-list">
-                  {attachments.map((att) => (
-                    <div key={att.id} className="attachment-item">
-                      <div className="attachment-info">
-                        <strong title={att.fileName}>{att.fileName}</strong>
-                        <span>{formatFileSize(att.fileSizeBytes)} · {att.uploadedByName}</span>
-                      </div>
-                      <div className="attachment-actions">
-                        <button
-                          type="button"
-                          className="btn-att-action"
-                          title="Tải xuống"
-                          onClick={() => handleDownloadAttachment(att)}
-                        >
-                          <DownloadOutlinedIcon style={{ fontSize: 16 }} />
-                        </button>
+            {attachments.length === 0 ? (
+              <p className="attachments-empty">Chưa có tệp đính kèm nào (hỗ trợ PDF, ảnh, Word, Excel, ZIP tối đa 10 MB).</p>
+            ) : (
+              <div className="attachments-list">
+                {attachments.map((att) => (
+                  <div key={att.id} className="attachment-item">
+                    <div className="attachment-info">
+                      <strong title={att.fileName}>{att.fileName}</strong>
+                      <span>{formatFileSize(att.fileSizeBytes)} · {att.uploadedByName}</span>
+                    </div>
+                    <div className="attachment-actions">
+                      <button
+                        type="button"
+                        className="btn-att-action"
+                        title="Tải xuống"
+                        onClick={() => handleDownloadAttachment(att)}
+                      >
+                        <DownloadOutlinedIcon style={{ fontSize: 16 }} />
+                      </button>
+                      {canEdit && (
                         <button
                           type="button"
                           className="btn-att-action is-danger"
@@ -782,119 +809,121 @@ export default function TaskDetailModal({
                         >
                           <DeleteOutlineOutlinedIcon style={{ fontSize: 16 }} />
                         </button>
-                      </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <aside className="detail-activity-pane">
+          <div className="activity-pane-tabs">
+            <button
+              type="button"
+              className={`activity-tab-btn ${rightTab === 'comments' ? 'active' : ''}`}
+              onClick={() => setRightTab('comments')}
+            >
+              <span>Thảo luận</span>
+              <span className="tab-count">{commentsCount}</span>
+            </button>
+            <button
+              type="button"
+              className={`activity-tab-btn ${rightTab === 'history' ? 'active' : ''}`}
+              onClick={() => setRightTab('history')}
+            >
+              <span>Nhật ký</span>
+              <span className="tab-count">{taskActivities.length}</span>
+            </button>
           </div>
 
-          <aside className="detail-activity-pane">
-            <div className="activity-pane-tabs">
-              <button
-                type="button"
-                className={`activity-tab-btn ${rightTab === 'comments' ? 'active' : ''}`}
-                onClick={() => setRightTab('comments')}
-              >
-                <span>Thảo luận</span>
-                <span className="tab-count">{commentsCount}</span>
-              </button>
-              <button
-                type="button"
-                className={`activity-tab-btn ${rightTab === 'history' ? 'active' : ''}`}
-                onClick={() => setRightTab('history')}
-              >
-                <span>Nhật ký</span>
-                <span className="tab-count">{taskActivities.length}</span>
-              </button>
-            </div>
-
-            {rightTab === 'comments' ? (
-              <div className="activity-comments-wrap">
-                <div className="activity-pane-body">
-                  {commentsCount === 0 ? (
-                    <div className="activity-empty-state">
-                      <p>Chưa có bình luận nào cho công việc này.</p>
-                      <span>Bắt đầu trao đổi với nhóm ở ô bên dưới.</span>
-                    </div>
-                  ) : (
-                    <div className="clickup-comments-list">
-                      {selectedTask.comments.map((c) => {
-                        const commentMember = project.members?.find((m) => m.userId === c.userId);
-                        return (
-                          <div key={c.id} className="clickup-comment-row">
-                            <UserAvatar
-                              name={c.userFullName}
-                              email={commentMember?.email}
-                              avatarUrl={commentMember?.avatarUrl}
-                              size="sm"
-                            />
-                            <div className="clickup-comment-content">
-                              <div className="clickup-comment-meta">
-                                <strong>{c.userFullName}</strong>
-                                <span>{formatDateTime(c.createdAt)}</span>
-                              </div>
-                              <div className="clickup-comment-bubble">
-                                <p>{c.content}</p>
-                              </div>
+          {rightTab === 'comments' ? (
+            <div className="activity-comments-wrap">
+              <div className="activity-pane-body">
+                {commentsCount === 0 ? (
+                  <div className="activity-empty-state">
+                    <p>Chưa có bình luận nào cho công việc này.</p>
+                    <span>Bắt đầu trao đổi với nhóm ở ô bên dưới.</span>
+                  </div>
+                ) : (
+                  <div className="clickup-comments-list">
+                    {selectedTask.comments.map((c) => {
+                      const commentMember = project.members?.find((m) => m.userId === c.userId);
+                      return (
+                        <div key={c.id} className="clickup-comment-row">
+                          <UserAvatar
+                            name={c.userFullName}
+                            email={commentMember?.email}
+                            avatarUrl={commentMember?.avatarUrl}
+                            size="sm"
+                          />
+                          <div className="clickup-comment-content">
+                            <div className="clickup-comment-meta">
+                              <strong>{c.userFullName}</strong>
+                              <span>{formatDateTime(c.createdAt)}</span>
+                            </div>
+                            <div className="clickup-comment-bubble">
+                              <p>{c.content}</p>
                             </div>
                           </div>
-                        );
-                      })}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <form onSubmit={handleSubmitComment} className="activity-pane-composer">
+                <input
+                  ref={commentImageInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={handleSelectCommentFile}
+                />
+                <input
+                  ref={commentFileInputRef}
+                  type="file"
+                  style={{ display: 'none' }}
+                  onChange={handleSelectCommentFile}
+                />
+                <div className="composer-unified-box">
+                  {pendingCommentFile && (
+                    <div className="composer-pending-file">
+                      {pendingCommentFile.isImage && pendingCommentFile.previewUrl ? (
+                        <img
+                          src={pendingCommentFile.previewUrl}
+                          alt={pendingCommentFile.file.name}
+                          className="pending-file-thumb"
+                        />
+                      ) : (
+                        <AttachFileOutlinedIcon style={{ fontSize: 16, color: '#2563eb' }} />
+                      )}
+                      <div className="pending-file-meta">
+                        <strong title={pendingCommentFile.file.name}>{pendingCommentFile.file.name}</strong>
+                        <span>{formatFileSize(pendingCommentFile.file.size)}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-clear-pending"
+                        title="Bỏ tệp đính kèm"
+                        onClick={clearPendingCommentFile}
+                      >
+                        <CloseIcon style={{ fontSize: 14 }} />
+                      </button>
                     </div>
                   )}
-                </div>
-
-                <form onSubmit={handleSubmitComment} className="activity-pane-composer">
-                  <input
-                    ref={commentImageInputRef}
-                    type="file"
-                    accept="image/*"
-                    style={{ display: 'none' }}
-                    onChange={handleSelectCommentFile}
-                  />
-                  <input
-                    ref={commentFileInputRef}
-                    type="file"
-                    style={{ display: 'none' }}
-                    onChange={handleSelectCommentFile}
-                  />
-                  <div className="composer-unified-box">
-                    {pendingCommentFile && (
-                      <div className="composer-pending-file">
-                        {pendingCommentFile.isImage && pendingCommentFile.previewUrl ? (
-                          <img
-                            src={pendingCommentFile.previewUrl}
-                            alt={pendingCommentFile.file.name}
-                            className="pending-file-thumb"
-                          />
-                        ) : (
-                          <AttachFileOutlinedIcon style={{ fontSize: 16, color: '#2563eb' }} />
-                        )}
-                        <div className="pending-file-meta">
-                          <strong title={pendingCommentFile.file.name}>{pendingCommentFile.file.name}</strong>
-                          <span>{formatFileSize(pendingCommentFile.file.size)}</span>
-                        </div>
-                        <button
-                          type="button"
-                          className="btn-clear-pending"
-                          title="Bỏ tệp đính kèm"
-                          onClick={clearPendingCommentFile}
-                        >
-                          <CloseIcon style={{ fontSize: 14 }} />
-                        </button>
-                      </div>
-                    )}
-                    <div className="composer-input-row">
-                      <input
-                        type="text"
-                        placeholder="Ghi chú, phản hồi công việc..."
-                        value={commentText}
-                        onChange={(e) => setCommentText(e.target.value)}
-                        disabled={sendingComment}
-                      />
-                      <div className="composer-inline-actions">
+                  <div className="composer-input-row">
+                    <input
+                      type="text"
+                      placeholder="Ghi chú, phản hồi công việc..."
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
+                      disabled={sendingComment}
+                    />
+                    <div className="composer-inline-actions">
+                      {canEdit && (
                         <button
                           type="button"
                           className="btn-composer-tool"
@@ -904,6 +933,8 @@ export default function TaskDetailModal({
                         >
                           <ImageOutlinedIcon style={{ fontSize: 18 }} />
                         </button>
+                      )}
+                      {canEdit && (
                         <button
                           type="button"
                           className="btn-composer-tool"
@@ -913,67 +944,67 @@ export default function TaskDetailModal({
                         >
                           <AttachFileOutlinedIcon style={{ fontSize: 18 }} />
                         </button>
-                        <button
-                          type="submit"
-                          className="btn-send-comment"
-                          title="Gửi bình luận"
-                          disabled={sendingComment || (!commentText.trim() && !pendingCommentFile)}
-                        >
-                          <SendOutlinedIcon style={{ fontSize: 16 }} />
-                        </button>
-                      </div>
+                      )}
+                      <button
+                        type="submit"
+                        className="btn-send-comment"
+                        title="Gửi bình luận"
+                        disabled={sendingComment || (!commentText.trim() && !pendingCommentFile)}
+                      >
+                        <SendOutlinedIcon style={{ fontSize: 16 }} />
+                      </button>
                     </div>
                   </div>
-                </form>
-              </div>
-            ) : (
-              <div className="activity-history-wrap">
-                <div className="activity-pane-body">
-                  {taskActivities.length === 0 ? (
-                    <div className="activity-empty-state">
-                      <HistoryIcon style={{ fontSize: 28, color: '#94a3b8' }} />
-                      <p>Chưa có nhật ký chỉnh sửa nào.</p>
-                      <span>Mọi thay đổi về trạng thái, người thực hiện, hạn chót, việc con hoặc tệp đính kèm sẽ tự động được ghi lại tại đây.</span>
-                    </div>
-                  ) : (
-                    <div className="task-history-timeline">
-                      {taskActivities.map((act) => {
-                        const badge = getActionMeta(act.action);
-                        return (
-                          <div key={act.id} className="task-history-item">
-                            <UserAvatar
-                              name={act.actorName}
-                              avatarUrl={act.actorAvatarUrl}
-                              size="sm"
-                            />
-                            <div className="history-item-body">
-                              <div className="history-item-header">
-                                <strong>{act.actorName}</strong>
-                                <span className={`history-action-tag tone-${badge.tone}`}>{badge.label}</span>
-                              </div>
-                              <p className="history-item-desc">{act.description}</p>
-                              <span className="history-item-time">{formatDateTime(act.createdAt)}</span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
                 </div>
+              </form>
+            </div>
+          ) : (
+            <div className="activity-history-wrap">
+              <div className="activity-pane-body">
+                {taskActivities.length === 0 ? (
+                  <div className="activity-empty-state">
+                    <HistoryIcon style={{ fontSize: 28, color: '#94a3b8' }} />
+                    <p>Chưa có nhật ký chỉnh sửa nào.</p>
+                    <span>Mọi thay đổi về trạng thái, người thực hiện, hạn chót, việc con hoặc tệp đính kèm sẽ tự động được ghi lại tại đây.</span>
+                  </div>
+                ) : (
+                  <div className="task-history-timeline">
+                    {taskActivities.map((act) => {
+                      const badge = getActionMeta(act.action);
+                      return (
+                        <div key={act.id} className="task-history-item">
+                          <UserAvatar
+                            name={act.actorName}
+                            avatarUrl={act.actorAvatarUrl}
+                            size="sm"
+                          />
+                          <div className="history-item-body">
+                            <div className="history-item-header">
+                              <strong>{act.actorName}</strong>
+                              <span className={`history-action-tag tone-${badge.tone}`}>{badge.label}</span>
+                            </div>
+                            <p className="history-item-desc">{act.description}</p>
+                            <span className="history-item-time">{formatDateTime(act.createdAt)}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            )}
-          </aside>
-        </div>
-
-        {apiToast && (
-          <div className={`task-api-toast is-${apiToast.type}`} role="status" aria-live="polite">
-            {apiToast.type === 'success' && <CheckCircleOutlineIcon style={{ fontSize: 17 }} />}
-            {apiToast.type === 'error' && <ErrorOutlineIcon style={{ fontSize: 17 }} />}
-            {apiToast.type === 'loading' && <span className="toast-spinner" />}
-            <span>{apiToast.text}</span>
-          </div>
-        )}
+            </div>
+          )}
+        </aside>
       </div>
-    </div>
+
+      {apiToast && (
+        <div className={`task-api-toast is-${apiToast.type}`} role="status" aria-live="polite">
+          {apiToast.type === 'success' && <CheckCircleOutlineIcon style={{ fontSize: 17 }} />}
+          {apiToast.type === 'error' && <ErrorOutlineIcon style={{ fontSize: 17 }} />}
+          {apiToast.type === 'loading' && <span className="toast-spinner" />}
+          <span>{apiToast.text}</span>
+        </div>
+      )}
+    </Modal>
   );
 }

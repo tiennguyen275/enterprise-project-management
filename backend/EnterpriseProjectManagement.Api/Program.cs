@@ -29,6 +29,7 @@ builder.Services.AddSwaggerGen(options =>
     options.InferSecuritySchemes();
 });
 
+builder.Services.AddSingleton<EnterpriseProjectManagement.Api.Hubs.ProjectConnectionTracker>();
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 

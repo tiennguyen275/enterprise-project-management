@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using EnterpriseProjectManagement.Api.Authorization;
+using EnterpriseProjectManagement.Application.Common.Interfaces;
 using EnterpriseProjectManagement.Application.Features.Activities.Services;
 using EnterpriseProjectManagement.Application.Features.Notifications.Services;
 using EnterpriseProjectManagement.Application.Features.Projects.DTOs;
@@ -18,15 +19,18 @@ public class ProjectsController : ControllerBase
     private readonly IProjectService _projectService;
     private readonly IActivityLogService _activityLogService;
     private readonly INotificationService _notificationService;
+    private readonly IRealtimeNotificationService _realtimeNotificationService;
 
     public ProjectsController(
         IProjectService projectService,
         IActivityLogService activityLogService,
-        INotificationService notificationService)
+        INotificationService notificationService,
+        IRealtimeNotificationService realtimeNotificationService)
     {
         _projectService = projectService;
         _activityLogService = activityLogService;
         _notificationService = notificationService;
+        _realtimeNotificationService = realtimeNotificationService;
     }
 
     private Guid GetCurrentUserId()
@@ -96,6 +100,10 @@ public class ProjectsController : ControllerBase
         {
             return NotFound(new { message = ex.Message });
         }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpDelete("{id:guid}")]
@@ -121,7 +129,7 @@ public class ProjectsController : ControllerBase
                 actorId,
                 "member_added",
                 project?.Code,
-                $"Mời {addedMember.FullName} tham gia dự án ({role})",
+                $"Mời {addedMember.FullName} tham gia dự án với vai trò {FormatRole(role)}",
                 cancellationToken);
 
             if (addedMember.UserId != actorId && project != null)
@@ -136,7 +144,43 @@ public class ProjectsController : ControllerBase
                     cancellationToken);
             }
 
+            await _realtimeNotificationService.NotifyProjectDataChangedAsync(id, "members", cancellationToken);
             return Ok(new { message = "Đã thêm thành viên vào dự án thành công." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    private static string FormatRole(ProjectRole role) => role switch
+    {
+        ProjectRole.ProjectManager => "Quản lý dự án",
+        ProjectRole.Viewer => "Người xem",
+        _ => "Thành viên thực hiện"
+    };
+
+    [HttpPatch("{id:guid}/members/{memberUserId:guid}/role")]
+    [ProjectAccess(ProjectResource.Project, "id", Level = ProjectAccessLevel.Manager)]
+    public async Task<IActionResult> UpdateMemberRole(Guid id, Guid memberUserId, [FromBody] UpdateMemberRoleRequestDto request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var member = await _projectService.UpdateMemberRoleAsync(id, memberUserId, request.Role, cancellationToken);
+            var project = await _projectService.GetProjectByIdAsync(id, cancellationToken);
+            await _activityLogService.LogAsync(
+                id,
+                GetCurrentUserId(),
+                "member_role_changed",
+                project?.Code,
+                $"Đổi vai trò của {member.FullName} thành {FormatRole(member.Role)}",
+                cancellationToken);
+            await _realtimeNotificationService.NotifyProjectDataChangedAsync(id, "members", cancellationToken);
+            return Ok(member);
         }
         catch (KeyNotFoundException ex)
         {
@@ -155,14 +199,21 @@ public class ProjectsController : ControllerBase
         try
         {
             var actorId = GetCurrentUserId();
-            await _projectService.RemoveMemberAsync(id, memberUserId, actorId, cancellationToken);
             var project = await _projectService.GetProjectByIdAsync(id, cancellationToken);
+            var removedMember = project?.Members.FirstOrDefault(m => m.UserId == memberUserId);
+            await _projectService.RemoveMemberAsync(id, memberUserId, actorId, cancellationToken);
+            await _realtimeNotificationService.NotifyProjectDataChangedAsync(id, "members", CancellationToken.None);
+            if (!await _projectService.CanUserAccessProjectAsync(id, memberUserId, CancellationToken.None))
+            {
+                await _realtimeNotificationService.RemoveUserFromProjectAsync(id, memberUserId, CancellationToken.None);
+            }
+
             await _activityLogService.LogAsync(
                 id,
                 actorId,
                 "member_removed",
                 project?.Code,
-                "Đã gỡ một thành viên khỏi dự án",
+                $"Gỡ {removedMember?.FullName ?? "một thành viên"} khỏi dự án",
                 cancellationToken);
             return NoContent();
         }
