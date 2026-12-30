@@ -10,7 +10,7 @@
   npm --prefix frontend run dev
   ```
 - Tài khoản sử dụng:
-  - **Admin (Ban Giám Đốc)**: `tienmn2001@gmail.com` (nhìn thấy toàn bộ dự án công ty, có quyền quản trị nhân sự).
+  - **Admin (Ban Giám Đốc)**: tài khoản quản trị của người trình bày (nhìn thấy toàn bộ dự án công ty, có quyền quản trị nhân sự).
   - **Nhân viên demo (Mật khẩu chung: `Demo@2026`)**: `quan.pm@epms-demo.vn` (PM), `nam.be@epms-demo.vn` (Backend Dev), `bao.qa@epms-demo.vn` (QA — có công việc quá hạn để minh họa cảnh báo).
 
 ---
@@ -19,7 +19,7 @@
 
 ### Phút 0:00 – 1:00 | Xác thực & Tổng quan Doanh nghiệp (Góc nhìn Admin)
 1. Mở trang **Đăng nhập (`/login`)**: giới thiệu ghi nhớ email, Google OAuth và luồng Quên mật khẩu qua OTP.
-2. Đăng nhập bằng tài khoản **Admin (`tienmn2001@gmail.com`)**:
+2. Đăng nhập bằng **tài khoản quản trị (Admin)**:
    - Chỉ vào **Header 3 cột**: nhãn `Admin`, Avatar cá nhân, Chuông thông báo Realtime và thanh Spotlight Search (`Ctrl + K`).
    - Chỉ vào **Dashboard**: 4 thẻ KPI tổng quan, thanh tìm kiếm không dấu, bộ lọc trạng thái, sắp xếp và **cụm Avatar thành viên xếp chồng** trên từng thẻ dự án.
 
