@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" width="1200" height="790" role="img" aria-labelledby="14-dfd-quan-ly-cong-viec-title 14-dfd-quan-ly-cong-viec-desc" font-family="'Segoe UI', Arial, sans-serif"><title id="14-dfd-quan-ly-cong-viec-title">DFD dưới đỉnh: quản lý công việc</title><desc id="14-dfd-quan-ly-cong-viec-desc">Ba chức năng con của quản lý công việc và các kho dữ liệu liên quan.</desc><rect width="1200" height="790" fill="#fff"/>
+<path d="M170 214L406.291 214" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M406.291 246L170 246" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M170 404L406.291 404" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M406.291 436L170 436" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M170 594L406.291 594" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M406.291 626L170 626" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M510 182L510 100" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M920 164L796 164Q790 164 790 170L790 202Q790 208 784 208L607.766 208" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M618.461 222L954 222Q960 222 960 216L960 186" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M615.217 244L784 244Q790 244 790 250L790 276Q790 282 796 282L920 282" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M618.461 428L920 428" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M611.973 402L684 402Q690 402 690 396L690 66Q690 60 684 60L620 60" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M620 610L920 610" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M920 304L751 304Q745 304 745 310L745 580Q745 586 739 586L605.263 586" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<rect x="30" y="182" width="140" height="476" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+<text x="100" y="425" font-size="15" fill="#0f172a" font-weight="600" text-anchor="middle">Người dùng</text>
+<ellipse cx="510" cy="60" rx="110.0" ry="40.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="510" y="56" font-size="15" fill="#0f172a" font-weight="400" text-anchor="middle">4</text>
+<text x="510" y="74" font-size="15" fill="#0f172a" font-weight="400" text-anchor="middle">Trao đổi, thông báo</text>
+<ellipse cx="510" cy="230" rx="110.0" ry="48.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="510" y="217" font-size="15" fill="#0f172a" font-weight="400" text-anchor="middle">3.1</text>
+<text x="510" y="235" font-size="15" fill="#0f172a" font-weight="400" text-anchor="middle">Tạo và cập nhật</text>
+<text x="510" y="253" font-size="15" fill="#0f172a" font-weight="400" text-anchor="middle">công việc</text>
+<ellipse cx="510" cy="420" rx="110.0" ry="48.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="510" y="407" font-size="15" fill="#0f172a" font-weight="400" text-anchor="middle">3.2</text>
+<text x="510" y="425" font-size="15" fill="#0f172a" font-weight="400" text-anchor="middle">Bình luận và</text>
+<text x="510" y="443" font-size="15" fill="#0f172a" font-weight="400" text-anchor="middle">đính kèm tệp</text>
+<ellipse cx="510" cy="610" rx="110.0" ry="48.0" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="510" y="597" font-size="15" fill="#0f172a" font-weight="400" text-anchor="middle">3.3</text>
+<text x="510" y="615" font-size="15" fill="#0f172a" font-weight="400" text-anchor="middle">Lập tiến độ,</text>
+<text x="510" y="633" font-size="15" fill="#0f172a" font-weight="400" text-anchor="middle">tính đường găng</text>
+<rect x="920" y="114.0" width="260" height="72" fill="#f1f5f9"/><path d="M920 114.0H1180M920 186.0H1180" stroke="#0f172a" stroke-width="1.6"/>
+<text x="1050" y="137" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">D2</text>
+<text x="1050" y="155" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Projects, ProjectMembers,</text>
+<text x="1050" y="173" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">ProjectActivityLogs</text>
+<rect x="920" y="262.0" width="260" height="56" fill="#f1f5f9"/><path d="M920 262.0H1180M920 318.0H1180" stroke="#0f172a" stroke-width="1.6"/>
+<text x="1050" y="286" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">D3</text>
+<text x="1050" y="304" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">ProjectTasks</text>
+<rect x="920" y="404.0" width="260" height="72" fill="#f1f5f9"/><path d="M920 404.0H1180M920 476.0H1180" stroke="#0f172a" stroke-width="1.6"/>
+<text x="1050" y="427" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">D3</text>
+<text x="1050" y="445" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">TaskComments,</text>
+<text x="1050" y="463" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">TaskAttachments</text>
+<rect x="920" y="582.0" width="260" height="56" fill="#f1f5f9"/><path d="M920 582.0H1180M920 638.0H1180" stroke="#0f172a" stroke-width="1.6"/>
+<text x="1050" y="606" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">D3</text>
+<text x="1050" y="624" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">TaskDependencies</text>
+<path d="M406.291 214L397.291 209.5L397.291 218.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="224.55" y="193" width="130.9" height="18" fill="#fff"/><text x="290" y="206" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">công việc, trạng thái</text>
+<path d="M170 246L179 250.5L179 241.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="223.575" y="251" width="132.85" height="18" fill="#fff"/><text x="290" y="264" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">danh sách công việc</text>
+<path d="M406.291 404L397.291 399.5L397.291 408.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="243.075" y="383" width="93.85" height="18" fill="#fff"/><text x="290" y="396" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">bình luận, tệp</text>
+<path d="M170 436L179 440.5L179 431.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="244.7" y="441" width="90.6" height="18" fill="#fff"/><text x="290" y="454" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">thảo luận, tệp</text>
+<path d="M406.291 594L397.291 589.5L397.291 598.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="235.6" y="573" width="108.8" height="18" fill="#fff"/><text x="290" y="586" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">ràng buộc, độ trễ</text>
+<path d="M170 626L179 630.5L179 621.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="202.775" y="631" width="174.45" height="18" fill="#fff"/><text x="290" y="644" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">đường găng, thời gian dự trữ</text>
+<path d="M510 100L505.5 109L514.5 109Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="477.7" y="133" width="64.6" height="18" fill="#fff"/><text x="510" y="146" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">giao việc</text>
+<path d="M607.766 208L616.766 212.5L616.766 203.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="796.77" y="143" width="106.46" height="18" fill="#fff"/><text x="850" y="156" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">vai trò, mã dự án</text>
+<path d="M618.461 222L627.461 226.5L627.461 217.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M960 186L955.5 195L964.5 195Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="823.225" y="205" width="53.55" height="18" fill="#fff"/><text x="850" y="218" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">nhật ký</text>
+<path d="M615.217 244L624.217 248.5L624.217 239.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M920 282L911 277.5L911 286.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="816.075" y="261" width="67.85" height="18" fill="#fff"/><text x="850" y="274" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">công việc</text>
+<path d="M618.461 428L627.461 432.5L627.461 423.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M920 428L911 423.5L911 432.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="803.075" y="407" width="93.85" height="18" fill="#fff"/><text x="850" y="420" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">bình luận, tệp</text>
+<path d="M620 60L629 64.5L629 55.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="644.57" y="107" width="90.86" height="18" fill="#fff"/><text x="690" y="120" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">bình luận mới</text>
+<path d="M620 610L629 614.5L629 605.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M920 610L911 605.5L911 614.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="816.075" y="589" width="67.85" height="18" fill="#fff"/><text x="850" y="602" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">ràng buộc</text>
+<path d="M605.263 586L614.263 590.5L614.263 581.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="696.45" y="507" width="97.1" height="18" fill="#fff"/><text x="745" y="520" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">ước lượng, hạn</text>
+<rect x="556" y="680" width="533.98" height="19" fill="#fff"/><text x="560" y="694" font-size="13" fill="#475569" font-weight="400" text-anchor="start">Không vẽ: 3.2 đọc vai trò và ghi nhật ký ở D2; 3.3 đọc vai trò và ngày bắt đầu dự án ở D2;</text>
+<rect x="556" y="702" width="471.84" height="19" fill="#fff"/><text x="560" y="716" font-size="13" fill="#475569" font-weight="400" text-anchor="start">cả ba đọc D1 để kiểm tra quyền và lấy tên. Nội dung tệp lưu ở thư mục uploads.</text>
+<rect x="556" y="724" width="559.46" height="19" fill="#fff"/><text x="560" y="738" font-size="13" fill="#475569" font-weight="400" text-anchor="start">3.2 đọc ProjectTasks để biết người phụ trách; 3.1 đọc TaskComments để hiện cùng công việc.</text>
+<rect x="556" y="746" width="484.45" height="19" fill="#fff"/><text x="560" y="760" font-size="13" fill="#475569" font-weight="400" text-anchor="start">Ở mức đỉnh, &quot;công việc&quot; gồm cả ràng buộc và &quot;bình luận&quot; gồm cả tệp đính kèm.</text>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" width="1240" height="560" role="img" aria-labelledby="10-bpmn-giao-viec-title 10-bpmn-giao-viec-desc" font-family="'Segoe UI', Arial, sans-serif"><title id="10-bpmn-giao-viec-title">BPMN: giao và hoàn thành công việc</title><desc id="10-bpmn-giao-viec-desc">Người giao việc, hệ thống và người thực hiện phối hợp từ lúc tạo công việc đến khi hoàn thành.</desc><rect width="1240" height="560" fill="#fff"/>
+<rect x="20" y="20" width="1200" height="150" fill="#fff" stroke="#64748b" stroke-width="1.4"/><rect x="20" y="20" width="34" height="150" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/><text transform="translate(42 95.0) rotate(-90)" font-size="14" font-weight="600" text-anchor="middle" fill="#0f172a">Người giao việc</text>
+<rect x="20" y="170" width="1200" height="150" fill="#fff" stroke="#64748b" stroke-width="1.4"/><rect x="20" y="170" width="34" height="150" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/><text transform="translate(42 245.0) rotate(-90)" font-size="14" font-weight="600" text-anchor="middle" fill="#0f172a">Hệ thống EPMS</text>
+<rect x="20" y="320" width="1200" height="150" fill="#fff" stroke="#64748b" stroke-width="1.4"/><rect x="20" y="320" width="34" height="150" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/><text transform="translate(42 395.0) rotate(-90)" font-size="14" font-weight="600" text-anchor="middle" fill="#0f172a">Người thực hiện</text>
+<path d="M107 95L135 95" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M205 130L205 210" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M275 245L321 245" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M369 245L410 245" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M345 221L345 101Q345 95 339 95L275 95" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M480 280L480 360" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M550 395L590 395" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M660 360L660 280" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M660 210L660 130" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M730 95L786 95" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M834 95L890 95" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M960 130L960 210" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M1030 245L1103 245" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M810 119L810 446Q810 452 804 452L486 452Q480 452 480 446L480 430" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="90" cy="95" r="17" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+<rect x="135.0" y="60.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="205" y="82" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Nhập công việc,</text>
+<text x="205" y="100" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">chọn người</text>
+<text x="205" y="118" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">thực hiện</text>
+<rect x="135.0" y="210.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="205" y="241" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Kiểm tra quyền</text>
+<text x="205" y="259" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">và dữ liệu</text>
+<path d="M345 221L369 245L345 269L321 245Z" fill="#fff" stroke="#0f172a" stroke-width="1.6"/><path d="M338 237L352 253M352 237L338 253" stroke="#0f172a" stroke-width="2.4"/>
+<rect x="410.0" y="210.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="480" y="241" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Lưu công việc,</text>
+<text x="480" y="259" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">gửi thông báo</text>
+<rect x="410.0" y="360.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="480" y="391" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Thực hiện</text>
+<text x="480" y="409" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">công việc</text>
+<rect x="590.0" y="360.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="660" y="391" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Kéo thẻ sang</text>
+<text x="660" y="409" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Chờ duyệt</text>
+<rect x="590.0" y="210.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="660" y="241" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Lưu trạng thái,</text>
+<text x="660" y="259" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">ghi nhật ký</text>
+<rect x="590.0" y="60.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="660" y="91" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Kiểm tra</text>
+<text x="660" y="109" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">kết quả</text>
+<path d="M810 71L834 95L810 119L786 95Z" fill="#fff" stroke="#0f172a" stroke-width="1.6"/><path d="M803 87L817 103M817 87L803 103" stroke="#0f172a" stroke-width="2.4"/>
+<rect x="890.0" y="60.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="960" y="91" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Kéo thẻ sang</text>
+<text x="960" y="109" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Hoàn thành</text>
+<rect x="890.0" y="210.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="960" y="241" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Lưu trạng thái,</text>
+<text x="960" y="259" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">ghi nhật ký</text>
+<circle cx="1120" cy="245" r="17" fill="#fff" stroke="#0f172a" stroke-width="4"/>
+<rect x="318.77" y="273" width="52.46" height="19" fill="#fff"/><text x="345" y="287" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Hợp lệ?</text>
+<rect x="792.87" y="47" width="34.26" height="19" fill="#fff"/><text x="810" y="61" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Đạt?</text>
+<path d="M135 95L126 90.5L126 99.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M205 210L209.5 201L200.5 201Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M321 245L312 240.5L312 249.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M410 245L401 240.5L401 249.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="376.395" y="224" width="25.21" height="18" fill="#fff"/><text x="389" y="237" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Có</text>
+<path d="M275 95L284 99.5L284 90.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="321.67" y="142" width="46.66" height="18" fill="#fff"/><text x="345" y="155" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Không</text>
+<path d="M480 360L484.5 351L475.5 351Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M590 395L581 390.5L581 399.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M660 280L655.5 289L664.5 289Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M660 130L655.5 139L664.5 139Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M786 95L777 90.5L777 99.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M890 95L881 90.5L881 99.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="847.395" y="74" width="25.21" height="18" fill="#fff"/><text x="860" y="87" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Có</text>
+<path d="M960 210L964.5 201L955.5 201Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M1103 245L1094 240.5L1094 249.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M480 430L475.5 439L484.5 439Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="786.67" y="232" width="46.66" height="18" fill="#fff"/><text x="810" y="245" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Không</text>
+<rect x="20" y="486" width="609.38" height="19" fill="#fff"/><text x="24" y="500" font-size="13" fill="#475569" font-weight="400" text-anchor="start">Hệ thống không bắt buộc bước duyệt: mọi thành viên, trừ người xem, đều đổi được trạng thái công việc.</text>
+<rect x="20" y="510" width="486.92" height="19" fill="#fff"/><text x="24" y="524" font-size="13" fill="#475569" font-weight="400" text-anchor="start">Thông báo chỉ gửi khi giao việc cho người khác, không gửi khi tự giao cho mình.</text>
+</svg>

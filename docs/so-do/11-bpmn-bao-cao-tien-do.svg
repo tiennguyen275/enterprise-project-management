@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 420" width="1240" height="420" role="img" aria-labelledby="11-bpmn-bao-cao-tien-do-title 11-bpmn-bao-cao-tien-do-desc" font-family="'Segoe UI', Arial, sans-serif"><title id="11-bpmn-bao-cao-tien-do-title">BPMN: lập báo cáo sức khỏe dự án</title><desc id="11-bpmn-bao-cao-tien-do-desc">Hệ thống tính số liệu, người lập nhập nội dung, hệ thống kiểm tra rồi chốt số liệu.</desc><rect width="1240" height="420" fill="#fff"/>
+<rect x="20" y="20" width="1200" height="190" fill="#fff" stroke="#64748b" stroke-width="1.4"/><rect x="20" y="20" width="34" height="190" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/><text transform="translate(42 115.0) rotate(-90)" font-size="14" font-weight="600" text-anchor="middle" fill="#0f172a">Người lập báo cáo</text>
+<rect x="20" y="210" width="1200" height="150" fill="#fff" stroke="#64748b" stroke-width="1.4"/><rect x="20" y="210" width="34" height="150" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/><text transform="translate(42 285.0) rotate(-90)" font-size="14" font-weight="600" text-anchor="middle" fill="#0f172a">Hệ thống EPMS</text>
+<path d="M107 115L130 115" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M200 150L200 255" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M270 290L384 290Q390 290 390 284L390 150" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M460 115L554 115Q560 115 560 121L560 255" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M630 290L676 290" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M724 290L816 290" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M700 266L700 64Q700 58 694 58L421 58Q415 58 415 64L415 80" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M840 266L840 150" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M864 290L930 290" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M910 115L976 115" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M1000 139L1000 255" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M1000 91L1000 44Q1000 38 994 38L371 38Q365 38 365 44L365 80" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<path d="M1070 290L1123 290" fill="none" stroke="#64748b" stroke-width="1.5"/>
+<circle cx="90" cy="115" r="17" fill="#fff" stroke="#0f172a" stroke-width="1.6"/>
+<rect x="130.0" y="80.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="200" y="111" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Mở tab Báo cáo</text>
+<text x="200" y="129" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">sức khỏe</text>
+<rect x="130.0" y="255.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="200" y="286" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Tính số liệu, đề</text>
+<text x="200" y="304" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">xuất mức sức khỏe</text>
+<rect x="320.0" y="80.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="390" y="111" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Nhập kỳ báo cáo</text>
+<text x="390" y="129" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">và nội dung</text>
+<rect x="490.0" y="255.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="560" y="286" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Kiểm tra quyền</text>
+<text x="560" y="304" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">và nội dung</text>
+<path d="M700 266L724 290L700 314L676 290Z" fill="#fff" stroke="#0f172a" stroke-width="1.6"/><path d="M693 282L707 298M707 282L693 298" stroke="#0f172a" stroke-width="2.4"/>
+<path d="M840 266L864 290L840 314L816 290Z" fill="#fff" stroke="#0f172a" stroke-width="1.6"/><path d="M833 282L847 298M847 282L833 298" stroke="#0f172a" stroke-width="2.4"/>
+<rect x="770.0" y="80.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="840" y="120" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Đọc cảnh báo</text>
+<path d="M1000 91L1024 115L1000 139L976 115Z" fill="#fff" stroke="#0f172a" stroke-width="1.6"/><path d="M993 107L1007 123M1007 107L993 123" stroke="#0f172a" stroke-width="2.4"/>
+<rect x="930.0" y="255.0" width="140" height="70" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1000" y="286" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">Chốt số liệu,</text>
+<text x="1000" y="304" font-size="14" fill="#0f172a" font-weight="400" text-anchor="middle">lưu báo cáo</text>
+<circle cx="1140" cy="290" r="17" fill="#fff" stroke="#0f172a" stroke-width="4"/>
+<rect x="673.77" y="318" width="52.46" height="19" fill="#fff"/><text x="700" y="332" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Hợp lệ?</text>
+<rect x="782.895" y="318" width="114.21" height="19" fill="#fff"/><text x="840" y="332" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Có việc ngoài kỳ?</text>
+<rect x="1028" y="106" width="59.61" height="19" fill="#fff"/><text x="1032" y="120" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Vẫn lưu?</text>
+<path d="M130 115L121 110.5L121 119.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M200 255L204.5 246L195.5 246Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M390 150L385.5 159L394.5 159Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M560 255L564.5 246L555.5 246Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M676 290L667 285.5L667 294.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M816 290L807 285.5L807 294.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="753.395" y="269" width="25.21" height="18" fill="#fff"/><text x="766" y="282" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Có</text>
+<path d="M415 80L419.5 71L410.5 71Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="676.67" y="167" width="46.66" height="18" fill="#fff"/><text x="700" y="180" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Không</text>
+<path d="M840 150L835.5 159L844.5 159Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="827.395" y="182" width="25.21" height="18" fill="#fff"/><text x="840" y="195" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Có</text>
+<path d="M930 290L921 285.5L921 294.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="873.67" y="269" width="46.66" height="18" fill="#fff"/><text x="897" y="282" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Không</text>
+<path d="M976 115L967 110.5L967 119.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<path d="M1000 255L1004.5 246L995.5 246Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="987.395" y="182" width="25.21" height="18" fill="#fff"/><text x="1000" y="195" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Có</text>
+<path d="M365 80L369.5 71L360.5 71Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="876.67" y="30" width="46.66" height="18" fill="#fff"/><text x="900" y="43" font-size="13" fill="#0f172a" font-weight="400" text-anchor="middle">Không</text>
+<path d="M1123 290L1114 285.5L1114 294.5Z" fill="#64748b" stroke="#64748b" stroke-width="1.5"/>
+<rect x="20" y="378" width="587.41" height="19" fill="#fff"/><text x="24" y="392" font-size="13" fill="#475569" font-weight="400" text-anchor="start">&quot;Việc ngoài kỳ&quot; là công việc được tạo trước ngày bắt đầu hoặc sau ngày kết thúc của kỳ báo cáo.</text>
+</svg>
