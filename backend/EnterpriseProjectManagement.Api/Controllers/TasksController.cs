@@ -371,7 +371,7 @@ public class TasksController : ControllerBase
     [HttpPost("{id:guid}/attachments")]
     [RequestSizeLimit(TaskAttachmentService.MaxFileSizeBytes + 1024 * 1024)]
     [ProjectAccess(ProjectResource.Task, "id", Level = ProjectAccessLevel.Contributor)]
-    public async Task<IActionResult> UploadAttachment(Guid id, [FromForm] IFormFile? file, CancellationToken cancellationToken)
+    public async Task<IActionResult> UploadAttachment(Guid id, IFormFile? file, CancellationToken cancellationToken)
     {
         if (file == null || file.Length == 0)
         {
