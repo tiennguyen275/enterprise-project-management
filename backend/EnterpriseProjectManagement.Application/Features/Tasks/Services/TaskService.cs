@@ -23,6 +23,7 @@ public class TaskService : ITaskService
     private readonly IRepository<Project> _projectRepository;
     private readonly IRepository<User> _userRepository;
     private readonly IRepository<TaskComment> _commentRepository;
+    private readonly IRepository<ProjectMember> _memberRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public TaskService(
@@ -30,12 +31,14 @@ public class TaskService : ITaskService
         IRepository<Project> projectRepository,
         IRepository<User> userRepository,
         IRepository<TaskComment> commentRepository,
+        IRepository<ProjectMember> memberRepository,
         IUnitOfWork unitOfWork)
     {
         _taskRepository = taskRepository;
         _projectRepository = projectRepository;
         _userRepository = userRepository;
         _commentRepository = commentRepository;
+        _memberRepository = memberRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -115,16 +118,30 @@ public class TaskService : ITaskService
 
     public async Task<IReadOnlyList<MyTaskResponseDto>> GetMyTasksAsync(Guid userId, CancellationToken cancellationToken = default)
     {
+        var currentUser = await _userRepository.GetByIdAsync(userId, cancellationToken);
+        if (currentUser == null || !currentUser.IsActive)
+        {
+            return Array.Empty<MyTaskResponseDto>();
+        }
+
         var userStr = userId.ToString();
-        var tasks = await _taskRepository.FindAsync(
-            t => t.ParentTaskId == null && (t.AssigneeId == userId || (t.AssigneeId == null && t.CreatedBy == userStr)), 
+        var ownTasks = await _taskRepository.FindAsync(
+            t => t.ParentTaskId == null && (t.AssigneeId == userId || (t.AssigneeId == null && t.CreatedBy == userStr)),
             cancellationToken);
 
-        var taskProjectIds = tasks.Select(t => t.ProjectId).Distinct().ToList();
+        if (currentUser.SystemRole != SystemRole.Admin)
+        {
+            var memberships = await _memberRepository.FindAsync(m => m.UserId == userId, cancellationToken);
+            var memberProjectIds = memberships.Select(m => m.ProjectId).ToHashSet();
+            ownTasks = ownTasks.Where(t => memberProjectIds.Contains(t.ProjectId)).ToList();
+        }
+
+        var taskProjectIds = ownTasks.Select(t => t.ProjectId).Distinct().ToList();
         var projects = taskProjectIds.Count > 0
             ? await _projectRepository.FindAsync(p => taskProjectIds.Contains(p.Id), cancellationToken)
             : Array.Empty<Project>();
         var projectDict = projects.ToDictionary(p => p.Id, p => (Name: p.Name, Code: p.Code));
+        var tasks = ownTasks.Where(t => projectDict.ContainsKey(t.ProjectId)).ToList();
 
         var assigneeIds = tasks.Where(t => t.AssigneeId.HasValue).Select(t => t.AssigneeId!.Value).Distinct().ToList();
         var users = assigneeIds.Count > 0
@@ -258,6 +275,8 @@ public class TaskService : ITaskService
             }
         }
 
+        await EnsureAssigneeIsMemberAsync(request.ProjectId, request.AssigneeId, cancellationToken);
+
         var existingTasks = await _taskRepository.FindAsync(t => t.ProjectId == request.ProjectId, cancellationToken);
         var maxNumber = existingTasks
             .Select(t =>
@@ -307,6 +326,11 @@ public class TaskService : ITaskService
         var task = await _taskRepository.GetByIdAsync(taskId, cancellationToken);
         if (task == null) throw new KeyNotFoundException("Không tìm thấy công việc.");
 
+        if (request.AssigneeId != task.AssigneeId)
+        {
+            await EnsureAssigneeIsMemberAsync(task.ProjectId, request.AssigneeId, cancellationToken);
+        }
+
         task.Title = request.Title.Trim();
         task.Description = request.Description;
         task.Status = request.Status;
@@ -331,6 +355,7 @@ public class TaskService : ITaskService
         {
             var user = await _userRepository.GetByIdAsync(assigneeId.Value, cancellationToken);
             if (user == null) throw new KeyNotFoundException("Người dùng được chỉ định không tồn tại.");
+            await EnsureAssigneeIsMemberAsync(task.ProjectId, assigneeId, cancellationToken);
         }
 
         task.AssigneeId = assigneeId;
@@ -338,6 +363,19 @@ public class TaskService : ITaskService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return (await GetTaskByIdAsync(taskId, cancellationToken))!;
+    }
+
+    private async Task EnsureAssigneeIsMemberAsync(Guid projectId, Guid? assigneeId, CancellationToken cancellationToken)
+    {
+        if (!assigneeId.HasValue) return;
+
+        var memberships = await _memberRepository.FindAsync(
+            m => m.ProjectId == projectId && m.UserId == assigneeId.Value,
+            cancellationToken);
+        if (!memberships.Any())
+        {
+            throw new InvalidOperationException("Người thực hiện phải là thành viên của dự án.");
+        }
     }
 
     public async Task DeleteTaskAsync(Guid taskId, CancellationToken cancellationToken = default)

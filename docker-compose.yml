@@ -27,6 +27,8 @@ services:
       - JwtSettings__Secret=${JWT_SECRET:-}
     ports:
       - "5164:8080"
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -43,4 +45,5 @@ services:
 
 volumes:
   sql_data:
+  uploads_data:
 

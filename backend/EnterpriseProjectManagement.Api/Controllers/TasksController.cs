@@ -22,19 +22,22 @@ public class TasksController : ControllerBase
     private readonly IRealtimeNotificationService _realtimeNotificationService;
     private readonly INotificationService _notificationService;
     private readonly IActivityLogService _activityLogService;
+    private readonly IProjectService _projectService;
 
     public TasksController(
         ITaskService taskService,
         ITaskAttachmentService attachmentService,
         IRealtimeNotificationService realtimeNotificationService,
         INotificationService notificationService,
-        IActivityLogService activityLogService)
+        IActivityLogService activityLogService,
+        IProjectService projectService)
     {
         _taskService = taskService;
         _attachmentService = attachmentService;
         _realtimeNotificationService = realtimeNotificationService;
         _notificationService = notificationService;
         _activityLogService = activityLogService;
+        _projectService = projectService;
     }
 
     private Guid GetCurrentUserId()
@@ -213,6 +216,10 @@ public class TasksController : ControllerBase
         {
             return NotFound(new { message = ex.Message });
         }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpDelete("{id:guid}")]
@@ -259,7 +266,9 @@ public class TasksController : ControllerBase
                     existing.TaskCode,
                     $"Bình luận trên \"{existing.Title}\"",
                     cancellationToken);
-                if (existing.AssigneeId.HasValue && existing.AssigneeId.Value != userId)
+                if (existing.AssigneeId.HasValue &&
+                    existing.AssigneeId.Value != userId &&
+                    await _projectService.CanUserAccessProjectAsync(existing.ProjectId, existing.AssigneeId.Value, cancellationToken))
                 {
                     await _notificationService.CreateNotificationAsync(
                         existing.AssigneeId.Value,

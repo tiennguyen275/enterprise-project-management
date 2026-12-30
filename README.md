@@ -73,7 +73,7 @@ Khóa ký JWT không nằm trong repo. Nếu chưa cấu hình, API ở môi tr�
 dotnet user-secrets set "JwtSettings:Secret" "<chuỗi ngẫu nhiên từ 32 ký tự>" --project backend/EnterpriseProjectManagement.Api
 ```
 
-Ở môi trường khác Development, API không khởi động nếu thiếu biến `JwtSettings__Secret`.
+Ở môi trường khác Development, API không khởi động nếu thiếu biến `JwtSettings__Secret`, đồng thời tắt đăng nhập Google và quên mật khẩu vì hai luồng này đang mô phỏng cho demo.
 
 ### 2. Chạy Frontend (`http://localhost:5173`)
 ```bash

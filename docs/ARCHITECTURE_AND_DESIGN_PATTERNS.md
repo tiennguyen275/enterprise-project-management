@@ -499,6 +499,8 @@ Mô hình mặc định là `gemini-2.5-flash`, đổi qua mục `Gemini:Model`.
   - **Nhân viên (`User`)**: Chỉ truy cập các dự án được phân công trong `ProjectMembers`, bảo đảm tính cô lập dữ liệu giữa các phòng ban.
 - **Tầng dự án (`ProjectRole`)**: Giữ nguyên phân cấp `Owner`, `ProjectManager`, `Member`, `Viewer` trong phạm vi từng dự án.
 - **Kiểm tra quyền tập trung (`ProjectAccessAttribute` & `ProjectAccessService`)**: Mỗi endpoint thuộc dự án (dự án, công việc, biên bản, báo cáo, chat, lịch CPM, AI) khai báo `[ProjectAccess(ProjectResource.X, "tham số")]`. Bộ lọc tìm ra dự án chứa tài nguyên rồi đối chiếu `ProjectMembers` trước khi vào Controller: ngoài dự án trả 403, không tồn tại trả 404. Sửa/xóa dự án và thêm/gỡ thành viên yêu cầu mức `Manager` (Owner, ProjectManager hoặc System Admin). Unit test quét toàn bộ Controller nên endpoint mới thiếu khai báo sẽ làm test thất bại.
+- **Dữ liệu theo tư cách thành viên**: `GET /api/tasks/my-tasks` chỉ trả công việc thuộc dự án người dùng còn tham gia, và người thực hiện mới của công việc phải là thành viên dự án.
+- **Luồng demo (`DevelopmentOnlyAttribute`)**: Đăng nhập Google và quên mật khẩu là bản mô phỏng, chỉ chạy ở môi trường Development; môi trường khác trả 503.
 
 ### 23.2. Danh Bạ Nhân Sự (`/users`), Cài Đặt Hồ Sơ (`/profile`) & Avatar Đồng Bộ
 - **Backend**: `UsersController` & `UserService` cung cấp `GET /api/users`, `GET/PUT /api/users/me`, `PATCH /api/users/{id}/role`, `PATCH /api/users/{id}/status`.

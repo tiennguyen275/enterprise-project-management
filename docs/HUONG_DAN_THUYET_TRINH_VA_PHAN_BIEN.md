@@ -98,9 +98,9 @@ Tuyệt đối **không click chuột lung tung**. Hãy dẫn dắt người ngh
 | Tầng | Thư mục trong dự án | Trách nhiệm cốt lõi | Các tệp tiêu biểu |
 | :--- | :--- | :--- | :--- |
 | **Domain** | `backend/.../Domain/` | Là "Hiến pháp" của hệ thống. Chứa các thực thể cốt lõi, không chứa bất kỳ logic cơ sở dữ liệu hay thư viện ngoài nào. | `BaseEntity.cs`<br>`User.cs`<br>`Project.cs`<br>`ProjectTask.cs`<br>`ProjectStatusReport.cs` |
-| **Application** | `backend/.../Application/` | Là "Bộ não điều phối nghiệp vụ". Định nghĩa Interface (`IRepository`, `IUnitOfWork`), tạo DTOs, thực thi các tính toán logic và kiểm tra quyền. | `IRepository.cs`<br>`IUnitOfWork.cs`<br>`IAiTextGenerator.cs`<br>`IRealtimeNotificationService.cs`<br>`TaskService.cs`<br>`StatusReportService.cs`<br>`AiAssistantService.cs`<br>`ProjectChatService.cs`<br>`ScheduleService.cs` |
-| **Infrastructure** | `backend/.../Infrastructure/` | Là "Công nhân kỹ thuật". Cài đặt EF Core, kết nối SQL Server, cấu hình Soft Delete, Fluent API. Triển khai các Interface của tầng Application. | `ApplicationDbContext.cs`<br>`Repository.cs`<br>`UnitOfWork.cs`<br>`GeminiTextGenerator.cs` |
-| **Api** | `backend/.../Api/` | Là "Nhân viên tiếp tân". Nhận HTTP request từ ReactJS, xác thực JWT qua `[Authorize]`, gọi tầng Application xử lý và trả về JSON. | `Program.cs`<br>`ProjectHub.cs`<br>`ProjectsController.cs`<br>`TasksController.cs`<br>`StatusReportsController.cs`<br>`AiAssistantController.cs`<br>`ProjectChatController.cs`<br>`ScheduleController.cs` |
+| **Application** | `backend/.../Application/` | Là "Bộ não điều phối nghiệp vụ". Định nghĩa Interface (`IRepository`, `IUnitOfWork`), tạo DTOs, thực thi các tính toán logic và kiểm tra quyền. | `IRepository.cs`<br>`IUnitOfWork.cs`<br>`IAiTextGenerator.cs`<br>`IRealtimeNotificationService.cs`<br>`TaskService.cs`<br>`StatusReportService.cs`<br>`AiAssistantService.cs`<br>`ProjectChatService.cs`<br>`ScheduleService.cs`<br>`ProjectAccessService.cs` |
+| **Infrastructure** | `backend/.../Infrastructure/` | Là "Công nhân kỹ thuật". Cài đặt EF Core, kết nối SQL Server, cấu hình Soft Delete, Fluent API. Triển khai các Interface của tầng Application. | `ApplicationDbContext.cs`<br>`Repository.cs`<br>`UnitOfWork.cs`<br>`GeminiTextGenerator.cs`<br>`JwtSecretProvider.cs` |
+| **Api** | `backend/.../Api/` | Là "Nhân viên tiếp tân". Nhận HTTP request từ ReactJS, xác thực JWT qua `[Authorize]`, gọi tầng Application xử lý và trả về JSON. | `Program.cs`<br>`ProjectHub.cs`<br>`ProjectsController.cs`<br>`TasksController.cs`<br>`StatusReportsController.cs`<br>`AiAssistantController.cs`<br>`ProjectChatController.cs`<br>`ScheduleController.cs`<br>`ProjectAccessAttribute.cs`<br>`DevelopmentOnlyAttribute.cs` |
 
 > **Nguyên tắc vàng Clean Architecture:** Mũi tên phụ thuộc chỉ đi từ ngoài vào trong. Tầng `Domain` và `Application` hoàn toàn không phụ thuộc vào SQL Server hay EF Core. Khi muốn đổi DB sang PostgreSQL hoặc viết Unit Test Mock, ta không cần sửa một dòng code nghiệp vụ nào.
 
@@ -302,6 +302,12 @@ const [projRes, tasksRes, analyticsRes, notesRes, healthRes] = await Promise.all
 >    - **Lượt đi ngược (Backward Pass):** Tính $LF$ (Late Finish) và $LS$ (Late Start) từ $T_{\text{project}}$ ngược về đầu.
 >    - **Độ trôi (Total Float):** $\text{Float} = LS - ES$. Những công việc có $\text{Float} = 0$ chính là **Đường găng (Critical Path)**.
 > 3. **Ý nghĩa thực tế:** Giúp người quản lý dự án (PM) biết chính xác những công việc nào tuyệt đối không được trễ hạn (vì trễ 1 ngày là cả dự án trễ 1 ngày), và những công việc nào có thể linh hoạt dời ngày (có Slack) để điều phối nhân sự tối ưu."*
+
+### Câu 16: Người dùng đã đăng nhập nhưng không thuộc dự án, nếu gọi thẳng API bằng Postman thì có xem được dữ liệu không?
+> **Trả lời:** *"Dạ không. Đăng nhập chỉ chứng minh người dùng là ai, còn quyền trên từng dự án được kiểm tra riêng ở backend. Mỗi endpoint thuộc dự án khai báo `[ProjectAccess]`; bộ lọc này gọi `ProjectAccessService` để tìm dự án chứa tài nguyên rồi đối chiếu bảng `ProjectMembers`. Người ngoài dự án nhận mã `403`, tài nguyên không tồn tại nhận `404`. Các thao tác như sửa, xóa dự án hay thêm, gỡ thành viên cần mức `Manager`. Vì quyền được đọc từ database ở mỗi request nên khi bị gỡ khỏi dự án, người dùng mất quyền gọi API ngay mà không phải chờ token hết hạn. Em cũng viết một unit test quét toàn bộ Controller, endpoint mới quên khai báo quyền sẽ làm test thất bại."*
+
+### Câu 17: Đăng nhập Google và mã OTP trong đồ án hoạt động thật đến mức nào?
+> **Trả lời:** *"Dạ, đây là hai luồng mô phỏng để demo: đăng nhập Google chưa xác minh ID token với Google, còn mã OTP hiển thị ngay trên màn hình vì hệ thống chưa kết nối dịch vụ gửi email. Vì vậy em đánh dấu `[DevelopmentOnly]` để hai endpoint này chỉ chạy ở môi trường Development, môi trường khác trả về `503`. Hướng phát triển là xác minh ID token ở backend và gửi OTP qua email."*
 
 ---
 

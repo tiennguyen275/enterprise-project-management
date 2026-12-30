@@ -130,11 +130,13 @@ public class ScheduleService : IScheduleService
     public async Task RemoveDependencyAsync(Guid projectId, Guid dependencyId, CancellationToken cancellationToken = default)
     {
         var dependency = await _dependencyRepository.GetByIdAsync(dependencyId, cancellationToken);
-        if (dependency != null && dependency.ProjectId == projectId)
+        if (dependency == null || dependency.ProjectId != projectId)
         {
-            await _dependencyRepository.DeleteAsync(dependency, cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            throw new KeyNotFoundException("Không tìm thấy ràng buộc phụ thuộc trong dự án này.");
         }
+
+        await _dependencyRepository.DeleteAsync(dependency, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<ProjectCpmScheduleResponseDto> GetProjectScheduleAsync(Guid projectId, CancellationToken cancellationToken = default)

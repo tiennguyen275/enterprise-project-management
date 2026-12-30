@@ -57,6 +57,10 @@ public class ProjectAccessService : IProjectAccessService
         CancellationToken cancellationToken = default)
     {
         var projectId = await ResolveProjectIdAsync(resource, resourceId, cancellationToken);
+        if (await _projectRepository.GetByIdAsync(projectId, cancellationToken) == null)
+        {
+            throw new KeyNotFoundException("Không tìm thấy dự án.");
+        }
 
         var allowed = level == ProjectAccessLevel.Manager
             ? await _projectService.CanUserManageProjectAsync(projectId, userId, cancellationToken)
@@ -74,8 +78,7 @@ public class ProjectAccessService : IProjectAccessService
     {
         return resource switch
         {
-            ProjectResource.Project => (await _projectRepository.GetByIdAsync(resourceId, cancellationToken))?.Id
-                ?? throw new KeyNotFoundException("Không tìm thấy dự án."),
+            ProjectResource.Project => resourceId,
             ProjectResource.Task => (await _taskRepository.GetByIdAsync(resourceId, cancellationToken))?.ProjectId
                 ?? throw new KeyNotFoundException("Không tìm thấy công việc."),
             ProjectResource.MeetingNote => (await _noteRepository.GetByIdAsync(resourceId, cancellationToken))?.ProjectId

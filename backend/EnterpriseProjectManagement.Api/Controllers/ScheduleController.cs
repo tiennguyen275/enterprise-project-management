@@ -65,7 +65,14 @@ public class ScheduleController : ControllerBase
     [ProjectAccess(ProjectResource.Project, "projectId")]
     public async Task<IActionResult> RemoveDependency([FromRoute] Guid projectId, [FromRoute] Guid dependencyId, CancellationToken cancellationToken)
     {
-        await _scheduleService.RemoveDependencyAsync(projectId, dependencyId, cancellationToken);
-        return NoContent();
+        try
+        {
+            await _scheduleService.RemoveDependencyAsync(projectId, dependencyId, cancellationToken);
+            return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
     }
 }

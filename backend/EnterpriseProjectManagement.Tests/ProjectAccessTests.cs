@@ -138,6 +138,12 @@ public class ProjectAccessTests
         await service.EnsureAccessAsync(ProjectResource.Project, _project.Id, _admin.Id, ProjectAccessLevel.Manager);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             service.EnsureAccessAsync(ProjectResource.Project, _project.Id, _member.Id, ProjectAccessLevel.Manager));
+
+        _project.IsDeleted = true;
+        foreach (var (resource, id) in resources)
+        {
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => service.EnsureAccessAsync(resource, id, _member.Id));
+        }
     }
 
     [Theory]
