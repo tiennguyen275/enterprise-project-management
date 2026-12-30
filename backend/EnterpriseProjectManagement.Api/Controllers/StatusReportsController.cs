@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using EnterpriseProjectManagement.Api.Authorization;
+using EnterpriseProjectManagement.Application.Features.Projects.Services;
 using EnterpriseProjectManagement.Application.Features.StatusReports.DTOs;
 using EnterpriseProjectManagement.Application.Features.StatusReports.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -25,6 +27,7 @@ public class StatusReportsController : ControllerBase
     }
 
     [HttpGet("project/{projectId:guid}")]
+    [ProjectAccess(ProjectResource.Project, "projectId")]
     public async Task<IActionResult> GetProjectHealthAndReports(
         Guid projectId,
         [FromQuery] DateTime? startDate,
@@ -43,6 +46,7 @@ public class StatusReportsController : ControllerBase
     }
 
     [HttpPost]
+    [ProjectAccess(ProjectResource.Project, "request")]
     public async Task<IActionResult> CreateStatusReport(
         [FromBody] CreateStatusReportRequestDto request,
         CancellationToken cancellationToken)
@@ -64,6 +68,7 @@ public class StatusReportsController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [ProjectAccess(ProjectResource.StatusReport, "id")]
     public async Task<IActionResult> DeleteStatusReport(Guid id, CancellationToken cancellationToken)
     {
         await _statusReportService.DeleteStatusReportAsync(id, cancellationToken);

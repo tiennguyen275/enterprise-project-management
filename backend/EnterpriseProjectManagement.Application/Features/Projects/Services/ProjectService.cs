@@ -227,6 +227,11 @@ public class ProjectService : IProjectService
 
     public async Task<ProjectMemberDto> AddMemberAsync(Guid projectId, string email, ProjectRole role, CancellationToken cancellationToken = default)
     {
+        if (role == ProjectRole.Owner || !Enum.IsDefined(role))
+        {
+            throw new InvalidOperationException("Vai trò dự án không hợp lệ.");
+        }
+
         var users = await _userRepository.FindAsync(u => u.Email.ToLower() == email.Trim().ToLower(), cancellationToken);
         var user = users.FirstOrDefault();
         if (user == null)

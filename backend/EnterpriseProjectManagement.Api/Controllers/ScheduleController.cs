@@ -1,3 +1,5 @@
+using EnterpriseProjectManagement.Api.Authorization;
+using EnterpriseProjectManagement.Application.Features.Projects.Services;
 using EnterpriseProjectManagement.Application.Features.Schedule.DTOs;
 using EnterpriseProjectManagement.Application.Features.Schedule.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -18,6 +20,7 @@ public class ScheduleController : ControllerBase
     }
 
     [HttpGet("schedule")]
+    [ProjectAccess(ProjectResource.Project, "projectId")]
     public async Task<IActionResult> GetProjectSchedule([FromRoute] Guid projectId, CancellationToken cancellationToken)
     {
         try
@@ -32,6 +35,7 @@ public class ScheduleController : ControllerBase
     }
 
     [HttpGet("dependencies")]
+    [ProjectAccess(ProjectResource.Project, "projectId")]
     public async Task<IActionResult> GetDependencies([FromRoute] Guid projectId, CancellationToken cancellationToken)
     {
         var dependencies = await _scheduleService.GetDependenciesAsync(projectId, cancellationToken);
@@ -39,6 +43,7 @@ public class ScheduleController : ControllerBase
     }
 
     [HttpPost("dependencies")]
+    [ProjectAccess(ProjectResource.Project, "projectId")]
     public async Task<IActionResult> AddDependency([FromRoute] Guid projectId, [FromBody] CreateTaskDependencyRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -57,6 +62,7 @@ public class ScheduleController : ControllerBase
     }
 
     [HttpDelete("dependencies/{dependencyId:guid}")]
+    [ProjectAccess(ProjectResource.Project, "projectId")]
     public async Task<IActionResult> RemoveDependency([FromRoute] Guid projectId, [FromRoute] Guid dependencyId, CancellationToken cancellationToken)
     {
         await _scheduleService.RemoveDependencyAsync(projectId, dependencyId, cancellationToken);

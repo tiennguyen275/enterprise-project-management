@@ -1,7 +1,9 @@
 using System.Security.Claims;
+using EnterpriseProjectManagement.Api.Authorization;
 using EnterpriseProjectManagement.Application.Common.Interfaces;
 using EnterpriseProjectManagement.Application.Features.Activities.Services;
 using EnterpriseProjectManagement.Application.Features.Notifications.Services;
+using EnterpriseProjectManagement.Application.Features.Projects.Services;
 using EnterpriseProjectManagement.Application.Features.Tasks.DTOs;
 using EnterpriseProjectManagement.Application.Features.Tasks.Services;
 using EnterpriseProjectManagement.Domain.Enums;
@@ -57,6 +59,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpGet("project/{projectId:guid}")]
+    [ProjectAccess(ProjectResource.Project, "projectId")]
     public async Task<IActionResult> GetTasksByProject(Guid projectId, CancellationToken cancellationToken)
     {
         var tasks = await _taskService.GetTasksByProjectAsync(projectId, cancellationToken);
@@ -72,6 +75,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
+    [ProjectAccess(ProjectResource.Task, "id")]
     public async Task<IActionResult> GetTaskById(Guid id, CancellationToken cancellationToken)
     {
         var task = await _taskService.GetTaskByIdAsync(id, cancellationToken);
@@ -80,6 +84,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpPost]
+    [ProjectAccess(ProjectResource.Project, "request")]
     public async Task<IActionResult> CreateTask([FromBody] CreateTaskRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -132,6 +137,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [ProjectAccess(ProjectResource.Task, "id")]
     public async Task<IActionResult> UpdateTask(Guid id, [FromBody] UpdateTaskRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -186,6 +192,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpPatch("{id:guid}/assign")]
+    [ProjectAccess(ProjectResource.Task, "id")]
     public async Task<IActionResult> AssignTask(Guid id, [FromBody] AssignTaskRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -209,6 +216,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [ProjectAccess(ProjectResource.Task, "id")]
     public async Task<IActionResult> DeleteTask(Guid id, CancellationToken cancellationToken)
     {
         var userId = GetCurrentUserId();
@@ -233,6 +241,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpPost("{id:guid}/comments")]
+    [ProjectAccess(ProjectResource.Task, "id")]
     public async Task<IActionResult> AddComment(Guid id, [FromBody] CreateCommentRequestDto request, CancellationToken cancellationToken)
     {
         try
@@ -275,6 +284,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpGet("{id:guid}/activities")]
+    [ProjectAccess(ProjectResource.Task, "id")]
     public async Task<IActionResult> GetTaskActivities(Guid id, [FromQuery] int limit = 50, CancellationToken cancellationToken = default)
     {
         try
@@ -301,6 +311,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpGet("{id:guid}/attachments")]
+    [ProjectAccess(ProjectResource.Task, "id")]
     public async Task<IActionResult> GetAttachments(Guid id, CancellationToken cancellationToken)
     {
         try
@@ -321,6 +332,7 @@ public class TasksController : ControllerBase
 
     [HttpPost("{id:guid}/attachments")]
     [RequestSizeLimit(TaskAttachmentService.MaxFileSizeBytes + 1024 * 1024)]
+    [ProjectAccess(ProjectResource.Task, "id")]
     public async Task<IActionResult> UploadAttachment(Guid id, [FromForm] IFormFile? file, CancellationToken cancellationToken)
     {
         if (file == null || file.Length == 0)
@@ -397,6 +409,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpGet("{id:guid}/attachments/{attachmentId:guid}/download")]
+    [ProjectAccess(ProjectResource.Task, "id")]
     public async Task<IActionResult> DownloadAttachment(Guid id, Guid attachmentId, CancellationToken cancellationToken)
     {
         try
@@ -425,6 +438,7 @@ public class TasksController : ControllerBase
     }
 
     [HttpDelete("{id:guid}/attachments/{attachmentId:guid}")]
+    [ProjectAccess(ProjectResource.Task, "id")]
     public async Task<IActionResult> DeleteAttachment(Guid id, Guid attachmentId, CancellationToken cancellationToken)
     {
         try

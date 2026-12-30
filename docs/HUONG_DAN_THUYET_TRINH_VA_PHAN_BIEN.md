@@ -243,7 +243,7 @@ const [projRes, tasksRes, analyticsRes, notesRes, healthRes] = await Promise.all
 # 8. BỘ 12 CÂU HỎI VẤN ĐÁP HỘI ĐỒNG HAY HỎI NHẤT & CÂU TRẢ LỜI MẪU
 
 ### Câu 1: Em hãy giải thích cơ chế xác thực JWT trong dự án?
-> **Trả lời:** *"Dạ thưa thầy/cô, hệ thống sử dụng cơ chế xác thực phi trạng thái (Stateless). Khi người dùng đăng nhập đúng, backend băm mật khẩu bằng BCrypt để kiểm tra. Nếu hợp lệ, hệ thống tạo chuỗi JWT chứa các Claims (UserId, Email) và ký bằng khóa bí mật bí mật (Secret Key). Client lưu Token vào `localStorage` và đính kèm vào Header của mỗi request qua Axios Interceptor. Backend dùng middleware `[Authorize]` giải mã Token để nhận diện người dùng mà không cần truy vấn lại bảng User."*
+> **Trả lời:** *"Dạ thưa thầy/cô, hệ thống sử dụng cơ chế xác thực phi trạng thái (Stateless). Khi người dùng đăng nhập đúng, backend băm mật khẩu bằng BCrypt để kiểm tra. Nếu hợp lệ, hệ thống tạo chuỗi JWT chứa các Claims (UserId, Email) và ký bằng khóa bí mật (Secret Key) đặt ngoài mã nguồn, qua user-secrets hoặc biến môi trường. Client lưu Token vào `localStorage` và đính kèm vào Header của mỗi request qua Axios Interceptor. Backend dùng middleware `[Authorize]` giải mã Token để nhận diện người dùng mà không cần truy vấn lại bảng User."*
 
 ### Câu 2: Tại sao em dùng Repository Pattern mà không gọi trực tiếp DbContext trong Controller?
 > **Trả lời:** *"Dạ, nếu gọi trực tiếp DbContext trong Controller thì tầng API sẽ bị dính chặt vào Entity Framework và SQL Server. Em áp dụng `Repository Pattern` để che giấu tầng lưu trữ dữ liệu sau Interface `IRepository<T>`. Nhờ vậy, Controller và Service chỉ làm việc với các phương thức trừu tượng, giúp dễ dàng thay đổi công nghệ cơ sở dữ liệu sau này và thuận tiện viết Unit Test bằng cách Mock Repository."*

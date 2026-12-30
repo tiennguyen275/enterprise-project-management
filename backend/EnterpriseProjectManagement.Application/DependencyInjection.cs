@@ -20,6 +20,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IProjectService, ProjectService>();
+        services.AddScoped<IProjectAccessService, ProjectAccessService>();
         services.AddScoped<ITaskService, TaskService>();
         services.AddScoped<IMeetingNoteService, MeetingNoteService>();
         services.AddScoped<IStatusReportService, StatusReportService>();

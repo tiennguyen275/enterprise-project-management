@@ -1,3 +1,4 @@
+using EnterpriseProjectManagement.Application.Common.Interfaces;
 using EnterpriseProjectManagement.Domain.Enums;
 
 namespace EnterpriseProjectManagement.Application.Features.StatusReports.DTOs;
@@ -44,5 +45,5 @@ public record CreateStatusReportRequestDto(
     string? UpcomingPlan,
     string? RisksAndBlockers,
     bool SkipOutOfRangeWarning = false
-);
+) : IProjectScopedRequest;
 

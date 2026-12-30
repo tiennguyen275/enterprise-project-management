@@ -1,7 +1,9 @@
 using System.Security.Claims;
+using EnterpriseProjectManagement.Api.Authorization;
 using EnterpriseProjectManagement.Application.Common.Exceptions;
 using EnterpriseProjectManagement.Application.Features.AiAssistant.DTOs;
 using EnterpriseProjectManagement.Application.Features.AiAssistant.Services;
+using EnterpriseProjectManagement.Application.Features.Projects.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,6 +22,7 @@ public class AiAssistantController : ControllerBase
     }
 
     [HttpPost("projects/{projectId:guid}/insight")]
+    [ProjectAccess(ProjectResource.Project, "projectId")]
     public async Task<IActionResult> GetProjectInsight(Guid projectId, CancellationToken cancellationToken)
     {
         try
@@ -38,6 +41,7 @@ public class AiAssistantController : ControllerBase
     }
 
     [HttpPost("tasks/{taskId:guid}/subtask-suggestions")]
+    [ProjectAccess(ProjectResource.Task, "taskId")]
     public async Task<IActionResult> SuggestSubtasks(Guid taskId, CancellationToken cancellationToken)
     {
         try
@@ -56,6 +60,7 @@ public class AiAssistantController : ControllerBase
     }
 
     [HttpGet("tasks/{taskId:guid}/assignee-suggestions")]
+    [ProjectAccess(ProjectResource.Task, "taskId")]
     public async Task<IActionResult> SuggestAssignees(Guid taskId, CancellationToken cancellationToken)
     {
         try
@@ -70,6 +75,7 @@ public class AiAssistantController : ControllerBase
     }
 
     [HttpPost("tasks/{taskId:guid}/description-suggestion")]
+    [ProjectAccess(ProjectResource.Task, "taskId")]
     public async Task<IActionResult> SuggestTaskDescription(
         Guid taskId,
         [FromBody] TaskDescriptionSuggestionRequestDto? request,
